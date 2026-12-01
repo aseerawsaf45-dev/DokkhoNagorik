@@ -3,8 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { Settings, User, Bell, Shield, Save } from "lucide-react";
-import confetti from "canvas-confetti";
+import { Check } from "lucide-react";
 
 export default function LearnerSettingsPage() {
   const { currentUser, refreshData } = useApp();
@@ -27,68 +26,75 @@ export default function LearnerSettingsPage() {
     mockStore.setCurrentUser(updated);
     refreshData();
     setSaved(true);
-    confetti({ particleCount: 40, spread: 40 });
     setTimeout(() => setSaved(false), 3000);
   };
 
   if (!currentUser) return null;
 
+  const fieldCls =
+    "h-10 w-full rounded-[10px] border border-ink/15 bg-white px-3 text-[14.5px] text-ink focus:border-paddy focus:outline-none";
+  const labelCls = "mb-1.5 block text-[14px] font-medium text-ink";
+
   return (
-    <div className="space-y-6 max-w-3xl">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Account Settings</h1>
-        <p className="text-xs text-slate-500 mt-1">Manage personal profile details and notification preferences.</p>
-      </div>
+    <div className="max-w-3xl text-ink">
+      <h1 className="font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold">
+        Settings
+      </h1>
+      <p className="mt-2 text-[15px] text-ink-soft">Your name, email and country</p>
 
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        {saved && (
-          <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl font-medium">
-            Settings updated successfully!
-          </div>
-        )}
-
-        <form onSubmit={handleSave} className="space-y-4 text-xs">
+      <section className="mt-8 rounded-2xl border border-ink/10 bg-white p-6">
+        <form onSubmit={handleSave} className="flex flex-col gap-4">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Full Name</label>
+            <label htmlFor="set-name" className={labelCls}>Full name</label>
             <input
+              id="set-name"
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full p-2 border border-slate-200 rounded-lg"
+              className={fieldCls}
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Email Address</label>
+            <label htmlFor="set-email" className={labelCls}>Email</label>
             <input
+              id="set-email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-2 border border-slate-200 rounded-lg"
+              className={fieldCls}
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Country</label>
+            <label htmlFor="set-country" className={labelCls}>Country</label>
             <input
+              id="set-country"
               type="text"
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              className="w-full p-2 border border-slate-200 rounded-lg"
+              className={fieldCls}
             />
           </div>
 
-          <button
-            type="submit"
-            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all"
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span>Save Changes</span>
-          </button>
+          <div className="mt-2 flex items-center gap-3">
+            <button
+              type="submit"
+              className="inline-flex h-10 items-center rounded-[10px] bg-paddy px-4 text-[14px] font-medium text-white transition-colors hover:bg-paddy-deep"
+            >
+              Save changes
+            </button>
+            {saved && (
+              <p role="status" className="inline-flex items-center gap-1.5 text-[14px] text-paddy-deep">
+                <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+                Saved
+              </p>
+            )}
+          </div>
         </form>
-      </div>
+      </section>
     </div>
   );
 }

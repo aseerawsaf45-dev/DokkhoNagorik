@@ -12,20 +12,20 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function Badge({ className, variant = "default", ...props }: BadgeProps) {
   const variantStyles = {
-    default: "border-transparent bg-indigo-600 text-white shadow-2xs hover:bg-indigo-700",
-    secondary: "border-transparent bg-slate-100 text-slate-800 hover:bg-slate-200",
-    destructive: "border-transparent bg-rose-500 text-white shadow-2xs hover:bg-rose-600",
-    outline: "text-slate-900 border-slate-200 bg-white",
-    success: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    indigo: "border-indigo-200 bg-indigo-50 text-indigo-700",
-    amber: "border-amber-200 bg-amber-50 text-amber-700",
-    cobalt: "border-blue-200 bg-blue-50 text-blue-700",
+    default: "border-transparent bg-paddy text-white",
+    secondary: "border-transparent bg-field text-ink-soft",
+    destructive: "border-transparent bg-shapla-wash text-shapla",
+    outline: "border-ink/10 bg-white text-ink",
+    success: "border-transparent bg-paddy-wash text-paddy-deep",
+    indigo: "border-transparent bg-field text-ink",
+    amber: "border-transparent bg-[#fbecc4] text-[#8a6410]",
+    cobalt: "border-ink/10 bg-white text-ink-soft",
   }[variant];
 
   return (
     <div
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-hidden",
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[12.5px] font-medium",
         variantStyles,
         className
       )}

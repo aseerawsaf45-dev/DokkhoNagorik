@@ -6,7 +6,16 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
-import { ArrowRight, Lock, Mail, Sparkles, CheckCircle2 } from "lucide-react";
+
+const inputClass =
+  "h-12 w-full rounded-xl bg-white px-4 text-[15px] text-ink ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy";
+
+const demoAccounts = [
+  { email: "learner@dokkhonagorik.demo", label: "Learner", person: "Tanvir Ahmed" },
+  { email: "earner@dokkhonagorik.demo", label: "Earner", person: "Sabbir Hossain" },
+  { email: "business@dokkhonagorik.demo", label: "Business", person: "Karnaphuli Courier" },
+  { email: "admin@dokkhonagorik.demo", label: "Admin", person: "Moderation team" },
+];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -25,7 +34,7 @@ export default function LoginPage() {
       else if (user.role === "business") router.push("/business");
       else router.push("/admin");
     } else {
-      setError("User not found in demo database. Use one of the demo accounts below.");
+      setError("No demo account uses this email. Pick one of the demo accounts below.");
     }
   };
 
@@ -36,130 +45,96 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
+    <div className="relative min-h-screen flex flex-col text-ink">
       <PublicNavbar />
-      <main className="flex-1 flex items-center justify-center py-16 px-4">
-        <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-8">
-          <div className="text-center mb-6">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-base mx-auto mb-3 shadow-sm">
-              SB
-            </div>
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Sign In to DokkhoNagorik</h1>
-            <p className="text-xs text-slate-500 mt-1">Select a demo role or sign in with your credentials</p>
-          </div>
+      <main id="main" className="flex-1 flex items-center justify-center px-5 pt-32 pb-20">
+        <div className="glass-strong w-full max-w-[460px] rounded-[28px] p-6 sm:p-10">
+          <div className="relative z-[2]">
+            <h1 className="font-display type-semicondensed text-[36px] leading-[1.05] font-semibold">Sign in</h1>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+              This is a demo. Pick an account below or sign in with a demo email.
+            </p>
 
-          {error && (
-            <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <form onSubmit={handleLogin} className="mt-8 space-y-5">
+              <div>
+                <label htmlFor="login-email" className="block text-[14px] font-medium text-ink mb-2">
+                  Email
+                </label>
                 <input
+                  id="login-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  placeholder="name@example.com"
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (error) setError("");
+                  }}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "login-email-error" : undefined}
+                  className={inputClass}
                 />
+                {error && (
+                  <p id="login-email-error" role="alert" className="mt-2 text-[14px] text-shapla">
+                    {error}
+                  </p>
+                )}
               </div>
-            </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <div>
+                <label htmlFor="login-password" className="block text-[14px] font-medium text-ink mb-2">
+                  Password
+                </label>
                 <input
+                  id="login-password"
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  placeholder="••••••••"
+                  className={inputClass}
                 />
               </div>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
-            >
-              <span>Sign In</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-
-          {/* 1-Click Demo Logins */}
-          <div className="mt-6 pt-6 border-t border-slate-100">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-3 text-center">
-              1-Click Instant Demo Accounts
-            </span>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => setDemoAccount("learner@dokkhonagorik.demo")}
-                className={`p-2 rounded-lg border text-left transition-all ${
-                  email === "learner@dokkhonagorik.demo"
-                    ? "bg-indigo-50 border-indigo-300 text-indigo-900"
-                    : "border-slate-200 hover:bg-slate-50 text-slate-700"
-                }`}
-              >
-                <div className="font-semibold text-[11px]">Learner Account</div>
-                <div className="text-[10px] text-slate-500">Tanvir Ahmed</div>
-              </button>
 
               <button
-                type="button"
-                onClick={() => setDemoAccount("earner@dokkhonagorik.demo")}
-                className={`p-2 rounded-lg border text-left transition-all ${
-                  email === "earner@dokkhonagorik.demo"
-                    ? "bg-indigo-50 border-indigo-300 text-indigo-900"
-                    : "border-slate-200 hover:bg-slate-50 text-slate-700"
-                }`}
+                type="submit"
+                className="press h-12 w-full rounded-full bg-paddy px-6 text-[15px] font-semibold text-white hover:bg-paddy-deep"
               >
-                <div className="font-semibold text-[11px]">Earner Account</div>
-                <div className="text-[10px] text-slate-500">Sabbir Hossain</div>
+                Sign in
               </button>
+            </form>
 
-              <button
-                type="button"
-                onClick={() => setDemoAccount("business@dokkhonagorik.demo")}
-                className={`p-2 rounded-lg border text-left transition-all ${
-                  email === "business@dokkhonagorik.demo"
-                    ? "bg-indigo-50 border-indigo-300 text-indigo-900"
-                    : "border-slate-200 hover:bg-slate-50 text-slate-700"
-                }`}
-              >
-                <div className="font-semibold text-[11px]">Business SME</div>
-                <div className="text-[10px] text-slate-500">Pathao Logistics</div>
-              </button>
+            <fieldset className="mt-8 border-t border-ink/10 pt-6">
+              <legend className="sr-only">Demo accounts</legend>
+              <p className="text-[14px] text-ink-muted mb-3">Demo accounts, password demo1234</p>
+              <div className="grid grid-cols-2 gap-2">
+                {demoAccounts.map((acc) => {
+                  const selected = email === acc.email;
+                  return (
+                    <button
+                      key={acc.email}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setDemoAccount(acc.email)}
+                      className={`rounded-xl px-3.5 py-3 text-left ring-1 ring-inset transition-colors ${
+                        selected ? "bg-paddy-wash ring-paddy/40" : "bg-white/60 ring-ink/10 hover:bg-white"
+                      }`}
+                    >
+                      <span className="block text-[14px] font-semibold text-ink">{acc.label}</span>
+                      <span className="block text-[13px] text-ink-muted mt-0.5">{acc.person}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
 
-              <button
-                type="button"
-                onClick={() => setDemoAccount("admin@dokkhonagorik.demo")}
-                className={`p-2 rounded-lg border text-left transition-all ${
-                  email === "admin@dokkhonagorik.demo"
-                    ? "bg-indigo-50 border-indigo-300 text-indigo-900"
-                    : "border-slate-200 hover:bg-slate-50 text-slate-700"
-                }`}
-              >
-                <div className="font-semibold text-[11px]">Admin Persona</div>
-                <div className="text-[10px] text-slate-500">Moderator</div>
-              </button>
-            </div>
+            <p className="mt-8 text-[14px] text-ink-soft">
+              New here?{" "}
+              <Link href="/register" className="font-semibold text-paddy hover:underline">
+                Create an account
+              </Link>
+            </p>
           </div>
-
-          <p className="mt-6 text-center text-xs text-slate-500">
-            Don't have an account?{" "}
-            <Link href="/register" className="text-indigo-600 font-semibold hover:underline">
-              Create account & start onboarding
-            </Link>
-          </p>
         </div>
       </main>
     </div>

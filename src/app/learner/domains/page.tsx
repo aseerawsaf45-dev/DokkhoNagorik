@@ -1,36 +1,35 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { Compass, ArrowRight, Check, Sparkles, TrendingUp, Layers } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 
 export default function DomainExpansionPage() {
   const [addedDomains, setAddedDomains] = useState<string[]>([]);
 
   const expansions = [
     {
-      domain: "Frontend Development (Next.js & Tailwind)",
-      whyRelevant: "As a UI/UX Designer, knowing modern frontend architecture allows you to ship design systems and production-grade prototypes.",
-      transferableSkills: ["Figma tokens", "Design Systems", "Component states", "Responsive Layout"],
-      newSkillsRequired: ["React / Next.js", "TypeScript", "Tailwind CSS", "Git & GitHub"],
-      careerOpportunities: "Design Engineer, UI Engineer, Product Developer",
-      avgSalaryBDT: "৳50,000 - ৳120,000 / mo"
+      domain: "Frontend development (Next.js and Tailwind)",
+      whyRelevant: "As a UI/UX designer, knowing how the frontend is built lets you ship your own design systems and working prototypes.",
+      transferableSkills: ["Figma tokens", "Design systems", "Component states", "Responsive layout"],
+      newSkillsRequired: ["React and Next.js", "TypeScript", "Tailwind CSS", "Git and GitHub"],
+      careerOpportunities: "Design engineer, UI engineer, product developer",
+      avgSalaryBDT: "৳50,000–120,000 a month"
     },
     {
-      domain: "Product Design Strategy & Research",
-      whyRelevant: "Elevates visual UI craft into strategic business metrics, retention optimization, and user interview synthesis.",
+      domain: "Product strategy and research",
+      whyRelevant: "Connects your interface work to business numbers: retention, funnels and what users say in interviews.",
       transferableSkills: ["User flows", "Wireframing", "Usability testing"],
-      newSkillsRequired: ["A/B Testing", "Cohort Analytics", "SaaS Funnel Optimization", "Jobs to be Done"],
-      careerOpportunities: "Lead Product Designer, Growth Product Manager",
-      avgSalaryBDT: "৳60,000 - ৳150,000 / mo"
+      newSkillsRequired: ["A/B testing", "Cohort analytics", "Funnel analysis", "Jobs to be done"],
+      careerOpportunities: "Lead product designer, growth product manager",
+      avgSalaryBDT: "৳60,000–150,000 a month"
     },
     {
-      domain: "Design Systems & Token Architecture",
-      whyRelevant: "High demand among enterprise teams to maintain multi-brand visual consistency across mobile and desktop apps.",
-      transferableSkills: ["Auto Layout", "Component Variants", "Color Contrast"],
-      newSkillsRequired: ["Design Tokens (Style Dictionary)", "Accessibility Auditing", "Component Documentation"],
-      careerOpportunities: "Design Systems Architect, Design Ops Lead",
-      avgSalaryBDT: "৳70,000 - ৳140,000 / mo"
+      domain: "Design systems and tokens",
+      whyRelevant: "Larger teams need people who keep several brands consistent across mobile and desktop apps.",
+      transferableSkills: ["Auto Layout", "Component variants", "Colour contrast"],
+      newSkillsRequired: ["Design tokens (Style Dictionary)", "Accessibility audits", "Component documentation"],
+      careerOpportunities: "Design systems lead, design ops lead",
+      avgSalaryBDT: "৳70,000–140,000 a month"
     }
   ];
 
@@ -41,97 +40,84 @@ export default function DomainExpansionPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
-          Career Expansion
-        </span>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-2">
-          Recommended Related Domains
+    <div className="max-w-5xl text-ink">
+      <div>
+        <p className="text-[14px] font-medium text-paddy">Based on UI/UX design</p>
+        <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold">
+          Related domains
         </h1>
-        <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-          DokkhoNagorik analyzes your active mastery in <strong>UI/UX Design</strong> and highlights high-leverage adjacent domains that multiply your earning power.
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
+          Fields next to the one you are learning, where most of your current skills still count. Pay ranges are rough
+          estimates for full-time roles in Bangladesh.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6">
+      <div className="mt-8 flex flex-col gap-4">
         {expansions.map((item, idx) => {
           const isAdded = addedDomains.includes(item.domain);
           return (
-            <div
-              key={idx}
-              className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
-                  <div>
-                    <h3 className="font-bold text-base text-slate-900">{item.domain}</h3>
-                    <p className="text-xs text-indigo-600 font-semibold mt-0.5">
-                      Target Roles: {item.careerOpportunities}
-                    </p>
+            <section key={idx} className="rounded-2xl bg-white border border-ink/10 p-6">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-ink/10 pb-4">
+                <div>
+                  <h2 className="font-display type-semicondensed text-[20px] font-semibold leading-tight">
+                    {item.domain}
+                  </h2>
+                  <p className="mt-1 text-[14px] text-ink-soft">Roles: {item.careerOpportunities}</p>
+                </div>
+                <p className="shrink-0 text-[14px] font-medium text-ink tabular-nums">{item.avgSalaryBDT}</p>
+              </div>
+
+              <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-ink-soft">{item.whyRelevant}</p>
+
+              <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-[13.5px] font-medium text-ink-muted">Skills you already have</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {item.transferableSkills.map((s) => (
+                      <span key={s} className="rounded-full bg-paddy-wash px-2.5 py-0.5 text-[13px] text-paddy-deep">
+                        {s}
+                      </span>
+                    ))}
                   </div>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full shrink-0">
-                    {item.avgSalaryBDT}
-                  </span>
                 </div>
 
-                <p className="text-xs text-slate-600 mt-4 leading-relaxed">{item.whyRelevant}</p>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-2">
-                      Skills That Transfer
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {item.transferableSkills.map((s) => (
-                        <span key={s} className="bg-white text-slate-700 text-[11px] px-2 py-0.5 rounded border border-slate-200">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 block mb-2">
-                      New Skills Required
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {item.newSkillsRequired.map((s) => (
-                        <span key={s} className="bg-white text-indigo-900 text-[11px] px-2 py-0.5 rounded border border-indigo-200 font-medium">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
+                <div>
+                  <p className="text-[13.5px] font-medium text-ink-muted">Skills to learn</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {item.newSkillsRequired.map((s) => (
+                      <span key={s} className="rounded-full border border-ink/15 px-2.5 py-0.5 text-[13px] text-ink-soft">
+                        {s}
+                      </span>
+                    ))}
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-xs text-slate-500">
-                  Adds 3 new milestone phases to your roadmap.
-                </span>
+              <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-ink/10 pt-4">
+                <span className="text-[14px] text-ink-muted">Adds 3 sections to your roadmap</span>
                 <button
+                  type="button"
                   onClick={() => handleAddDomain(item.domain)}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+                  className={`inline-flex h-10 items-center gap-2 self-start rounded-[10px] px-4 text-[14px] font-medium transition-colors ${
                     isAdded
-                      ? "bg-emerald-50 text-emerald-800 border border-emerald-300"
-                      : "bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs"
+                      ? "bg-paddy-wash text-paddy-deep"
+                      : "text-ink ring-1 ring-inset ring-ink/20 hover:ring-ink/40"
                   }`}
                 >
                   {isAdded ? (
                     <>
-                      <Check className="w-3.5 h-3.5" />
-                      <span>Added to Roadmap</span>
+                      <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+                      Added to roadmap
                     </>
                   ) : (
                     <>
-                      <Compass className="w-3.5 h-3.5" />
-                      <span>Add Track to Roadmap</span>
+                      <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+                      Add to roadmap
                     </>
                   )}
                 </button>
               </div>
-            </div>
+            </section>
           );
         })}
       </div>

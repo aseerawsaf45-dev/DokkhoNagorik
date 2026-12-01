@@ -6,19 +6,30 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
-import { ArrowRight, User, Mail, Lock, Globe, Sparkles, Briefcase, GraduationCap, Building2 } from "lucide-react";
+import { Briefcase, GraduationCap, Building2 } from "lucide-react";
+
+type Role = "learner" | "earner" | "business";
+
+const inputClass =
+  "h-12 w-full rounded-xl bg-white px-4 text-[15px] text-ink ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy";
+
+const roleOptions: { value: Role; label: string; hint: string; Icon: typeof GraduationCap }[] = [
+  { value: "learner", label: "Learner", hint: "Build a skill", Icon: GraduationCap },
+  { value: "earner", label: "Earner", hint: "Find paid projects", Icon: Briefcase },
+  { value: "business", label: "Business", hint: "Hire for a project", Icon: Building2 },
+];
 
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const defaultRole = (searchParams.get("role") as "learner" | "earner" | "business") || "learner";
+  const defaultRole = (searchParams.get("role") as Role) || "learner";
 
   const { setCurrentUser } = useApp();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [country, setCountry] = useState("Bangladesh");
-  const [role, setRole] = useState<"learner" | "earner" | "business">(defaultRole);
+  const [role, setRole] = useState<Role>(defaultRole);
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,126 +49,106 @@ function RegisterForm() {
   };
 
   return (
-    <form onSubmit={handleRegister} className="space-y-4">
-      {/* Account Type Selector */}
-      <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-2">I want to join as a:</label>
+    <form onSubmit={handleRegister} className="space-y-5">
+      <fieldset>
+        <legend className="block text-[14px] font-medium text-ink mb-2">I am joining as</legend>
         <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={() => setRole("learner")}
-            className={`p-3 rounded-xl border text-center transition-all flex flex-col items-center gap-1.5 ${
-              role === "learner"
-                ? "bg-indigo-50 border-indigo-500 text-indigo-950 font-semibold ring-1 ring-indigo-500"
-                : "border-slate-200 hover:bg-slate-50 text-slate-700"
-            }`}
-          >
-            <GraduationCap className={`w-5 h-5 ${role === "learner" ? "text-indigo-600" : "text-slate-400"}`} />
-            <span className="text-xs">Learner</span>
-            <span className="text-[10px] text-slate-400 block font-normal leading-tight">Build skills</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRole("earner")}
-            className={`p-3 rounded-xl border text-center transition-all flex flex-col items-center gap-1.5 ${
-              role === "earner"
-                ? "bg-indigo-50 border-indigo-500 text-indigo-950 font-semibold ring-1 ring-indigo-500"
-                : "border-slate-200 hover:bg-slate-50 text-slate-700"
-            }`}
-          >
-            <Briefcase className={`w-5 h-5 ${role === "earner" ? "text-indigo-600" : "text-slate-400"}`} />
-            <span className="text-xs">Earner</span>
-            <span className="text-[10px] text-slate-400 block font-normal leading-tight">Find projects</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRole("business")}
-            className={`p-3 rounded-xl border text-center transition-all flex flex-col items-center gap-1.5 ${
-              role === "business"
-                ? "bg-indigo-50 border-indigo-500 text-indigo-950 font-semibold ring-1 ring-indigo-500"
-                : "border-slate-200 hover:bg-slate-50 text-slate-700"
-            }`}
-          >
-            <Building2 className={`w-5 h-5 ${role === "business" ? "text-indigo-600" : "text-slate-400"}`} />
-            <span className="text-xs">Business</span>
-            <span className="text-[10px] text-slate-400 block font-normal leading-tight">Hire talent</span>
-          </button>
+          {roleOptions.map(({ value, label, hint, Icon }) => {
+            const selected = role === value;
+            return (
+              <label
+                key={value}
+                className={`flex cursor-pointer flex-col items-start gap-1.5 rounded-xl px-3 py-3 ring-1 ring-inset transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-shapla ${
+                  selected ? "bg-paddy-wash ring-paddy/40" : "bg-white/60 ring-ink/10 hover:bg-white"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="role"
+                  value={value}
+                  checked={selected}
+                  onChange={() => setRole(value)}
+                  className="sr-only"
+                />
+                <Icon className={`h-5 w-5 ${selected ? "text-paddy" : "text-ink-muted"}`} aria-hidden />
+                <span className="text-[14px] font-semibold text-ink">{label}</span>
+                <span className="text-[12.5px] leading-snug text-ink-muted">{hint}</span>
+              </label>
+            );
+          })}
         </div>
+      </fieldset>
+
+      <div>
+        <label htmlFor="reg-name" className="block text-[14px] font-medium text-ink mb-2">
+          Full name
+        </label>
+        <input
+          id="reg-name"
+          type="text"
+          required
+          autoComplete="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={inputClass}
+        />
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-        <div className="relative">
-          <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            required
-            placeholder="e.g. Asif Mahmud"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
+        <label htmlFor="reg-email" className="block text-[14px] font-medium text-ink mb-2">
+          Email
+        </label>
+        <input
+          id="reg-email"
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={inputClass}
+        />
       </div>
 
-      <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-        <div className="relative">
-          <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="email"
-            required
-            placeholder="name@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="password"
-              required
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
+          <label htmlFor="reg-password" className="block text-[14px] font-medium text-ink mb-2">
+            Password
+          </label>
+          <input
+            id="reg-password"
+            type="password"
+            required
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={inputClass}
+          />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Country</label>
-          <div className="relative">
-            <Globe className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <select
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-            >
-              <option value="Bangladesh">Bangladesh</option>
-              <option value="India">India</option>
-              <option value="United States">United States</option>
-              <option value="United Kingdom">United Kingdom</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
+          <label htmlFor="reg-country" className="block text-[14px] font-medium text-ink mb-2">
+            Country
+          </label>
+          <select
+            id="reg-country"
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+            className={inputClass}
+          >
+            <option value="Bangladesh">Bangladesh</option>
+            <option value="India">India</option>
+            <option value="United States">United States</option>
+            <option value="United Kingdom">United Kingdom</option>
+            <option value="Other">Other</option>
+          </select>
         </div>
       </div>
 
       <button
         type="submit"
-        className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 mt-4"
+        className="press mt-2 h-12 w-full rounded-full bg-paddy px-6 text-[15px] font-semibold text-white hover:bg-paddy-deep"
       >
-        <span>Continue to Onboarding</span>
-        <ArrowRight className="w-4 h-4" />
+        Continue
       </button>
     </form>
   );
@@ -165,25 +156,31 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
+    <div className="relative min-h-screen flex flex-col text-ink">
       <PublicNavbar />
-      <main className="flex-1 flex items-center justify-center py-16 px-4">
-        <div className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-xl p-8">
-          <div className="text-center mb-6">
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Create your DokkhoNagorik Account</h1>
-            <p className="text-xs text-slate-500 mt-1">Select your pathway and start your personalized journey</p>
+      <main id="main" className="flex-1 flex items-center justify-center px-5 pt-32 pb-20">
+        <div className="glass-strong w-full max-w-[520px] rounded-[28px] p-6 sm:p-10">
+          <div className="relative z-[2]">
+            <h1 className="font-display type-semicondensed text-[36px] leading-[1.05] font-semibold">
+              Create your account
+            </h1>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+              Choose how you will use DokkhoNagorik. You can add another role later.
+            </p>
+
+            <div className="mt-8">
+              <Suspense fallback={<p className="py-8 text-[14px] text-ink-muted">Loading form</p>}>
+                <RegisterForm />
+              </Suspense>
+            </div>
+
+            <p className="mt-8 text-[14px] text-ink-soft">
+              Already have an account?{" "}
+              <Link href="/login" className="font-semibold text-paddy hover:underline">
+                Sign in
+              </Link>
+            </p>
           </div>
-
-          <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">Loading form...</div>}>
-            <RegisterForm />
-          </Suspense>
-
-          <p className="mt-6 text-center text-xs text-slate-500">
-            Already have an account?{" "}
-            <Link href="/login" className="text-indigo-600 font-semibold hover:underline">
-              Log in to demo account
-            </Link>
-          </p>
         </div>
       </main>
     </div>

@@ -4,26 +4,24 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { formatBDT } from "@/lib/utils";
-import {
-  FolderGit2,
-  PlusCircle,
-  FileCheck2,
-  Users,
-  DollarSign,
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  ChevronRight
-} from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
+import type { ActiveProject, MarketplaceProject, ProjectApplication, Transaction } from "@/types";
+
+const taka = (n: number) => `৳${n.toLocaleString("en-IN")}`;
+
+const milestoneStatus: Record<string, { label: string; className: string }> = {
+  approved: { label: "Paid out", className: "text-paddy" },
+  submitted: { label: "Waiting for your review", className: "rounded-md bg-[#fbecc4] px-2 py-0.5 text-[#8a6410]" },
+  pending: { label: "Not submitted", className: "text-ink-muted" },
+  revision_requested: { label: "Changes requested", className: "text-shapla" },
+};
 
 export default function BusinessOverviewPage() {
   const { currentUser } = useApp();
-  const [projects, setProjects] = useState<any[]>([]);
-  const [applications, setApplications] = useState<any[]>([]);
-  const [activeProjects, setActiveProjects] = useState<any[]>([]);
-  const [transactions, setTransactions] = useState<any[]>([]);
+  const [projects, setProjects] = useState<MarketplaceProject[]>([]);
+  const [applications, setApplications] = useState<ProjectApplication[]>([]);
+  const [activeProjects, setActiveProjects] = useState<ActiveProject[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -43,203 +41,169 @@ export default function BusinessOverviewPage() {
     .filter((t) => t.type === "spending" && t.status === "completed")
     .reduce((acc, t) => acc + t.amountBDT, 0);
 
+  const awaitingReview = applications.filter((a) =>
+    ["Submitted", "Under Review", "Shortlisted"].includes(a.status)
+  ).length;
+
+  const approvedMilestones = activeProjects.reduce(
+    (n, p) => n + p.milestones.filter((m) => m.status === "approved").length,
+    0
+  );
+  const totalMilestones = activeProjects.reduce((n, p) => n + p.milestones.length, 0);
+
+  const stats = [
+    { label: "Briefs posted", value: String(projects.length), note: "Listed on the marketplace" },
+    {
+      label: "Applications to review",
+      value: String(awaitingReview),
+      note: `Of ${applications.length} received`,
+    },
+    {
+      label: "Active contracts",
+      value: String(activeProjects.length),
+      note: `${approvedMilestones} of ${totalMilestones} milestones approved`,
+    },
+    { label: "Released from escrow", value: taka(totalSpentBDT), note: "Paid to earners so far" },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            SME Demand Operations
-          </div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            {currentUser.name}
+    <div className="text-ink space-y-8 pb-10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <div className="max-w-[680px]">
+          <p className="text-[14px] text-paddy font-medium">{currentUser.name}</p>
+          <h1 className="font-display type-semicondensed text-[clamp(30px,3.6vw,44px)] leading-[1.04] font-semibold mt-2">
+            Overview
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Manage your project posts, review applicant portfolios, and release milestone escrow payments.
+          <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
+            Your briefs, the people applying to them, and the milestone payments waiting on you
           </p>
         </div>
-
-        <div className="flex items-center gap-3">
-          <Link
-            href="/business/post-project"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm transition-all"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>Post a Project</span>
-          </Link>
-        </div>
+        <Link
+          href="/business/post-project"
+          className="inline-flex h-11 shrink-0 items-center gap-2 self-start sm:self-auto rounded-full bg-paddy px-5 text-[14.5px] font-semibold text-white hover:bg-paddy-deep transition-colors"
+        >
+          <Plus className="h-4 w-4" aria-hidden />
+          Post a brief
+        </Link>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Projects Posted</span>
-            <FolderGit2 className="w-4 h-4 text-indigo-600" />
+      <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl bg-ink/10 border border-ink/10">
+        {stats.map((s) => (
+          <div key={s.label} className="bg-white p-5">
+            <dt className="text-[14px] text-ink-muted">{s.label}</dt>
+            <dd className="mt-1 font-display type-semicondensed text-[30px] leading-none font-semibold tabular-nums">
+              {s.value}
+            </dd>
+            <dd className="mt-2 text-[13.5px] text-ink-muted">{s.note}</dd>
           </div>
-          <div className="text-2xl font-bold text-slate-900">{projects.length} Total</div>
-          <p className="text-[11px] text-slate-400 mt-2">Active in public marketplace</p>
-        </div>
+        ))}
+      </dl>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Pending Applications</span>
-            <FileCheck2 className="w-4 h-4 text-amber-600" />
-          </div>
-          <div className="text-2xl font-bold text-slate-900">{applications.length} Received</div>
-          <p className="text-[11px] text-amber-600 font-semibold mt-2">
-            Candidates awaiting review
-          </p>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Active Contracts</span>
-            <Users className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="text-2xl font-bold text-slate-900">{activeProjects.length} In Progress</div>
-          <p className="text-[11px] text-slate-400 mt-2">Delivery milestones tracking</p>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Escrow Released</span>
-            <DollarSign className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="text-2xl font-bold text-slate-900">{formatBDT(totalSpentBDT || 10000)}</div>
-          <p className="text-[11px] text-emerald-600 font-semibold mt-2">
-            Milestones approved
-          </p>
-        </div>
-      </div>
-
-      {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Candidate Applications to Review */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+          <section className="rounded-2xl bg-white border border-ink/10 p-6">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-ink/10">
               <div>
-                <h3 className="font-bold text-base text-slate-900">Applicant Proposals</h3>
-                <p className="text-xs text-slate-500">Review earner case studies and approve candidates</p>
+                <h2 className="font-display type-semicondensed text-[22px] font-semibold">Recent applications</h2>
+                <p className="text-[14px] text-ink-muted mt-1">Read their case studies before you hire</p>
               </div>
               <Link
                 href="/business/applications"
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+                className="inline-flex items-center gap-1 text-[14px] font-semibold text-paddy hover:text-paddy-deep transition-colors shrink-0"
               >
-                <span>View All ({applications.length})</span>
-                <ChevronRight className="w-4 h-4" />
+                All {applications.length}
+                <ChevronRight className="w-4 h-4" aria-hidden />
               </Link>
             </div>
 
-            <div className="space-y-3">
-              {applications.slice(0, 3).map((app) => (
-                <div
-                  key={app.id}
-                  className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-slate-900">{app.earnerName}</span>
-                      <span className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
-                        {app.earnerTitle}
-                      </span>
+            {applications.length === 0 ? (
+              <p className="pt-4 text-[14px] text-ink-muted">No applications yet</p>
+            ) : (
+              <ul className="divide-y divide-ink/10">
+                {applications.slice(0, 3).map((app) => (
+                  <li
+                    key={app.id}
+                    className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[15px]">
+                        <span className="font-semibold">{app.earnerName}</span>
+                        <span className="text-ink-muted">, {app.earnerTitle}</span>
+                      </p>
+                      <p className="text-[14px] text-ink-soft mt-0.5">For {app.projectTitle}</p>
+                      <p className="text-[14px] text-ink-muted mt-1 line-clamp-1">{app.coverMessage}</p>
                     </div>
-                    <span className="text-xs text-indigo-600 font-medium block mt-0.5">
-                      Applied for: {app.projectTitle}
-                    </span>
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-1 italic">
-                      "{app.coverMessage}"
-                    </p>
-                  </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="font-bold text-xs text-slate-900 block">
-                      {formatBDT(app.proposedBudgetBDT)}
-                    </span>
-                    <Link
-                      href="/business/applications"
-                      className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold"
-                    >
-                      Review
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+                    <div className="flex items-center gap-4 shrink-0">
+                      <span className="text-[15px] font-semibold tabular-nums">{taka(app.proposedBudgetBDT)}</span>
+                      <Link
+                        href="/business/applications"
+                        className="inline-flex h-10 items-center rounded-full px-4 text-[14px] font-semibold ring-1 ring-inset ring-ink/25 hover:ring-ink transition-shadow"
+                      >
+                        Review
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-          {/* Active Contract Milestones */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+          <section className="rounded-2xl bg-white border border-ink/10 p-6">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-ink/10">
               <div>
-                <h3 className="font-bold text-base text-slate-900">Active Milestone Deliverables</h3>
-                <p className="text-xs text-slate-500">Inspect submitted work and release escrow</p>
+                <h2 className="font-display type-semicondensed text-[22px] font-semibold">Milestones</h2>
+                {activeProjects.length > 0 && (
+                  <p className="text-[14px] text-ink-muted mt-1">
+                    {activeProjects[0].projectTitle}, with {activeProjects[0].earnerName}
+                  </p>
+                )}
               </div>
               <Link
                 href="/business/projects"
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+                className="inline-flex items-center gap-1 text-[14px] font-semibold text-paddy hover:text-paddy-deep transition-colors shrink-0"
               >
-                <span>Manage Projects</span>
-                <ChevronRight className="w-4 h-4" />
+                Manage projects
+                <ChevronRight className="w-4 h-4" aria-hidden />
               </Link>
             </div>
 
             {activeProjects.length > 0 ? (
-              <div className="space-y-3">
-                {activeProjects[0].milestones.map((m: any) => (
-                  <div
-                    key={m.id}
-                    className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs"
-                  >
-                    <div>
-                      <span className="font-bold text-slate-900">{m.title}</span>
-                      <span className="text-slate-400 block text-[10px]">
-                        Earner: {activeProjects[0].earnerName} • Due: {m.deadline}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="font-bold text-slate-900">{formatBDT(m.amountBDT)}</span>
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                          m.status === "approved"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : m.status === "submitted"
-                            ? "bg-amber-50 text-amber-700"
-                            : "bg-slate-100 text-slate-500"
-                        }`}
-                      >
-                        {m.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : null}
-          </div>
+              <ul className="divide-y divide-ink/10">
+                {activeProjects[0].milestones.map((m) => {
+                  const s = milestoneStatus[m.status] ?? milestoneStatus.pending;
+                  return (
+                    <li key={m.id} className="py-3.5 flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="text-[15px] font-medium">{m.title}</p>
+                        <p className="text-[13.5px] text-ink-muted">Due {m.deadline}</p>
+                      </div>
+                      <div className="flex items-center gap-4 shrink-0 text-[14px]">
+                        <span className={`font-medium ${s.className}`}>{s.label}</span>
+                        <span className="font-semibold tabular-nums w-24 text-right">{taka(m.amountBDT)}</span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="pt-4 text-[14px] text-ink-muted">No active contracts yet</p>
+            )}
+          </section>
         </div>
 
-        {/* Right 1 Col: Quick Actions & Talent Directory */}
-        <div className="space-y-6">
-          <div className="bg-gradient-to-br from-indigo-900 to-slate-900 rounded-2xl p-6 text-white shadow-md">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-indigo-300 block mb-1">
-              Hire Faster
-            </span>
-            <h4 className="font-bold text-base text-white">Need a Specialized Earner?</h4>
-            <p className="text-xs text-indigo-200 mt-1 leading-relaxed">
-              Search verified designers and developers with published case-study proof.
-            </p>
-
-            <Link
-              href="/business/browse-earners"
-              className="mt-4 w-full py-2 px-3 rounded-lg bg-white text-indigo-950 font-bold text-xs hover:bg-indigo-50 transition-colors flex items-center justify-center gap-1.5 shadow-sm"
-            >
-              <span>Browse Earners Directory</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
+        <aside className="self-start rounded-2xl bg-white border border-ink/10 p-6">
+          <h2 className="font-display type-semicondensed text-[22px] font-semibold">Find an earner</h2>
+          <p className="text-[14px] text-ink-soft mt-2 leading-relaxed">
+            Search skill-checked designers and developers and read their published case studies
+          </p>
+          <Link
+            href="/business/browse-earners"
+            className="mt-5 inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold ring-1 ring-inset ring-ink/25 hover:ring-ink transition-shadow"
+          >
+            Browse earners
+          </Link>
+        </aside>
       </div>
     </div>
   );

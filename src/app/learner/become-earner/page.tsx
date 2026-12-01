@@ -5,16 +5,7 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { EarnerProfile } from "@/types";
-import {
-  Sparkles,
-  CheckCircle2,
-  AlertCircle,
-  ArrowRight,
-  ShieldCheck,
-  TrendingUp,
-  Layers,
-  Award
-} from "lucide-react";
+import { CheckCircle2, AlertCircle } from "lucide-react";
 import confetti from "canvas-confetti";
 
 export default function BecomeAnEarnerPage() {
@@ -40,24 +31,24 @@ export default function BecomeAnEarnerPage() {
 
   const checks = [
     {
-      title: "Basic Profile Information",
-      desc: "Contact information, educational background, and target country configured.",
+      title: "Basic profile",
+      desc: "Contact details, education and location filled in",
       passed: true
     },
     {
-      title: "Selected Professional Skills",
-      desc: "At least 2 verified skills specified with proficiency level.",
+      title: "Skills",
+      desc: "At least 2 skills, each with a level",
       passed: true
     },
     {
-      title: "Verifiable Portfolio Evidence",
-      desc: "At least 1 published practice case study showing problem statement and outcomes.",
+      title: "Portfolio evidence",
+      desc: "At least 1 published case study with the problem and the outcome",
       passed: portfolioCount > 0,
-      extra: `${portfolioCount} case studies published`
+      extra: `${portfolioCount} published`
     },
     {
-      title: "Commercial Rate & Scope Defined",
-      desc: "Hourly rate in BDT and project type preferences specified.",
+      title: "Rate and scope",
+      desc: "Hourly rate in BDT and the project types you want",
       passed: true
     }
   ];
@@ -91,7 +82,7 @@ export default function BecomeAnEarnerPage() {
     mockStore.saveEarnerProfile(earnerProfile);
     setActivated(true);
     refreshData();
-    confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+    confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 }, colors: ["#1c6b48", "#f2c14e", "#c9365b"] });
 
     setTimeout(() => {
       // switch role to earner
@@ -101,114 +92,97 @@ export default function BecomeAnEarnerPage() {
     }, 1500);
   };
 
+
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold mb-2">
-          <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-          The Skill-to-Income Gateway
-        </div>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-          Become an Earner
+    <div className="max-w-4xl text-ink">
+      <div>
+        <p className="text-[14px] font-medium text-paddy">From practice to paid work</p>
+        <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold">
+          Become an earner
         </h1>
-        <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
-          DokkhoNagorik does not make you maintain two separate accounts. Your practice roadmap and portfolio directly qualify you to receive verified SME projects.
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
+          You keep one account. Your roadmap and portfolio are the proof businesses see when you apply for
+          escrow-funded projects.
         </p>
       </div>
 
-      {/* Readiness Score Card */}
-      <div className="bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-900 text-white rounded-3xl p-8 shadow-xl border border-slate-800">
+      <section className="mt-8 rounded-2xl bg-white border border-ink/10 p-6 sm:p-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div>
-            <span className="text-[10px] uppercase font-bold tracking-widest text-indigo-400 block mb-1">
-              Automated Readiness Score
-            </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-extrabold text-white">{readinessScore}%</span>
-              <span className="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                Job & Project Ready
+            <p className="text-[14px] text-ink-muted">Readiness score</p>
+            <div className="mt-1 flex items-baseline gap-3">
+              <span className="font-display type-condensed text-[56px] leading-none font-semibold tabular-nums text-ink">
+                {readinessScore}%
+              </span>
+              <span className="rounded-full bg-paddy-wash px-2.5 py-0.5 text-[13px] font-medium text-paddy-deep">
+                Ready for projects
               </span>
             </div>
-            <p className="text-xs text-slate-300 mt-2 max-w-lg leading-relaxed">
-              Based on your completed practice case study, responsive design tokens, and accessibility diagnostic score.
+            <p className="mt-3 max-w-lg text-[14.5px] leading-relaxed text-ink-soft">
+              Based on your published case study, your practice work and your skill check score.
             </p>
           </div>
 
           <div className="shrink-0">
             <button
+              type="button"
               onClick={handleActivateEarner}
               disabled={activated}
-              className={`px-6 py-3 rounded-xl font-bold text-xs shadow-md transition-all flex items-center gap-2 ${
+              className={`inline-flex h-11 items-center gap-2 rounded-[12px] px-5 text-[15px] font-medium transition-colors ${
                 activated
-                  ? "bg-emerald-600 text-white cursor-default"
-                  : "bg-white text-indigo-950 hover:bg-indigo-50 active:scale-95"
+                  ? "bg-paddy-wash text-paddy-deep cursor-default"
+                  : "bg-paddy text-white hover:bg-paddy-deep"
               }`}
             >
               {activated ? (
                 <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Earner Profile Active</span>
+                  <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+                  Earner profile active
                 </>
               ) : (
-                <>
-                  <span>Activate Earner Profile Now</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
+                "Activate earner profile"
               )}
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Criteria Breakdown Checklist */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs space-y-4">
-        <h3 className="font-bold text-base text-slate-900">Readiness Verification Criteria</h3>
+      <section className="mt-6 rounded-2xl bg-white border border-ink/10 p-6">
+        <h2 className="font-display type-semicondensed text-[20px] font-semibold leading-tight">What we check</h2>
 
-        <div className="space-y-3">
+        <ul className="mt-4 flex flex-col divide-y divide-ink/10">
           {checks.map((item, idx) => (
-            <div
-              key={idx}
-              className={`p-4 rounded-xl border flex items-start justify-between gap-4 transition-all ${
-                item.passed ? "bg-white border-slate-200" : "bg-amber-50/50 border-amber-200"
-              }`}
-            >
+            <li key={idx} className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
               <div className="flex items-start gap-3">
                 <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                    item.passed ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
+                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                    item.passed ? "bg-paddy-wash text-paddy-deep" : "bg-[#fbecc4] text-[#8a6410]"
                   }`}
                 >
                   {item.passed ? (
-                    <CheckCircle2 className="w-4 h-4" />
+                    <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                   ) : (
-                    <AlertCircle className="w-4 h-4" />
+                    <AlertCircle className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                   )}
                 </div>
                 <div>
-                  <h4 className="font-bold text-xs text-slate-900">{item.title}</h4>
-                  <p className="text-xs text-slate-500 mt-0.5">{item.desc}</p>
-                  {item.extra && (
-                    <span className="inline-block mt-1 text-[11px] font-semibold text-emerald-700">
-                      ✓ {item.extra}
-                    </span>
-                  )}
+                  <h3 className="text-[15px] font-medium text-ink">{item.title}</h3>
+                  <p className="mt-0.5 text-[14px] text-ink-soft">{item.desc}</p>
+                  {item.extra && <p className="mt-1 text-[13.5px] text-ink-muted tabular-nums">{item.extra}</p>}
                 </div>
               </div>
 
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider shrink-0 ${
-                  item.passed
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-amber-100 text-amber-800"
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12.5px] font-medium ${
+                  item.passed ? "bg-paddy-wash text-paddy-deep" : "bg-[#fbecc4] text-[#8a6410]"
                 }`}
               >
-                {item.passed ? "Verified" : "Pending"}
+                {item.passed ? "Done" : "Missing"}
               </span>
-            </div>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </section>
     </div>
   );
 }

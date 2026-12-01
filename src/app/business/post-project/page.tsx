@@ -4,14 +4,36 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { ArrowRight, ArrowLeft, CheckCircle2, Sparkles, PlusCircle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import confetti from "canvas-confetti";
+
+const taka = (n: number) => `৳${n.toLocaleString("en-IN")}`;
+
+const STEPS = [
+  "Basics",
+  "Skills and level",
+  "Budget",
+  "Timeline",
+  "Deliverables",
+  "Review",
+] as const;
+
+const inputClass =
+  "h-12 w-full rounded-xl bg-white px-4 text-[15px] ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy aria-[invalid=true]:ring-shapla";
+const textareaClass =
+  "w-full rounded-xl bg-white px-4 py-3 text-[15px] leading-relaxed ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy aria-[invalid=true]:ring-shapla";
+const labelClass = "block text-[14px] font-medium text-ink-soft mb-1.5";
+const hintClass = "mt-1.5 text-[13.5px] text-ink-muted";
+const errorClass = "mt-1.5 text-[13.5px] font-medium text-shapla";
+
+type Errors = Partial<Record<"title" | "description" | "budget" | "duration" | "deliverables", string>>;
 
 export default function PostProjectPage() {
   const router = useRouter();
   const { currentUser, refreshData } = useApp();
 
   const [step, setStep] = useState(1);
+  const [errors, setErrors] = useState<Errors>({});
 
   // Form State
   const [title, setTitle] = useState("Enterprise Customer Service Portal UI");
@@ -30,6 +52,26 @@ export default function PostProjectPage() {
   const [acceptanceCriteria, setAcceptanceCriteria] = useState(
     "Zero usability dead ends; WCAG AA contrast pass; Mobile responsive drawer navigation"
   );
+
+  const validate = (s: number): Errors => {
+    const e: Errors = {};
+    if (s === 1) {
+      if (!title.trim()) e.title = "Add a title so earners know what the brief is";
+      if (!description.trim()) e.description = "Describe the work in a sentence or two";
+    }
+    if (s === 3 && (!Number.isFinite(budgetBDT) || budgetBDT <= 0)) {
+      e.budget = "Enter a budget above ৳0";
+    }
+    if (s === 4 && !duration.trim()) e.duration = "Give a rough duration, for example 3 weeks";
+    if (s === 5 && !deliverables.trim()) e.deliverables = "List at least one deliverable";
+    return e;
+  };
+
+  const goNext = () => {
+    const e = validate(step);
+    setErrors(e);
+    if (Object.keys(e).length === 0) setStep(step + 1);
+  };
 
   const handlePublish = () => {
     if (!currentUser) return;
@@ -60,181 +102,216 @@ export default function PostProjectPage() {
     }, 1200);
   };
 
+  const stepHeading = (heading: string, body: string) => (
+    <div className="mb-6">
+      <h2 className="font-display type-semicondensed text-[26px] font-semibold leading-tight">{heading}</h2>
+      <p className="mt-1.5 text-[15px] text-ink-soft">{body}</p>
+    </div>
+  );
+
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
-          <span>Step {step} of 6</span>
-          <span className="text-indigo-600 font-bold">
-            {step === 1 && "Basic Details"}
-            {step === 2 && "Required Skills & Tier"}
-            {step === 3 && "Budget & Escrow"}
-            {step === 4 && "Timeline & Milestones"}
-            {step === 5 && "Deliverables & Criteria"}
-            {step === 6 && "Review & Publish"}
-          </span>
+    <div className="text-ink space-y-8 pb-10 max-w-3xl">
+      <div>
+        <h1 className="font-display type-semicondensed text-[clamp(30px,3.6vw,44px)] leading-[1.04] font-semibold">
+          Post a brief
+        </h1>
+        <div className="mt-5 flex items-baseline justify-between gap-4 text-[14px]">
+          <span className="font-medium">{STEPS[step - 1]}</span>
+          <span className="text-ink-muted tabular-nums">Step {step} of {STEPS.length}</span>
         </div>
-        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div
+          className="mt-2 h-1.5 w-full rounded-full bg-ink/10 overflow-hidden"
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={step}
+          aria-label="Form progress"
+        >
           <div
-            className="h-full bg-indigo-600 transition-all duration-300"
-            style={{ width: `${(step / 6) * 100}%` }}
+            className="h-full bg-paddy transition-[width] duration-300"
+            style={{ width: `${(step / STEPS.length) * 100}%` }}
           />
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-2xs">
+      <div className="rounded-2xl bg-white border border-ink/10 p-6 sm:p-8">
         {step === 1 && (
-          <div className="space-y-4 text-xs">
-            <h2 className="text-xl font-bold text-slate-900">Project Details</h2>
-            <p className="text-slate-500">Define what you need built for your business.</p>
+          <div>
+            {stepHeading("What do you need done", "Earners see this first when they browse briefs")}
+            <div className="space-y-5">
+              <div>
+                <label htmlFor="pp-title" className={labelClass}>Title</label>
+                <input
+                  id="pp-title"
+                  type="text"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  aria-invalid={!!errors.title}
+                  aria-describedby={errors.title ? "pp-title-error" : undefined}
+                  className={inputClass}
+                />
+                {errors.title && <p id="pp-title-error" className={errorClass}>{errors.title}</p>}
+              </div>
 
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">Project Title</label>
-              <input
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full p-2.5 border border-slate-200 rounded-lg"
-              />
-            </div>
+              <div>
+                <label htmlFor="pp-category" className={labelClass}>Category</label>
+                <select
+                  id="pp-category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="UI/UX Design">UI/UX design</option>
+                  <option value="Web Development">Web development</option>
+                  <option value="Data Analytics">Data analytics</option>
+                  <option value="Graphic Design">Graphic design</option>
+                  <option value="Content Writing">Content writing</option>
+                </select>
+              </div>
 
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">Category</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full p-2.5 border border-slate-200 rounded-lg bg-white"
-              >
-                <option value="UI/UX Design">UI/UX Design</option>
-                <option value="Web Development">Web Development</option>
-                <option value="Data Analytics">Data Analytics</option>
-                <option value="Graphic Design">Graphic Design</option>
-                <option value="Content Writing">Content Writing</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">Detailed Description</label>
-              <textarea
-                rows={4}
-                required
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="w-full p-2.5 border border-slate-200 rounded-lg"
-              />
+              <div>
+                <label htmlFor="pp-description" className={labelClass}>Description</label>
+                <textarea
+                  id="pp-description"
+                  rows={4}
+                  required
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  aria-invalid={!!errors.description}
+                  aria-describedby={errors.description ? "pp-description-error" : undefined}
+                  className={textareaClass}
+                />
+                {errors.description && (
+                  <p id="pp-description-error" className={errorClass}>{errors.description}</p>
+                )}
+              </div>
             </div>
           </div>
         )}
 
         {step === 2 && (
-          <div className="space-y-4 text-xs">
-            <h2 className="text-xl font-bold text-slate-900">Skills & Collaboration</h2>
-            <p className="text-slate-500">Specify requirements to enable smart talent matching.</p>
-
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">
-                Required Skills (comma-separated)
-              </label>
-              <input
-                type="text"
-                value={requiredSkills}
-                onChange={(e) => setRequiredSkills(e.target.value)}
-                className="w-full p-2.5 border border-slate-200 rounded-lg"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
+          <div>
+            {stepHeading("Skills and level", "Earners whose skill checks match these will see the brief")}
+            <div className="space-y-5">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Experience Tier</label>
-                <select
-                  value={experienceLevel}
-                  onChange={(e) => setExperienceLevel(e.target.value as any)}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg bg-white"
-                >
-                  <option value="Entry">Entry (Fresh Graduates / Career Changers)</option>
-                  <option value="Intermediate">Intermediate Practitioner</option>
-                  <option value="Expert">Expert Senior Lead</option>
-                </select>
+                <label htmlFor="pp-skills" className={labelClass}>Skills needed</label>
+                <input
+                  id="pp-skills"
+                  type="text"
+                  value={requiredSkills}
+                  onChange={(e) => setRequiredSkills(e.target.value)}
+                  aria-describedby="pp-skills-hint"
+                  className={inputClass}
+                />
+                <p id="pp-skills-hint" className={hintClass}>Separate skills with commas</p>
               </div>
 
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Team Preference</label>
-                <select
-                  value={collaborationType}
-                  onChange={(e) => setCollaborationType(e.target.value as any)}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg bg-white"
-                >
-                  <option value="Individual">Individual Earner</option>
-                  <option value="Team">Multidisciplinary Squad</option>
-                  <option value="Either">Either Individual or Squad</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="pp-level" className={labelClass}>Experience level</label>
+                  <select
+                    id="pp-level"
+                    value={experienceLevel}
+                    onChange={(e) => setExperienceLevel(e.target.value as typeof experienceLevel)}
+                    className={inputClass}
+                  >
+                    <option value="Entry">Entry, new graduates or career changers</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Expert">Expert</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="pp-team" className={labelClass}>Who can apply</label>
+                  <select
+                    id="pp-team"
+                    value={collaborationType}
+                    onChange={(e) => setCollaborationType(e.target.value as typeof collaborationType)}
+                    className={inputClass}
+                  >
+                    <option value="Individual">One person</option>
+                    <option value="Team">A team</option>
+                    <option value="Either">Either</option>
+                  </select>
+                </div>
               </div>
             </div>
           </div>
         )}
 
         {step === 3 && (
-          <div className="space-y-4 text-xs">
-            <h2 className="text-xl font-bold text-slate-900">Budget in BDT (৳)</h2>
-            <p className="text-slate-500">
-              Funds are placed into milestone escrow and released only upon your deliverable signoff.
-            </p>
+          <div>
+            {stepHeading(
+              "Budget",
+              "You fund each milestone into escrow. The earner is paid only after you approve the work"
+            )}
+            <div className="space-y-5">
+              <div>
+                <label htmlFor="pp-budget" className={labelClass}>Fixed budget in taka</label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[15px] text-ink-muted" aria-hidden>
+                    ৳
+                  </span>
+                  <input
+                    id="pp-budget"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    value={budgetBDT}
+                    onChange={(e) => setBudgetBDT(Number(e.target.value))}
+                    aria-invalid={!!errors.budget}
+                    aria-describedby={errors.budget ? "pp-budget-error" : undefined}
+                    className={`${inputClass} pl-8 font-semibold tabular-nums`}
+                  />
+                </div>
+                {errors.budget && <p id="pp-budget-error" className={errorClass}>{errors.budget}</p>}
+              </div>
 
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">
-                Fixed Budget (BDT ৳)
-              </label>
-              <input
-                type="number"
-                value={budgetBDT}
-                onChange={(e) => setBudgetBDT(Number(e.target.value))}
-                className="w-full p-2.5 border border-slate-200 rounded-lg text-base font-bold text-slate-900"
-              />
-              <span className="text-[11px] text-slate-400 mt-1 block">
-                Standard SME benchmark for this scope: ৳25,000 - ৳45,000
-              </span>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">Work Arrangement</label>
-              <select
-                value={workType}
-                onChange={(e) => setWorkType(e.target.value as any)}
-                className="w-full p-2.5 border border-slate-200 rounded-lg bg-white"
-              >
-                <option value="Remote">100% Remote</option>
-                <option value="Hybrid">Hybrid (Occasional office sync)</option>
-                <option value="Onsite">Onsite</option>
-              </select>
+              <div>
+                <label htmlFor="pp-worktype" className={labelClass}>Where the work happens</label>
+                <select
+                  id="pp-worktype"
+                  value={workType}
+                  onChange={(e) => setWorkType(e.target.value as typeof workType)}
+                  className={inputClass}
+                >
+                  <option value="Remote">Remote</option>
+                  <option value="Hybrid">Hybrid, with some office days</option>
+                  <option value="Onsite">Onsite</option>
+                </select>
+              </div>
             </div>
           </div>
         )}
 
         {step === 4 && (
-          <div className="space-y-4 text-xs">
-            <h2 className="text-xl font-bold text-slate-900">Project Timeline</h2>
-            <p className="text-slate-500">Provide estimated delivery deadlines.</p>
-
-            <div className="grid grid-cols-2 gap-3">
+          <div>
+            {stepHeading("Timeline", "A rough duration and the date you need it by")}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Estimated Duration</label>
+                <label htmlFor="pp-duration" className={labelClass}>Duration</label>
                 <input
+                  id="pp-duration"
                   type="text"
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg"
-                  placeholder="e.g. 3 weeks"
+                  aria-invalid={!!errors.duration}
+                  aria-describedby={errors.duration ? "pp-duration-error" : undefined}
+                  className={inputClass}
+                  placeholder="3 weeks"
                 />
+                {errors.duration && <p id="pp-duration-error" className={errorClass}>{errors.duration}</p>}
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Target Deadline</label>
+                <label htmlFor="pp-deadline" className={labelClass}>Deadline</label>
                 <input
+                  id="pp-deadline"
                   type="date"
                   value={deadline}
                   onChange={(e) => setDeadline(e.target.value)}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg"
+                  className={inputClass}
                 />
               </div>
             </div>
@@ -242,101 +319,107 @@ export default function PostProjectPage() {
         )}
 
         {step === 5 && (
-          <div className="space-y-4 text-xs">
-            <h2 className="text-xl font-bold text-slate-900">Deliverables & Criteria</h2>
-            <p className="text-slate-500">
-              Clear acceptance criteria ensure zero misunderstandings with your earner.
-            </p>
+          <div>
+            {stepHeading(
+              "Deliverables and acceptance criteria",
+              "What you will receive, and how you will decide a milestone is done"
+            )}
+            <div className="space-y-5">
+              <div>
+                <label htmlFor="pp-deliverables" className={labelClass}>Deliverables</label>
+                <textarea
+                  id="pp-deliverables"
+                  rows={3}
+                  value={deliverables}
+                  onChange={(e) => setDeliverables(e.target.value)}
+                  aria-invalid={!!errors.deliverables}
+                  aria-describedby={errors.deliverables ? "pp-deliverables-error" : "pp-deliverables-hint"}
+                  className={textareaClass}
+                />
+                {errors.deliverables ? (
+                  <p id="pp-deliverables-error" className={errorClass}>{errors.deliverables}</p>
+                ) : (
+                  <p id="pp-deliverables-hint" className={hintClass}>Separate items with semicolons</p>
+                )}
+              </div>
 
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">
-                Expected Outputs (separated by semicolon ;)
-              </label>
-              <textarea
-                rows={3}
-                value={deliverables}
-                onChange={(e) => setDeliverables(e.target.value)}
-                className="w-full p-2.5 border border-slate-200 rounded-lg"
-              />
-            </div>
-
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">
-                Acceptance Criteria (separated by semicolon ;)
-              </label>
-              <textarea
-                rows={3}
-                value={acceptanceCriteria}
-                onChange={(e) => setAcceptanceCriteria(e.target.value)}
-                className="w-full p-2.5 border border-slate-200 rounded-lg"
-              />
+              <div>
+                <label htmlFor="pp-criteria" className={labelClass}>Acceptance criteria</label>
+                <textarea
+                  id="pp-criteria"
+                  rows={3}
+                  value={acceptanceCriteria}
+                  onChange={(e) => setAcceptanceCriteria(e.target.value)}
+                  aria-describedby="pp-criteria-hint"
+                  className={textareaClass}
+                />
+                <p id="pp-criteria-hint" className={hintClass}>Separate items with semicolons</p>
+              </div>
             </div>
           </div>
         )}
 
         {step === 6 && (
-          <div className="space-y-4 text-xs">
-            <div className="p-4 bg-indigo-50 border border-indigo-200 rounded-xl">
-              <Sparkles className="w-6 h-6 text-indigo-600 mb-1" />
-              <h3 className="font-bold text-sm text-indigo-950">Review & Publish Project</h3>
-              <p className="text-indigo-700 text-xs mt-0.5">
-                Once published, this project appears live on the Earner Marketplace and triggers smart recommendations.
-              </p>
-            </div>
-
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Title:</span>
-                <span className="font-bold text-slate-900">{title}</span>
+          <div>
+            {stepHeading(
+              "Check and publish",
+              "Once published, the brief is listed on the marketplace and earners can apply"
+            )}
+            <dl className="rounded-xl bg-field divide-y divide-ink/10 text-[15px]">
+              <div className="flex justify-between gap-6 px-4 py-3">
+                <dt className="text-ink-muted">Title</dt>
+                <dd className="font-medium text-right">{title}</dd>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Category:</span>
-                <span className="text-slate-800">{category}</span>
+              <div className="flex justify-between gap-6 px-4 py-3">
+                <dt className="text-ink-muted">Category</dt>
+                <dd className="text-right">{category}</dd>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Budget in Escrow:</span>
-                <span className="font-extrabold text-indigo-600">৳{budgetBDT.toLocaleString()}</span>
+              <div className="flex justify-between gap-6 px-4 py-3">
+                <dt className="text-ink-muted">Budget</dt>
+                <dd className="font-semibold text-right tabular-nums">{taka(budgetBDT)}</dd>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Duration & Deadline:</span>
-                <span className="text-slate-800">{duration} (Due {deadline})</span>
+              <div className="flex justify-between gap-6 px-4 py-3">
+                <dt className="text-ink-muted">Timeline</dt>
+                <dd className="text-right">
+                  {duration}, due {deadline}
+                </dd>
               </div>
-            </div>
+            </dl>
           </div>
         )}
 
-        {/* Buttons */}
-        <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
+        <div className="mt-8 pt-5 border-t border-ink/10 flex items-center justify-between gap-4">
           {step > 1 ? (
             <button
               type="button"
-              onClick={() => setStep(step - 1)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              onClick={() => {
+                setErrors({});
+                setStep(step - 1);
+              }}
+              className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-semibold ring-1 ring-inset ring-ink/25 hover:ring-ink transition-shadow cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Previous</span>
+              <ArrowLeft className="w-4 h-4" aria-hidden />
+              Back
             </button>
           ) : (
             <div />
           )}
 
-          {step < 6 ? (
+          {step < STEPS.length ? (
             <button
               type="button"
-              onClick={() => setStep(step + 1)}
-              className="inline-flex items-center gap-1.5 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs"
+              onClick={goNext}
+              className="inline-flex h-11 items-center rounded-full bg-paddy px-6 text-[14.5px] font-semibold text-white hover:bg-paddy-deep transition-colors cursor-pointer"
             >
-              <span>Next</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              Continue
             </button>
           ) : (
             <button
               type="button"
               onClick={handlePublish}
-              className="inline-flex items-center gap-1.5 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-md"
+              className="inline-flex h-11 items-center rounded-full bg-paddy px-6 text-[14.5px] font-semibold text-white hover:bg-paddy-deep transition-colors cursor-pointer"
             >
-              <PlusCircle className="w-4 h-4" />
-              <span>Publish to Marketplace</span>
+              Publish brief
             </button>
           )}
         </div>

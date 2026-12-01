@@ -5,16 +5,20 @@ import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { ProjectApplication } from "@/types";
-import { formatBDT, formatDate } from "@/lib/utils";
-import {
-  FileCheck2,
-  CheckCircle2,
-  XCircle,
-  ExternalLink,
-  Sparkles,
-  ArrowRight
-} from "lucide-react";
+import { formatDate } from "@/lib/utils";
+import { ExternalLink } from "lucide-react";
 import confetti from "canvas-confetti";
+
+const taka = (n: number) => `৳${n.toLocaleString("en-IN")}`;
+
+const statusStyle: Record<ProjectApplication["status"], { label: string; className: string }> = {
+  Submitted: { label: "New", className: "text-ink-muted" },
+  "Under Review": { label: "Under review", className: "text-ink-muted" },
+  Shortlisted: { label: "Shortlisted", className: "rounded-md bg-[#fbecc4] px-2 py-0.5 text-[#8a6410]" },
+  Accepted: { label: "Hired", className: "text-paddy" },
+  Rejected: { label: "Declined", className: "text-shapla" },
+  Withdrawn: { label: "Withdrawn", className: "text-ink-muted" },
+};
 
 export default function BusinessApplicationsPage() {
   const { currentUser, refreshData } = useApp();
@@ -41,115 +45,112 @@ export default function BusinessApplicationsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
-          Candidate Evaluation
-        </span>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-2">
-          Review Applicant Proposals
+    <div className="text-ink space-y-8 pb-10">
+      <div className="max-w-[680px]">
+        <h1 className="font-display type-semicondensed text-[clamp(30px,3.6vw,44px)] leading-[1.04] font-semibold">
+          Applications
         </h1>
-        <p className="text-xs text-slate-500 mt-1">
-          Evaluate candidates by verified case studies. Accepting a candidate automatically initializes escrow delivery milestones.
+        <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
+          Each applicant links a case study from their portfolio. Hiring someone sets up the milestones for
+          that brief, ready for you to fund
         </p>
       </div>
 
-      <div className="space-y-4">
-        {applications.length === 0 ? (
-          <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
-            <FileCheck2 className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-            <h3 className="font-bold text-slate-700 text-sm">No applications pending review</h3>
-          </div>
-        ) : (
-          applications.map((app) => (
-            <div
-              key={app.id}
-              className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs flex flex-col md:flex-row md:items-start justify-between gap-6"
-            >
-              <div className="space-y-3 flex-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-base text-slate-900">{app.earnerName}</h3>
-                  <span className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">
-                    {app.earnerTitle}
-                  </span>
-                  <span className="text-xs text-slate-400">•</span>
-                  <span className="text-xs text-slate-400">Applied {formatDate(app.appliedDate)}</span>
-                </div>
+      {applications.length === 0 ? (
+        <div className="rounded-2xl bg-white border border-ink/10 p-10">
+          <h2 className="font-display type-semicondensed text-[22px] font-semibold">No applications yet</h2>
+          <p className="mt-2 text-[15px] text-ink-soft">Applications to your briefs will show up here</p>
+        </div>
+      ) : (
+        <ul className="space-y-4">
+          {applications.map((app) => {
+            const open = app.status === "Submitted" || app.status === "Under Review" || app.status === "Shortlisted";
+            const s = statusStyle[app.status];
+            return (
+              <li
+                key={app.id}
+                className="rounded-2xl bg-white border border-ink/10 p-6 flex flex-col md:flex-row md:items-start justify-between gap-6"
+              >
+                <div className="flex-1 min-w-0 space-y-3">
+                  <div>
+                    <h2 className="font-display type-semicondensed text-[22px] font-semibold leading-tight">
+                      {app.earnerName}
+                    </h2>
+                    <p className="text-[14px] text-ink-muted mt-1">
+                      {app.earnerTitle}. Applied {formatDate(app.appliedDate)}
+                    </p>
+                  </div>
 
-                <div className="text-xs text-indigo-600 font-semibold">
-                  Applied for: {app.projectTitle}
-                </div>
+                  <p className="text-[14.5px] text-ink-soft">
+                    For <span className="font-medium text-ink">{app.projectTitle}</span>
+                  </p>
 
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-700 italic leading-relaxed">
-                  "{app.coverMessage}"
-                </div>
+                  <blockquote className="rounded-xl bg-field px-4 py-3 text-[15px] leading-relaxed text-ink-soft">
+                    {app.coverMessage}
+                  </blockquote>
 
-                {app.portfolioProjectId && (
-                  <div className="flex items-center gap-2 pt-1">
-                    <span className="text-[11px] text-slate-400 font-medium">Attached Evidence:</span>
+                  {app.portfolioProjectId && (
                     <Link
                       href="/learner/portfolio"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
+                      className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-paddy hover:text-paddy-deep transition-colors"
                     >
-                      <span>View Verified Case Study</span>
-                      <ExternalLink className="w-3 h-3" />
+                      Read the linked case study
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden />
                     </Link>
-                  </div>
-                )}
-              </div>
-
-              {/* Price & Status Controls */}
-              <div className="shrink-0 flex flex-col items-start md:items-end justify-between space-y-4 min-w-[190px]">
-                <div className="text-left md:text-right">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Proposed Price</span>
-                  <span className="text-lg font-extrabold text-slate-900 block">
-                    {formatBDT(app.proposedBudgetBDT)}
-                  </span>
-                  <span className="text-[11px] text-slate-400">Est: {app.estimatedCompletionTime}</span>
+                  )}
                 </div>
 
-                <div className="w-full space-y-2">
-                  {app.status === "Submitted" || app.status === "Under Review" || app.status === "Shortlisted" ? (
-                    <div className="flex flex-col gap-1.5 w-full">
+                <div className="shrink-0 flex flex-col items-start md:items-end gap-4 md:min-w-[200px]">
+                  <div className="md:text-right">
+                    <p className="text-[14px] text-ink-muted">Proposed price</p>
+                    <p className="font-display type-semicondensed text-[26px] font-semibold leading-tight tabular-nums">
+                      {taka(app.proposedBudgetBDT)}
+                    </p>
+                    <p className="text-[14px] text-ink-muted">Estimated {app.estimatedCompletionTime}</p>
+                  </div>
+
+                  {open ? (
+                    <div className="flex flex-col gap-2 w-full">
+                      {app.status === "Shortlisted" && (
+                        <p className="text-[14px] md:text-right">
+                          <span className={`font-medium ${s.className}`}>{s.label}</span>
+                        </p>
+                      )}
                       <button
+                        type="button"
                         onClick={() => handleUpdateStatus(app.id, "Accepted")}
-                        className="w-full py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition-all flex items-center justify-center gap-1"
+                        className="inline-flex h-11 w-full items-center justify-center rounded-full bg-paddy px-5 text-[14.5px] font-semibold text-white hover:bg-paddy-deep transition-colors cursor-pointer"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Accept & Hire</span>
+                        Hire {app.earnerName.split(" ")[0]}
                       </button>
-
+                      {app.status !== "Shortlisted" && (
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateStatus(app.id, "Shortlisted")}
+                          className="inline-flex h-11 w-full items-center justify-center rounded-full px-5 text-[14.5px] font-semibold ring-1 ring-inset ring-ink/25 hover:ring-ink transition-shadow cursor-pointer"
+                        >
+                          Shortlist
+                        </button>
+                      )}
                       <button
-                        onClick={() => handleUpdateStatus(app.id, "Shortlisted")}
-                        className="w-full py-1.5 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold transition-all"
-                      >
-                        Shortlist
-                      </button>
-
-                      <button
+                        type="button"
                         onClick={() => handleUpdateStatus(app.id, "Rejected")}
-                        className="w-full py-1 px-3 text-slate-400 hover:text-rose-600 rounded text-xs transition-colors"
+                        className="inline-flex h-10 w-full items-center justify-center rounded-full px-5 text-[14px] text-ink-muted hover:text-shapla transition-colors cursor-pointer"
                       >
                         Decline
                       </button>
                     </div>
                   ) : (
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider block text-center ${
-                        app.status === "Accepted"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-slate-100 text-slate-500"
-                      }`}
-                    >
-                      {app.status}
-                    </span>
+                    <p className="text-[14.5px]">
+                      <span className={`font-medium ${s.className}`}>{s.label}</span>
+                    </p>
                   )}
                 </div>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

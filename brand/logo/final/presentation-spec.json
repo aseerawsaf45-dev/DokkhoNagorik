@@ -1,0 +1,32 @@
+{
+  "brand": "DokkhoNagorik",
+  "tagline": "Learn it. Prove it. Get paid in full.",
+  "brief": "A skill-to-income platform for designers and developers in Bangladesh. Learners take a skill check, follow a roadmap and build reviewed case studies; Bangladeshi businesses fund projects into escrow before work starts. The mark should feel grounded, exact and a little warm, and avoid the blue arrows, shields and graduation caps of edtech and fintech.",
+  "adjectives": ["grounded", "exact", "warm", "fair"],
+  "criteria": "Success: distinct from blue edtech/fintech marks, reads as a D at 16 px, works in one colour, ties to the site's kantha-stitch detail.",
+  "industry": "education",
+  "nav": ["How it works", "Roadmaps", "For businesses"],
+  "brand_color": "#1C6B48",
+  "greyscale": false,
+  "designer": "DokkhoNagorik",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Stitched D",
+      "symbol": "dokkhonagorik-symbol.svg",
+      "lockup": "dokkhonagorik-horizontal.svg",
+      "idea": "A D whose bowl is three running stitches: the kantha thread, and milestones paid one after another.",
+      "rationale": [
+        "Ties the mark to the stitch line used across the site for money and progress",
+        "A solid stem with an open, stitched bowl reads as a D at every size",
+        "Built on a 4-unit grid: one stroke weight (36), one gap (16), one radius family"
+      ]
+    }
+  ],
+  "recommendation": "Stitched D: ownable in a blue category, strong at small sizes with its own 16 px cut, and it extends naturally into the stitch-line system the site already uses.",
+  "next_steps": [
+    "Trademark search in Bangladesh (DPDT) before public launch",
+    "Print proofs of the paddy green on uncoated stock",
+    "Motion: the three stitches sewing in, for the app splash"
+  ]
+}

@@ -105,19 +105,19 @@ export function PreRollLoader({ isReady, onDone }: PreRollLoaderProps) {
 
       {/* 2. Progress bar */}
       <div
-        className={`w-[clamp(180px,32vw,280px)] h-[2px] bg-[rgba(14,42,197,0.14)] rounded-[99px] relative overflow-visible transition-all duration-800 ease-[cubic-bezier(0.16,1,0.3,1)] delay-[260ms] ${
+        className={`w-[clamp(180px,32vw,280px)] h-[2px] bg-[rgba(28,107,72,0.14)] rounded-[99px] relative overflow-visible transition-all duration-800 ease-[cubic-bezier(0.16,1,0.3,1)] delay-[260ms] ${
           isReadyMounted ? "opacity-100 translate-y-0 blur-none" : "opacity-0 translate-y-[18px] blur-[6px]"
         }`}
       >
         <div
-          className="h-full rounded-[99px] bg-gradient-to-r from-[#5175ff] to-[#0e2ac5] shadow-[0_0_14px_rgba(47,105,255,0.55)] transition-[width] duration-450 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          className="h-full rounded-[99px] bg-gradient-to-r from-[#5175ff] to-[#1c6b48] shadow-[0_0_14px_rgba(47,105,255,0.55)] transition-[width] duration-450 ease-[cubic-bezier(0.16,1,0.3,1)]"
           style={{ width: `${value}%` }}
         />
       </div>
 
       {/* 3. Counter */}
       <div
-        className={`font-mono text-[11px] tracking-[0.1em] text-[#0e2ac5] font-bold tabular-nums transition-all duration-800 ease-[cubic-bezier(0.16,1,0.3,1)] delay-[420ms] ${
+        className={`font-mono text-[11px] tracking-[0.1em] text-[#1c6b48] font-bold tabular-nums transition-all duration-800 ease-[cubic-bezier(0.16,1,0.3,1)] delay-[420ms] ${
           isReadyMounted ? "opacity-100 translate-y-0 blur-none" : "opacity-0 translate-y-[18px] blur-[6px]"
         }`}
       >

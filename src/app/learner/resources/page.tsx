@@ -3,16 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { mockStore } from "@/lib/mockStore";
 import { LearningResource } from "@/types";
-import {
-  Search,
-  BookOpen,
-  Bookmark,
-  CheckCircle2,
-  ExternalLink,
-  Filter,
-  Clock,
-  Sparkles
-} from "lucide-react";
+import { Search, BookOpen, Bookmark, CheckCircle2, ExternalLink, Clock } from "lucide-react";
 
 export default function LearningResourcesPage() {
   const [resources, setResources] = useState<LearningResource[]>([]);
@@ -58,59 +49,62 @@ export default function LearningResourcesPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="text-ink">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
-            Curated Library
-          </span>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-2">
-            Learning Resources
+          <p className="text-[14px] font-medium text-paddy">Matched to your roadmap</p>
+          <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold">
+            Resources
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Searchable, vetted guides, courses, documentation, and tools mapped to your roadmap.
+          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-soft">
+            Guides, courses, documentation and tools, checked by our team and tagged by skill and level.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setOnlyBookmarked(!onlyBookmarked)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-all ${
-              onlyBookmarked
-                ? "bg-amber-50 border-amber-300 text-amber-800"
-                : "border-slate-200 text-slate-600 hover:bg-slate-50"
-            }`}
-          >
-            <Bookmark className={`w-3.5 h-3.5 ${onlyBookmarked ? "fill-amber-500 text-amber-500" : ""}`} />
-            <span>Saved Bookmarks</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setOnlyBookmarked(!onlyBookmarked)}
+          aria-pressed={onlyBookmarked}
+          className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-[10px] px-4 text-[14px] font-medium transition-colors ${
+            onlyBookmarked
+              ? "bg-paddy-wash text-paddy-deep"
+              : "text-ink ring-1 ring-inset ring-ink/20 hover:ring-ink/40"
+          }`}
+        >
+          <Bookmark className={`h-4 w-4 ${onlyBookmarked ? "fill-current" : ""}`} strokeWidth={1.5} aria-hidden />
+          Saved only
+        </button>
       </div>
 
-      {/* Search and Filters Bar */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs space-y-3">
+      <div className="mt-8 rounded-2xl border border-ink/10 bg-white p-4">
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+            strokeWidth={1.5}
+            aria-hidden
+          />
           <input
-            type="text"
-            placeholder="Search by title, skill (e.g. Figma, Next.js, SEO), or domain..."
+            type="search"
+            aria-label="Search resources"
+            placeholder="Search by title, skill or domain"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="h-10 w-full rounded-[10px] border border-ink/15 bg-white pl-9 pr-3 text-[14.5px] text-ink placeholder:text-ink-muted focus:border-paddy focus:outline-none"
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-          {/* Category Pills */}
-          <div className="flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-3">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Category">
             {categories.map((c) => (
               <button
                 key={c}
+                type="button"
                 onClick={() => setSelectedCategory(c)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
+                aria-pressed={selectedCategory === c}
+                className={`h-8 rounded-[10px] px-3 text-[13.5px] transition-colors ${
                   selectedCategory === c
-                    ? "bg-indigo-600 text-white font-semibold shadow-2xs"
-                    : "bg-slate-50 text-slate-600 hover:bg-slate-100"
+                    ? "bg-paddy-wash font-medium text-paddy-deep"
+                    : "text-ink-soft hover:bg-field hover:text-ink"
                 }`}
               >
                 {c}
@@ -118,66 +112,62 @@ export default function LearningResourcesPage() {
             ))}
           </div>
 
-          {/* Difficulty Dropdown */}
-          <div className="flex items-center gap-2">
-            <span className="text-slate-400 text-xs">Difficulty:</span>
+          <label className="flex items-center gap-2 text-[14px] text-ink-muted">
+            Level
             <select
               value={selectedDifficulty}
               onChange={(e) => setSelectedDifficulty(e.target.value)}
-              className="p-1 border border-slate-200 rounded bg-white text-xs text-slate-700"
+              className="h-8 rounded-[10px] border border-ink/15 bg-white px-2 text-[14px] text-ink"
             >
-              <option value="All">All Levels</option>
+              <option value="All">All levels</option>
               <option value="Beginner">Beginner</option>
               <option value="Intermediate">Intermediate</option>
               <option value="Advanced">Advanced</option>
             </select>
-          </div>
+          </label>
         </div>
       </div>
 
-      {/* Resources Grid */}
       {filtered.length === 0 ? (
-        <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
-          <BookOpen className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-          <h3 className="font-bold text-slate-700 text-sm">No resources match your filters</h3>
-          <p className="text-xs text-slate-400 mt-1">Try resetting the category filter or search term.</p>
+        <div className="mt-6 rounded-2xl border border-ink/10 bg-white p-12 text-center">
+          <BookOpen className="mx-auto h-6 w-6 text-ink-muted" strokeWidth={1.5} aria-hidden />
+          <h2 className="mt-3 text-[16px] font-medium text-ink">No resources match these filters</h2>
+          <p className="mt-1 text-[14px] text-ink-muted">Try another category or a shorter search</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((item) => (
-            <div
+            <article
               key={item.id}
-              className={`bg-white rounded-2xl p-5 border transition-all flex flex-col justify-between ${
-                item.completed
-                  ? "border-emerald-200 bg-emerald-50/20"
-                  : "border-slate-200 hover:border-indigo-300 shadow-2xs"
-              }`}
+              className="flex flex-col justify-between rounded-2xl border border-ink/10 bg-white p-5 transition-colors hover:border-ink/20"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
-                    {item.category}
-                  </span>
-                  <div className="flex items-center gap-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13.5px] text-ink-muted">{item.category}</span>
+                  <div className="flex items-center gap-0.5">
                     <button
+                      type="button"
                       onClick={() => handleToggleBookmark(item.id)}
-                      className="p-1 text-slate-400 hover:text-amber-500 transition-colors"
-                      title={item.bookmarked ? "Remove Bookmark" : "Bookmark Resource"}
+                      aria-pressed={!!item.bookmarked}
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-[10px] transition-colors hover:bg-field ${
+                        item.bookmarked ? "text-paddy" : "text-ink-muted hover:text-ink"
+                      }`}
+                      title={item.bookmarked ? "Remove from saved" : "Save"}
+                      aria-label={item.bookmarked ? `Remove ${item.title} from saved` : `Save ${item.title}`}
                     >
-                      <Bookmark
-                        className={`w-4 h-4 ${
-                          item.bookmarked ? "fill-amber-500 text-amber-500" : ""
-                        }`}
-                      />
+                      <Bookmark className={`h-4 w-4 ${item.bookmarked ? "fill-current" : ""}`} strokeWidth={1.5} />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleToggleComplete(item.id)}
-                      className={`p-1 transition-colors ${
-                        item.completed ? "text-emerald-600" : "text-slate-300 hover:text-emerald-600"
+                      aria-pressed={!!item.completed}
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-[10px] transition-colors hover:bg-field ${
+                        item.completed ? "text-paddy" : "text-ink-muted hover:text-ink"
                       }`}
-                      title={item.completed ? "Mark Incomplete" : "Mark Completed"}
+                      title={item.completed ? "Mark not done" : "Mark done"}
+                      aria-label={item.completed ? `Mark ${item.title} not done` : `Mark ${item.title} done`}
                     >
-                      <CheckCircle2 className="w-4 h-4" />
+                      <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
@@ -186,47 +176,40 @@ export default function LearningResourcesPage() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-sm text-slate-900 hover:text-indigo-600 transition-colors line-clamp-2"
+                  className={`mt-1 block text-[15.5px] font-medium leading-snug line-clamp-2 transition-colors hover:text-paddy ${
+                    item.completed ? "text-ink-muted" : "text-ink"
+                  }`}
                 >
                   {item.title}
                 </a>
 
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  <span className="bg-slate-100 text-slate-700 text-[10px] px-2 py-0.5 rounded">
-                    {item.skill}
-                  </span>
-                  <span className="bg-slate-100 text-slate-700 text-[10px] px-2 py-0.5 rounded">
-                    {item.difficulty}
-                  </span>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  <span className="rounded-full bg-field px-2.5 py-0.5 text-[13px] text-ink-soft">{item.skill}</span>
+                  <span className="rounded-full bg-field px-2.5 py-0.5 text-[13px] text-ink-soft">{item.difficulty}</span>
                   {item.isPaid ? (
-                    <span className="bg-amber-50 text-amber-700 text-[10px] px-2 py-0.5 rounded font-semibold">
-                      Paid Resource
-                    </span>
+                    <span className="rounded-full bg-[#fbecc4] px-2.5 py-0.5 text-[13px] text-[#8a6410]">Paid</span>
                   ) : (
-                    <span className="bg-emerald-50 text-emerald-700 text-[10px] px-2 py-0.5 rounded font-semibold">
-                      100% Free
-                    </span>
+                    <span className="rounded-full bg-paddy-wash px-2.5 py-0.5 text-[13px] text-paddy-deep">Free</span>
                   )}
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-400 text-[11px] flex items-center gap-1">
-                  <Clock className="w-3 h-3" />
-                  <span>{item.estimatedTime}</span>
+              <div className="mt-4 flex items-center justify-between border-t border-ink/10 pt-3">
+                <span className="inline-flex items-center gap-1.5 text-[13.5px] text-ink-muted tabular-nums">
+                  <Clock className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+                  {item.estimatedTime}
                 </span>
-
                 <a
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-paddy hover:underline"
                 >
-                  <span>Open Resource</span>
-                  <ExternalLink className="w-3 h-3" />
+                  Open
+                  <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
                 </a>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}

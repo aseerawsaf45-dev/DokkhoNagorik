@@ -3,9 +3,12 @@
 import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { Team, TeamMember } from "@/types";
-import { Users, Plus, ShieldCheck, Sparkles, Mail, CheckCircle2 } from "lucide-react";
+import { Team } from "@/types";
+import { Plus } from "lucide-react";
 import confetti from "canvas-confetti";
+
+const inputClass =
+  "w-full rounded-[10px] border border-ink/15 bg-white px-3 py-2.5 text-[15px] text-ink focus:border-paddy focus:outline-none";
 
 export default function TeamCollaborationPage() {
   const { currentUser, refreshData } = useApp();
@@ -49,9 +52,9 @@ export default function TeamCollaborationPage() {
   };
 
   const handleAddMember = (teamId: string) => {
-    const name = prompt("Enter team member name (e.g. Nafisa Rahman):");
+    const name = prompt("Team member's name (for example, Nafisa Rahman)");
     if (!name) return;
-    const roleInput = prompt("Enter role (Developer / Designer / Content Specialist / Project Manager):");
+    const roleInput = prompt("Role: Developer, Designer, Content Specialist or Project Manager");
     const role = (roleInput as any) || "Developer";
 
     mockStore.addTeamMember(teamId, {
@@ -65,134 +68,137 @@ export default function TeamCollaborationPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
-            Squad Delivery
-          </span>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-2">
-            Team Collaboration
+    <div className="text-ink space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <div className="max-w-[640px]">
+          <h1 className="font-display type-semicondensed text-[clamp(32px,4vw,44px)] leading-[1.04] font-semibold">
+            Teams
           </h1>
-          <p className="text-xs text-slate-500 mt-1 max-w-xl">
-            Form collaborative squads with complementary specialists (designers, developers, and copywriters) to bid on higher-tier SME contracts.
+          <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
+            Work with designers, developers and writers whose skills complement yours, and apply together for larger
+            projects
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs transition-all shrink-0"
+          className="inline-flex h-11 shrink-0 items-center gap-2 self-start sm:self-auto rounded-full bg-paddy px-5 text-[14.5px] font-semibold text-white hover:bg-paddy-deep transition-colors cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
-          <span>Form New Squad</span>
+          <Plus className="h-4 w-4" aria-hidden />
+          Create team
         </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {teams.map((team) => (
-          <div
+          <article
             key={team.id}
-            className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs space-y-4 flex flex-col justify-between"
+            className="rounded-2xl bg-white border border-ink/10 p-6 flex flex-col justify-between gap-5"
           >
             <div>
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded uppercase tracking-wider">
-                  Verified Team Squad
-                </span>
-                <span className="text-xs text-slate-400">
-                  {team.projectsCompleted} projects delivered
+              <div className="flex items-start justify-between gap-4">
+                <h2 className="font-display type-semicondensed text-[20px] leading-snug font-semibold">{team.name}</h2>
+                <span className="shrink-0 pt-1 text-[14px] text-ink-muted tabular-nums">
+                  {team.projectsCompleted} project{team.projectsCompleted === 1 ? "" : "s"} delivered
                 </span>
               </div>
+              <p className="mt-1 text-[14.5px] font-medium text-paddy">{team.tagline}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{team.description}</p>
 
-              <h3 className="font-bold text-base text-slate-900 mt-2">{team.name}</h3>
-              <p className="text-xs text-indigo-600 font-medium">{team.tagline}</p>
-              <p className="text-xs text-slate-600 mt-2 leading-relaxed">{team.description}</p>
-
-              <div className="mt-4 pt-3 border-t border-slate-100">
+              <div className="mt-5 pt-4 border-t border-ink/10">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    Roster ({team.members.length} Members)
-                  </span>
+                  <h3 className="text-[14px] font-medium">
+                    Members <span className="text-ink-muted tabular-nums">({team.members.length})</span>
+                  </h3>
                   <button
+                    type="button"
                     onClick={() => handleAddMember(team.id)}
-                    className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-[14px] font-semibold text-paddy hover:underline cursor-pointer"
                   >
-                    + Invite Member
+                    <Plus className="h-3.5 w-3.5" aria-hidden />
+                    Invite member
                   </button>
                 </div>
 
-                <div className="space-y-2">
+                <ul className="divide-y divide-ink/10">
                   {team.members.map((m, idx) => (
-                    <div
-                      key={idx}
-                      className="p-2 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between text-xs"
-                    >
+                    <li key={idx} className="py-2.5 flex items-center justify-between gap-4 text-[14.5px]">
                       <div>
-                        <span className="font-semibold text-slate-800">{m.name}</span>
-                        <span className="text-[10px] text-slate-400 block">Joined {m.joinedDate}</span>
+                        <p className="font-medium">{m.name}</p>
+                        <p className="text-[13.5px] text-ink-muted">Joined {m.joinedDate}</p>
                       </div>
-                      <span className="bg-white px-2 py-0.5 rounded border border-slate-200 text-[10px] font-medium text-slate-700">
-                        {m.role}
-                      </span>
-                    </div>
+                      <span className="rounded-full bg-field px-2.5 py-0.5 text-[13px] text-ink-soft">{m.role}</span>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span className="text-xs text-slate-400">Shared Squad Portfolio Active</span>
-              <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Eligible for Team Projects</span>
-              </span>
-            </div>
-          </div>
+            <p className="pt-4 border-t border-ink/10 text-[14px] text-ink-soft">
+              Can apply for team projects with a shared portfolio
+            </p>
+          </article>
         ))}
       </div>
 
-      {/* Create Team Modal */}
       {isCreateOpen && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-lg w-full border border-slate-200 shadow-2xl animate-in fade-in zoom-in-95">
-            <h3 className="font-bold text-lg text-slate-900">Form New Squad</h3>
-            <p className="text-xs text-slate-500 mt-1">
-              Collaborate on high-budget SME projects that require multidisciplinary skills.
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-team-title"
+            className="w-full max-w-lg rounded-[20px] bg-white p-6 text-ink shadow-lg"
+          >
+            <h3 id="create-team-title" className="font-display type-semicondensed text-[22px] font-semibold">
+              Create a team
+            </h3>
+            <p className="mt-1 text-[14.5px] text-ink-soft">
+              For larger projects that need more than one kind of skill
             </p>
 
-            <form onSubmit={handleCreateTeam} className="space-y-4 mt-4 text-xs">
+            <form onSubmit={handleCreateTeam} className="mt-5 space-y-4">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Squad Name</label>
+                <label htmlFor="team-name" className="mb-1.5 block text-[14px] font-medium">
+                  Team name
+                </label>
                 <input
+                  id="team-name"
                   type="text"
                   required
-                  placeholder="e.g. Apex Studio"
+                  placeholder="For example, Apex Studio"
                   value={teamName}
                   onChange={(e) => setTeamName(e.target.value)}
-                  className="w-full p-2 border border-slate-200 rounded-lg"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Tagline</label>
+                <label htmlFor="team-tagline" className="mb-1.5 block text-[14px] font-medium">
+                  Tagline
+                </label>
                 <input
+                  id="team-tagline"
                   type="text"
                   required
-                  placeholder="e.g. High-speed Next.js and UI design squad"
+                  placeholder="For example, Next.js builds and UI design"
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
-                  className="w-full p-2 border border-slate-200 rounded-lg"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Description</label>
+                <label htmlFor="team-description" className="mb-1.5 block text-[14px] font-medium">
+                  Description
+                </label>
                 <textarea
+                  id="team-description"
                   rows={3}
                   required
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full p-2 border border-slate-200 rounded-lg"
+                  className={inputClass}
                 />
               </div>
 
@@ -200,15 +206,15 @@ export default function TeamCollaborationPage() {
                 <button
                   type="button"
                   onClick={() => setIsCreateOpen(false)}
-                  className="px-4 py-2 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 font-semibold"
+                  className="inline-flex h-10 items-center rounded-full px-4 text-[14px] font-semibold ring-1 ring-inset ring-ink/25 hover:ring-ink transition-shadow cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold shadow-xs"
+                  className="inline-flex h-10 items-center rounded-full bg-paddy px-5 text-[14px] font-semibold text-white hover:bg-paddy-deep transition-colors cursor-pointer"
                 >
-                  Create Team Squad
+                  Create team
                 </button>
               </div>
             </form>

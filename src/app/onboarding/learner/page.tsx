@@ -5,8 +5,15 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { LearnerProfile } from "@/types";
-import { CheckCircle2, ArrowRight, ArrowLeft, Sparkles } from "lucide-react";
+import { Check, ArrowLeft } from "lucide-react";
 import confetti from "canvas-confetti";
+
+type SkillLevel = "Beginner" | "Intermediate" | "Advanced";
+
+const inputClass =
+  "h-12 w-full rounded-xl bg-white px-4 text-[15px] text-ink ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy";
+
+const stepNames = ["Background", "Interests", "Current skills", "Goals", "Pace and focus", "Review"];
 
 export default function LearnerOnboardingPage() {
   const router = useRouter();
@@ -19,13 +26,13 @@ export default function LearnerOnboardingPage() {
   const [educationLevel, setEducationLevel] = useState("Bachelor's Student");
   const [occupation, setOccupation] = useState("Undergraduate");
   const [interests, setInterests] = useState<string[]>(["UI/UX Design", "Programming"]);
-  const [skills, setSkills] = useState<{ name: string; level: "Beginner" | "Intermediate" | "Advanced" }[]>([
+  const [skills, setSkills] = useState<{ name: string; level: SkillLevel }[]>([
     { name: "Figma", level: "Intermediate" },
     { name: "HTML & CSS", level: "Beginner" }
   ]);
   const [goals, setGoals] = useState<string[]>(["Become a freelancer", "Earn through part-time projects"]);
   const [hoursPerWeek, setHoursPerWeek] = useState(15);
-  const [learningFormat, setLearningFormat] = useState("Project-based & Hands-on");
+  const [learningFormat] = useState("Project-based & Hands-on");
   const [budgetPreference, setBudgetPreference] = useState<"free" | "flexible">("free");
   const [targetDomain, setTargetDomain] = useState("UI/UX Design");
 
@@ -90,312 +97,356 @@ export default function LearnerOnboardingPage() {
     }, 1200);
   };
 
+  const chipClass = (selected: boolean) =>
+    `rounded-xl px-4 py-3 text-left text-[14.5px] ring-1 ring-inset transition-colors ${
+      selected ? "bg-paddy-wash font-semibold text-ink ring-paddy/40" : "bg-white/60 text-ink-soft ring-ink/10 hover:bg-white"
+    }`;
+
   return (
-    <div className="min-h-screen bg-[#F8F9FA] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-2xl mx-auto w-full bg-white rounded-2xl border border-slate-200 shadow-xl p-8">
-        {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
-            <span>Step {step} of 6</span>
-            <span className="text-indigo-600 font-bold">
-              {step === 1 && "Personal Info"}
-              {step === 2 && "Core Interests"}
-              {step === 3 && "Existing Skills"}
-              {step === 4 && "Target Goals"}
-              {step === 5 && "Study Preferences"}
-              {step === 6 && "Confirmation & Roadmap Generation"}
-            </span>
-          </div>
-          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+    <div className="relative min-h-screen flex flex-col justify-center px-5 py-16 text-ink">
+      <main id="main" className="glass-strong mx-auto w-full max-w-[640px] rounded-[28px] p-6 sm:p-10">
+        <div className="relative z-[2]">
+          {/* Progress */}
+          <div className="mb-8">
+            <div className="flex items-baseline justify-between gap-4 text-[14px] mb-3">
+              <span className="text-ink-muted tabular-nums">Step {step} of 6</span>
+              <span className="font-medium text-ink">{stepNames[step - 1]}</span>
+            </div>
             <div
-              className="h-full bg-indigo-600 transition-all duration-300"
-              style={{ width: `${(step / 6) * 100}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Step 1: Personal Info */}
-        {step === 1 && (
-          <div className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900">Tell us about your background</h2>
-            <p className="text-xs text-slate-500">This helps DokkhoNagorik tailor roadmap pacing to your commitments.</p>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Age Range</label>
-              <select
-                value={ageRange}
-                onChange={(e) => setAgeRange(e.target.value)}
-                className="w-full p-2 text-xs border border-slate-200 rounded-lg bg-white"
-              >
-                <option value="Under 18">Under 18</option>
-                <option value="18-20">18-20</option>
-                <option value="21-25">21-25</option>
-                <option value="26-30">26-30</option>
-                <option value="31+">31+</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Education Level</label>
-              <select
-                value={educationLevel}
-                onChange={(e) => setEducationLevel(e.target.value)}
-                className="w-full p-2 text-xs border border-slate-200 rounded-lg bg-white"
-              >
-                <option value="High School">High School / College</option>
-                <option value="Bachelor's Student">Bachelor's Student (Current)</option>
-                <option value="Fresh Graduate">Fresh Graduate</option>
-                <option value="Master's / Postgraduate">Master's / Postgraduate</option>
-                <option value="Self-Taught">Self-Taught Professional</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Current Occupation</label>
-              <input
-                type="text"
-                value={occupation}
-                onChange={(e) => setOccupation(e.target.value)}
-                placeholder="e.g. Computer Science Student / Sales Executive"
-                className="w-full p-2 text-xs border border-slate-200 rounded-lg"
+              className="h-1.5 w-full overflow-hidden rounded-full bg-ink/10"
+              role="progressbar"
+              aria-valuemin={1}
+              aria-valuemax={6}
+              aria-valuenow={step}
+              aria-label="Onboarding progress"
+            >
+              <div
+                className="h-full w-full origin-left rounded-full bg-paddy transition-transform duration-300 ease-out"
+                style={{ transform: `scaleX(${step / 6})` }}
               />
             </div>
           </div>
-        )}
 
-        {/* Step 2: Interests */}
-        {step === 2 && (
-          <div className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900">Select fields you want to explore</h2>
-            <p className="text-xs text-slate-500">Pick all domains that interest you. We will focus your primary roadmap.</p>
+          {/* Step 1: Background */}
+          {step === 1 && (
+            <div className="space-y-5">
+              <div>
+                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
+                  Tell us about your background
+                </h1>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+                  We use this to pace your roadmap around your other commitments.
+                </p>
+              </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {availableInterests.map((item) => {
-                const selected = interests.includes(item);
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => toggleInterest(item)}
-                    className={`p-2.5 rounded-lg text-xs font-medium border text-left transition-all ${
-                      selected
-                        ? "bg-indigo-50 border-indigo-400 text-indigo-900 font-semibold"
-                        : "border-slate-200 hover:bg-slate-50 text-slate-700"
-                    }`}
-                  >
-                    {item}
-                  </button>
-                );
-              })}
+              <div>
+                <label htmlFor="ob-age" className="block text-[14px] font-medium text-ink mb-2">
+                  Age range
+                </label>
+                <select id="ob-age" value={ageRange} onChange={(e) => setAgeRange(e.target.value)} className={inputClass}>
+                  <option value="Under 18">Under 18</option>
+                  <option value="18-20">18–20</option>
+                  <option value="21-25">21–25</option>
+                  <option value="26-30">26–30</option>
+                  <option value="31+">31 or older</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="ob-edu" className="block text-[14px] font-medium text-ink mb-2">
+                  Education
+                </label>
+                <select
+                  id="ob-edu"
+                  value={educationLevel}
+                  onChange={(e) => setEducationLevel(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="High School">SSC or HSC</option>
+                  <option value="Bachelor's Student">Studying for a bachelor&apos;s</option>
+                  <option value="Fresh Graduate">Recent graduate</option>
+                  <option value="Master's / Postgraduate">Master&apos;s or postgraduate</option>
+                  <option value="Self-Taught">Self-taught</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="ob-occupation" className="block text-[14px] font-medium text-ink mb-2">
+                  What do you do now
+                </label>
+                <input
+                  id="ob-occupation"
+                  type="text"
+                  value={occupation}
+                  onChange={(e) => setOccupation(e.target.value)}
+                  aria-describedby="ob-occupation-hint"
+                  className={inputClass}
+                />
+                <p id="ob-occupation-hint" className="mt-2 text-[13px] text-ink-muted">
+                  For example, CSE student or sales executive
+                </p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Step 3: Existing Skills */}
-        {step === 3 && (
-          <div className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900">What skills do you already have?</h2>
-            <p className="text-xs text-slate-500">Rate your current proficiency so we don't repeat fundamentals.</p>
+          {/* Step 2: Interests */}
+          {step === 2 && (
+            <fieldset className="space-y-5">
+              <legend className="contents">
+                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
+                  Which fields interest you
+                </h1>
+              </legend>
+              <p className="text-[15px] leading-relaxed text-ink-soft">
+                Pick as many as you like. Your roadmap focuses on one, chosen in step 5.
+              </p>
 
-            <div className="space-y-2">
-              {skills.map((s, idx) => (
-                <div key={idx} className="flex items-center gap-3 p-2 bg-slate-50 rounded-lg border border-slate-200 text-xs">
-                  <span className="font-semibold text-slate-800 flex-1">{s.name}</span>
-                  <select
-                    value={s.level}
-                    onChange={(e) => {
-                      const updated = [...skills];
-                      updated[idx].level = e.target.value as any;
-                      setSkills(updated);
-                    }}
-                    className="p-1 border border-slate-200 rounded bg-white text-xs"
-                  >
-                    <option value="Beginner">Beginner</option>
-                    <option value="Intermediate">Intermediate</option>
-                    <option value="Advanced">Advanced</option>
-                  </select>
-                </div>
-              ))}
-            </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {availableInterests.map((item) => {
+                  const selected = interests.includes(item);
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => toggleInterest(item)}
+                      className={chipClass(selected)}
+                    >
+                      {item}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
 
-            <div className="pt-2">
+          {/* Step 3: Existing Skills */}
+          {step === 3 && (
+            <div className="space-y-5">
+              <div>
+                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
+                  What can you already do
+                </h1>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+                  Rate each skill honestly so the roadmap skips what you know.
+                </p>
+              </div>
+
+              <ul className="divide-y divide-ink/10 rounded-xl bg-white/60 ring-1 ring-inset ring-ink/10">
+                {skills.map((s, idx) => (
+                  <li key={idx} className="flex items-center gap-3 px-4 py-2.5">
+                    <label htmlFor={`ob-skill-${idx}`} className="flex-1 text-[15px] font-medium text-ink">
+                      {s.name}
+                    </label>
+                    <select
+                      id={`ob-skill-${idx}`}
+                      value={s.level}
+                      onChange={(e) => {
+                        const updated = [...skills];
+                        updated[idx].level = e.target.value as SkillLevel;
+                        setSkills(updated);
+                      }}
+                      className="h-10 rounded-lg bg-white px-3 text-[14px] text-ink ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy"
+                    >
+                      <option value="Beginner">Beginner</option>
+                      <option value="Intermediate">Intermediate</option>
+                      <option value="Advanced">Advanced</option>
+                    </select>
+                  </li>
+                ))}
+              </ul>
+
               <button
                 type="button"
                 onClick={() => {
-                  const name = prompt("Enter skill name (e.g. Photoshop, React, Python):");
+                  const name = prompt("Skill name, for example Photoshop, React or Python");
                   if (name) setSkills([...skills, { name, level: "Beginner" }]);
                 }}
-                className="text-xs font-semibold text-indigo-600 hover:underline"
+                className="text-[14px] font-semibold text-paddy hover:underline"
               >
-                + Add another skill
+                Add a skill
               </button>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Step 4: Goals */}
-        {step === 4 && (
-          <div className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900">What is your primary goal?</h2>
-            <p className="text-xs text-slate-500">Choose the outcomes you want to achieve with DokkhoNagorik.</p>
+          {/* Step 4: Goals */}
+          {step === 4 && (
+            <fieldset className="space-y-5">
+              <legend className="contents">
+                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
+                  What do you want from this
+                </h1>
+              </legend>
+              <p className="text-[15px] leading-relaxed text-ink-soft">Choose every goal that applies.</p>
 
-            <div className="space-y-2">
-              {availableGoals.map((g) => {
-                const selected = goals.includes(g);
-                return (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => toggleGoal(g)}
-                    className={`w-full p-3 rounded-lg text-xs font-medium border text-left flex items-center justify-between transition-all ${
-                      selected
-                        ? "bg-indigo-50 border-indigo-400 text-indigo-900 font-semibold"
-                        : "border-slate-200 hover:bg-slate-50 text-slate-700"
-                    }`}
-                  >
-                    <span>{g}</span>
-                    {selected && <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Step 5: Preferences */}
-        {step === 5 && (
-          <div className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900">Learning Commitment</h2>
-            <p className="text-xs text-slate-500">How would you like to pace your roadmap?</p>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Hours available per week: <span className="text-indigo-600 font-bold">{hoursPerWeek} hrs</span>
-              </label>
-              <input
-                type="range"
-                min="5"
-                max="40"
-                step="5"
-                value={hoursPerWeek}
-                onChange={(e) => setHoursPerWeek(Number(e.target.value))}
-                className="w-full accent-indigo-600"
-              />
-              <div className="flex justify-between text-[10px] text-slate-400">
-                <span>5 hrs (Casual)</span>
-                <span>20 hrs (Part-time)</span>
-                <span>40 hrs (Intensive)</span>
+              <div className="space-y-2">
+                {availableGoals.map((g) => {
+                  const selected = goals.includes(g);
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => toggleGoal(g)}
+                      className={`w-full flex items-center justify-between ${chipClass(selected)}`}
+                    >
+                      <span>{g}</span>
+                      {selected && <Check className="h-4 w-4 shrink-0 text-paddy" aria-hidden />}
+                    </button>
+                  );
+                })}
               </div>
-            </div>
+            </fieldset>
+          )}
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Primary Target Domain</label>
-              <select
-                value={targetDomain}
-                onChange={(e) => setTargetDomain(e.target.value)}
-                className="w-full p-2 text-xs border border-slate-200 rounded-lg bg-white"
+          {/* Step 5: Preferences */}
+          {step === 5 && (
+            <div className="space-y-6">
+              <div>
+                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
+                  Pace and focus
+                </h1>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+                  You can change these later from your roadmap.
+                </p>
+              </div>
+
+              <div>
+                <div className="flex items-baseline justify-between mb-3">
+                  <label htmlFor="ob-hours" className="text-[14px] font-medium text-ink">
+                    Hours a week
+                  </label>
+                  <span className="font-display text-[22px] font-semibold tabular-nums">{hoursPerWeek}</span>
+                </div>
+                <input
+                  id="ob-hours"
+                  type="range"
+                  min="5"
+                  max="40"
+                  step="5"
+                  value={hoursPerWeek}
+                  onChange={(e) => setHoursPerWeek(Number(e.target.value))}
+                  className="w-full accent-paddy"
+                />
+                <div className="mt-2 flex justify-between text-[13px] text-ink-muted">
+                  <span>Alongside study</span>
+                  <span>Full time</span>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="ob-domain" className="block text-[14px] font-medium text-ink mb-2">
+                  Roadmap focus
+                </label>
+                <select
+                  id="ob-domain"
+                  value={targetDomain}
+                  onChange={(e) => setTargetDomain(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="UI/UX Design">UI/UX design</option>
+                  <option value="Programming">Programming and web development</option>
+                  <option value="Data Analytics">Data analytics</option>
+                  <option value="Digital Marketing">Digital marketing</option>
+                </select>
+              </div>
+
+              <fieldset>
+                <legend className="block text-[14px] font-medium text-ink mb-2">Learning resources</legend>
+                <div className="space-y-2">
+                  <label className="flex cursor-pointer items-center gap-3 text-[15px] text-ink-soft">
+                    <input
+                      type="radio"
+                      name="budgetPref"
+                      checked={budgetPreference === "free"}
+                      onChange={() => setBudgetPreference("free")}
+                      className="h-4 w-4 accent-paddy"
+                    />
+                    <span>Free resources only</span>
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-3 text-[15px] text-ink-soft">
+                    <input
+                      type="radio"
+                      name="budgetPref"
+                      checked={budgetPreference === "flexible"}
+                      onChange={() => setBudgetPreference("flexible")}
+                      className="h-4 w-4 accent-paddy"
+                    />
+                    <span>Include paid courses and tools</span>
+                  </label>
+                </div>
+              </fieldset>
+            </div>
+          )}
+
+          {/* Step 6: Review */}
+          {step === 6 && (
+            <div className="space-y-5">
+              <div>
+                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
+                  Check your answers
+                </h1>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+                  We will build a {targetDomain} roadmap from these. Go back to change anything.
+                </p>
+              </div>
+
+              <dl className="divide-y divide-ink/10 rounded-xl bg-white/60 ring-1 ring-inset ring-ink/10 text-[15px]">
+                <div className="flex justify-between gap-4 px-4 py-3">
+                  <dt className="text-ink-muted">Focus</dt>
+                  <dd className="font-medium text-ink text-right">{targetDomain}</dd>
+                </div>
+                <div className="flex justify-between gap-4 px-4 py-3">
+                  <dt className="text-ink-muted">Pace</dt>
+                  <dd className="font-medium text-ink text-right tabular-nums">{hoursPerWeek} hours a week</dd>
+                </div>
+                <div className="flex justify-between gap-4 px-4 py-3">
+                  <dt className="text-ink-muted">Main goal</dt>
+                  <dd className="font-medium text-ink text-right">{goals[0] || "Become a freelancer"}</dd>
+                </div>
+                <div className="flex justify-between gap-4 px-4 py-3">
+                  <dt className="text-ink-muted">Earner readiness</dt>
+                  <dd className="font-medium text-ink text-right">After your first practice project</dd>
+                </div>
+              </dl>
+            </div>
+          )}
+
+          {/* Step navigation */}
+          <div className="mt-10 flex items-center justify-between gap-3 border-t border-ink/10 pt-6">
+            {step > 1 ? (
+              <button
+                type="button"
+                onClick={() => setStep(step - 1)}
+                className="glass glass-button inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold text-ink"
               >
-                <option value="UI/UX Design">UI/UX Design</option>
-                <option value="Programming">Programming & Web Development</option>
-                <option value="Data Analytics">Data Analytics</option>
-                <option value="Digital Marketing">Digital Marketing</option>
-              </select>
-            </div>
+                <ArrowLeft className="h-4 w-4" aria-hidden />
+                Back
+              </button>
+            ) : (
+              <div />
+            )}
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Resource Budget Preference</label>
-              <div className="flex gap-4 text-xs">
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="budgetPref"
-                    checked={budgetPreference === "free"}
-                    onChange={() => setBudgetPreference("free")}
-                  />
-                  <span>100% Free resources only</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="budgetPref"
-                    checked={budgetPreference === "flexible"}
-                    onChange={() => setBudgetPreference("flexible")}
-                  />
-                  <span>Flexible (Open to paid certifications/tools)</span>
-                </label>
-              </div>
-            </div>
+            {step < 6 ? (
+              <button
+                type="button"
+                onClick={() => setStep(step + 1)}
+                className="press h-12 rounded-full bg-paddy px-6 text-[15px] font-semibold text-white hover:bg-paddy-deep"
+              >
+                Continue
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleFinish}
+                className="press h-12 rounded-full bg-paddy px-6 text-[15px] font-semibold text-white hover:bg-paddy-deep"
+              >
+                Build my roadmap
+              </button>
+            )}
           </div>
-        )}
-
-        {/* Step 6: Confirmation */}
-        {step === 6 && (
-          <div className="space-y-4">
-            <div className="p-4 bg-indigo-50 border border-indigo-200 rounded-xl text-center">
-              <Sparkles className="w-8 h-8 text-indigo-600 mx-auto mb-2" />
-              <h2 className="text-xl font-bold text-indigo-950">Your Profile & Roadmap are Ready!</h2>
-              <p className="text-xs text-indigo-700 mt-1">
-                We generated your custom learning trajectory for <strong>{targetDomain}</strong> with 5 progressive phases.
-              </p>
-            </div>
-
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs text-slate-700">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Target Track:</span>
-                <span className="font-semibold text-slate-900">{targetDomain}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Pace:</span>
-                <span className="font-semibold text-slate-900">{hoursPerWeek} hours / week</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Primary Objective:</span>
-                <span className="font-semibold text-slate-900">{goals[0] || "Become a freelancer"}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Initial Earner Readiness:</span>
-                <span className="font-semibold text-emerald-600">Pending 1st Practice Project</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Step Navigation Controls */}
-        <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
-          {step > 1 ? (
-            <button
-              type="button"
-              onClick={() => setStep(step - 1)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
-            </button>
-          ) : (
-            <div />
-          )}
-
-          {step < 6 ? (
-            <button
-              type="button"
-              onClick={() => setStep(step + 1)}
-              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-all"
-            >
-              <span>Next Step</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleFinish}
-              className="inline-flex items-center gap-1.5 px-6 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-md transition-all"
-            >
-              <span>Launch Dashboard</span>
-              <Sparkles className="w-4 h-4" />
-            </button>
-          )}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

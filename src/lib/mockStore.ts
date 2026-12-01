@@ -47,7 +47,8 @@ const STORAGE_KEYS = {
   REVIEWS: "dokkhonagorik_reviews",
   TEAMS: "dokkhonagorik_teams",
   NOTIFICATIONS: "dokkhonagorik_notifications",
-  DEMO_SEEDED: "dokkhonagorik_seeded_v1"
+  // Bump the version whenever seedData changes, so browsers holding older demo data reseed once.
+  DEMO_SEEDED: "dokkhonagorik_seeded_v2"
 };
 
 function getItem<T>(key: string, fallback: T): T {
@@ -365,7 +366,7 @@ export const mockStore = {
     // notify business
     this.addNotification({
       userId: app.businessId,
-      title: "New Application Received",
+      title: "New application",
       message: `${app.earnerName} submitted a proposal for "${app.projectTitle}".`,
       type: "application",
       link: "/business/applications"
@@ -390,8 +391,8 @@ export const mockStore = {
       // notify earner
       this.addNotification({
         userId: updatedApp.earnerId,
-        title: `Application ${status}`,
-        message: `Your application for "${updatedApp.projectTitle}" has been marked as ${status}.`,
+        title: `Application ${status.toLowerCase()}`,
+        message: `Your application for "${updatedApp.projectTitle}" is now ${status.toLowerCase()}.`,
         type: "application",
         link: status === "Accepted" ? "/earner/active-projects" : "/earner/applications"
       });
@@ -416,16 +417,16 @@ export const mockStore = {
             milestones: [
               {
                 id: `ms-${Date.now()}-1`,
-                title: "Milestone 1: Project Discovery & Architecture",
-                description: "Initial discovery, wireframes/specifications, and scope confirmation.",
+                title: "Milestone 1: Discovery and scope",
+                description: "Agree the scope, then deliver wireframes or a written spec.",
                 amountBDT: Math.round(updatedApp.proposedBudgetBDT * 0.4),
                 deadline: "2026-12-10",
                 status: "pending"
               },
               {
                 id: `ms-${Date.now()}-2`,
-                title: "Milestone 2: Final Delivery & Review",
-                description: "Delivery of all production assets and acceptance verification.",
+                title: "Milestone 2: Final delivery",
+                description: "All final files, checked against the acceptance criteria.",
                 amountBDT: Math.round(updatedApp.proposedBudgetBDT * 0.6),
                 deadline: "2026-12-25",
                 status: "pending"
@@ -513,7 +514,7 @@ export const mockStore = {
         amountBDT: approvedAmount,
         status: "completed",
         date: new Date().toISOString(),
-        reference: `SB-TXN-${Math.floor(100000 + Math.random() * 900000)} (Milestone Approved)`
+        reference: `DN-TXN-${Math.floor(100000 + Math.random() * 900000)} (milestone approved)`
       };
       const txBusiness: Transaction = {
         id: `tx-${Date.now()}-b`,
@@ -524,7 +525,7 @@ export const mockStore = {
         amountBDT: approvedAmount,
         status: "completed",
         date: new Date().toISOString(),
-        reference: `SB-ESC-${Math.floor(100000 + Math.random() * 900000)} (Payment Released)`
+        reference: `DN-ESC-${Math.floor(100000 + Math.random() * 900000)} (payment released)`
       };
       txs.unshift(txEarner, txBusiness);
       setItem(STORAGE_KEYS.TRANSACTIONS, txs);
@@ -532,8 +533,8 @@ export const mockStore = {
       // notify earner
       this.addNotification({
         userId: earnerId,
-        title: "Payment Released!",
-        message: `৳${approvedAmount.toLocaleString()} has been credited to your earnings for "${projectTitle}".`,
+        title: "Payment released",
+        message: `৳${approvedAmount.toLocaleString()} was released to your earnings for "${projectTitle}".`,
         type: "payment",
         link: "/earner/earnings"
       });

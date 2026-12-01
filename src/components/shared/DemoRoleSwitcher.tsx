@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
-import { RefreshCw, ChevronDown, Check, SlidersHorizontal, Shield, User } from "lucide-react";
+import { RotateCcw, ChevronDown, Check } from "lucide-react";
 
 export function DemoRoleSwitcher() {
   const { currentUser, switchRole, resetDemoData } = useApp();
@@ -13,105 +13,108 @@ export function DemoRoleSwitcher() {
   const roles: { role: "learner" | "earner" | "business" | "admin"; label: string; desc: string; email: string }[] = [
     {
       role: "learner",
-      label: "Learner Persona",
-      desc: "Tanvir Ahmed (UI/UX Student)",
+      label: "Learner",
+      desc: "Tanvir Ahmed, studying UI/UX",
       email: "learner@dokkhonagorik.demo"
     },
     {
       role: "earner",
-      label: "Earner Persona",
-      desc: "Sabbir Hossain (Product Designer)",
+      label: "Earner",
+      desc: "Sabbir Hossain, product designer",
       email: "earner@dokkhonagorik.demo"
     },
     {
       role: "business",
-      label: "Business SME Persona",
-      desc: "Apex Capital / Pathao Express",
+      label: "Business",
+      desc: "Karnaphuli Courier, Chattogram",
       email: "business@dokkhonagorik.demo"
     },
     {
       role: "admin",
-      label: "Platform Admin",
-      desc: "Moderation & System Controls",
+      label: "Admin",
+      desc: "Reviews case studies and disputes",
       email: "admin@dokkhonagorik.demo"
     }
   ];
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
+    <div className="fixed bottom-4 right-4 z-50 text-ink">
       <div className="relative">
         {isOpen && (
-          <div className="absolute bottom-12 right-0 w-80 bg-white rounded-xl shadow-xl border border-[rgba(15,23,42,0.12)] p-3 mb-2 animate-in fade-in slide-in-from-bottom-2">
-            <div className="flex items-center justify-between pb-2 mb-2 border-b border-[rgba(15,23,42,0.06)]">
-              <span className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5 font-mono">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#2563EB]" />
-                Persona switcher
-              </span>
-              <button
-                onClick={resetDemoData}
-                title="Reset all demo data to fresh state"
-                className="text-xs text-[#64748B] hover:text-[#DC2626] flex items-center gap-1 transition-colors px-2 py-0.5 rounded hover:bg-[#F3F4F6]"
-              >
-                <RefreshCw className="w-3 h-3" />
-                Reset Data
-              </button>
-            </div>
+          <div
+            id="demo-role-panel"
+            className="glass-strong absolute bottom-14 right-0 w-[min(320px,calc(100vw-32px))] rounded-[22px] p-4"
+          >
+            <div className="relative z-[2]">
+              <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-ink/10">
+                <span className="text-[14px] font-semibold">Demo view</span>
+                <button
+                  type="button"
+                  onClick={resetDemoData}
+                  title="Reset all demo data"
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] text-ink-muted transition-colors hover:bg-white/70 hover:text-shapla"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                  Reset data
+                </button>
+              </div>
 
-            <p className="text-xs text-[#475569] mb-2 leading-relaxed">
-              Toggle personas instantly to test both <strong>Learner-to-Earner</strong> and <strong>SME Milestone</strong> workflows:
-            </p>
+              <p className="text-[13.5px] leading-relaxed text-ink-soft mb-3">
+                Switch accounts to try the learner path and the business milestone flow. All data is sample data.
+              </p>
 
-            <div className="space-y-1.5">
-              {roles.map((item) => {
-                const isActive = currentUser.role === item.role;
-                return (
-                  <button
-                    key={item.role}
-                    onClick={() => {
-                      switchRole(item.role);
-                      setIsOpen(false);
-                      if (item.role === "learner") window.location.href = "/learner";
-                      else if (item.role === "earner") window.location.href = "/earner";
-                      else if (item.role === "business") window.location.href = "/business";
-                      else if (item.role === "admin") window.location.href = "/admin";
-                    }}
-                    className={`w-full text-left p-2 rounded-lg text-xs transition-colors flex items-center justify-between ${
-                      isActive
-                        ? "bg-blue-50/80 border border-blue-200 text-[#0F172A] font-semibold"
-                        : "hover:bg-[#FAF9F6] text-[#475569] border border-transparent"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-semibold">{item.label}</span>
-                        {isActive && (
-                          <span className="bg-[#2563EB] text-white text-[9px] font-mono px-1.5 py-0.2 rounded-full font-semibold">
-                            Active
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[11px] text-[#64748B] mt-0.5">{item.desc}</div>
-                    </div>
-                    {isActive && <Check className="w-4 h-4 text-[#2563EB] shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
+              <div className="space-y-1">
+                {roles.map((item) => {
+                  const isActive = currentUser.role === item.role;
+                  return (
+                    <button
+                      key={item.role}
+                      type="button"
+                      aria-current={isActive ? "true" : undefined}
+                      onClick={() => {
+                        switchRole(item.role);
+                        setIsOpen(false);
+                        if (item.role === "learner") window.location.href = "/learner";
+                        else if (item.role === "earner") window.location.href = "/earner";
+                        else if (item.role === "business") window.location.href = "/business";
+                        else if (item.role === "admin") window.location.href = "/admin";
+                      }}
+                      className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left ring-1 ring-inset transition-colors ${
+                        isActive ? "bg-paddy-wash ring-paddy/30" : "ring-transparent hover:bg-white/70"
+                      }`}
+                    >
+                      <span>
+                        <span className="block text-[14px] font-semibold text-ink">{item.label}</span>
+                        <span className="block text-[13px] text-ink-muted mt-0.5">{item.desc}</span>
+                      </span>
+                      {isActive && <Check className="h-4 w-4 shrink-0 text-paddy" aria-label="Current view" />}
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="mt-3 pt-2 border-t border-[rgba(15,23,42,0.06)] text-[11px] text-[#64748B] text-center font-mono">
-              Demo credentials: <code className="bg-[#F3F4F6] px-1 py-0.5 rounded text-[#0F172A]">demo1234</code>
+              <p className="mt-3 pt-3 border-t border-ink/10 text-[13px] text-ink-muted">
+                Demo password: <span className="font-medium text-ink">demo1234</span>
+              </p>
             </div>
           </div>
         )}
 
-        {/* Docked Trigger Pill */}
         <button
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-2 px-3 py-1.5 bg-[#0F172A] hover:bg-slate-800 text-white rounded-full shadow-sm border border-slate-700 text-xs font-medium transition-colors"
+          aria-expanded={isOpen}
+          aria-controls="demo-role-panel"
+          className="glass-dark glass-button inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-medium"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
-          <span className="capitalize">{currentUser.role} mode</span>
-          <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+          <span className="relative z-[2] inline-flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-haldi" aria-hidden />
+            <span className="capitalize">{currentUser.role} view</span>
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+              aria-hidden
+            />
+          </span>
         </button>
       </div>
     </div>

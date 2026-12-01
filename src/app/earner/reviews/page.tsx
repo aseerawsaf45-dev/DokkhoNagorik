@@ -5,7 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { Review } from "@/types";
 import { formatDate } from "@/lib/utils";
-import { Star, MessageSquare } from "lucide-react";
+import { Star } from "lucide-react";
 
 export default function ReviewsPage() {
   const { currentUser } = useApp();
@@ -21,56 +21,55 @@ export default function ReviewsPage() {
   const averageRating =
     reviews.length > 0
       ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)
-      : "5.0";
+      : null;
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
-            Client Reputation
-          </span>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-2">
-            Reviews & Testimonials
+    <div className="text-ink space-y-8 max-w-4xl">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <div className="max-w-[560px]">
+          <h1 className="font-display type-semicondensed text-[clamp(32px,4vw,44px)] leading-[1.04] font-semibold">
+            Reviews
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Ratings left by SME clients following completed milestone reviews.
+          <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
+            Ratings clients left after approving your milestones
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 px-4 py-2 rounded-2xl shrink-0">
-          <Star className="w-6 h-6 fill-amber-400 text-amber-400" />
-          <div>
-            <div className="text-xl font-extrabold text-amber-950 leading-none">{averageRating}</div>
-            <span className="text-[10px] text-amber-700">{reviews.length} Verified Reviews</span>
-          </div>
+        <div className="shrink-0 rounded-2xl bg-white border border-ink/10 px-5 py-4">
+          <p className="text-[14px] text-ink-muted">Average rating</p>
+          <p className="mt-1 font-display type-semicondensed text-[28px] leading-none font-semibold tabular-nums">
+            {averageRating ? `${averageRating} / 5` : "None yet"}
+          </p>
+          <p className="mt-2 text-[13.5px] text-ink-soft tabular-nums">
+            From {reviews.length} review{reviews.length === 1 ? "" : "s"}
+          </p>
         </div>
       </div>
 
-      <div className="space-y-4">
+      <ul className="space-y-4">
         {reviews.map((rev) => (
-          <div key={rev.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
+          <li key={rev.id} className="rounded-2xl bg-white border border-ink/10 p-6 space-y-3">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <h4 className="font-bold text-sm text-slate-900">{rev.fromUserName}</h4>
-                <span className="text-[11px] text-slate-400">
-                  Project: {rev.projectTitle} • {formatDate(rev.createdAt)}
-                </span>
+                <h2 className="text-[16px] font-semibold">{rev.fromUserName}</h2>
+                <p className="text-[14px] text-ink-muted">
+                  {rev.projectTitle}, {formatDate(rev.createdAt)}
+                </p>
               </div>
 
-              <div className="flex items-center gap-0.5 text-amber-400">
+              <div className="flex items-center gap-0.5 text-[#8a6410]" aria-label={`${rev.rating} out of 5`}>
                 {[...Array(Math.floor(rev.rating))].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-amber-400" />
+                  <Star key={i} className="h-4 w-4 fill-haldi text-[#8a6410]" aria-hidden />
                 ))}
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 leading-relaxed italic bg-slate-50 p-3 rounded-xl border border-slate-100">
-              "{rev.comment}"
-            </p>
-          </div>
+            <blockquote className="rounded-xl bg-field px-4 py-3 text-[15px] leading-relaxed text-ink-soft">
+              {rev.comment}
+            </blockquote>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

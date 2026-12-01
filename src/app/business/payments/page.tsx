@@ -3,18 +3,22 @@
 import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { Transaction } from "@/types";
-import { formatBDT, formatDate } from "@/lib/utils";
-import { DollarSign, ShieldCheck, CheckCircle2, Lock } from "lucide-react";
+import { ActiveProject, Transaction } from "@/types";
+import { formatDate } from "@/lib/utils";
+
+const taka = (n: number) => `৳${n.toLocaleString("en-IN")}`;
 
 export default function BusinessPaymentsPage() {
   const { currentUser } = useApp();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [activeProjects, setActiveProjects] = useState<ActiveProject[]>([]);
 
   useEffect(() => {
     if (!currentUser) return;
     const all = mockStore.getTransactions();
     setTransactions(all.filter((t) => t.userId === currentUser.id || t.userId === "user-business-1"));
+    const allAct = mockStore.getActiveProjects();
+    setActiveProjects(allAct.filter((p) => p.businessId === currentUser.id || p.businessId === "user-business-1"));
   }, [currentUser]);
 
   if (!currentUser) return null;
@@ -23,81 +27,82 @@ export default function BusinessPaymentsPage() {
     .filter((t) => t.type === "spending" && t.status === "completed")
     .reduce((acc, t) => acc + t.amountBDT, 0);
 
+  const heldInEscrow = activeProjects.reduce(
+    (sum, p) => sum + p.milestones.filter((m) => m.status !== "approved").reduce((s, m) => s + m.amountBDT, 0),
+    0
+  );
+
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
-          Escrow Security
-        </span>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-2">
-          Milestone Escrow & Payments (BDT)
+    <div className="text-ink space-y-8 pb-10">
+      <div className="max-w-[680px]">
+        <h1 className="font-display type-semicondensed text-[clamp(30px,3.6vw,44px)] leading-[1.04] font-semibold">
+          Payments
         </h1>
-        <p className="text-xs text-slate-500 mt-1">
-          Review all funds deposited into escrow checkpoints and released to hired earners.
+        <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
+          Money you put into escrow for each milestone, and what has been released to earners
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Released Milestone Payouts</span>
-            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-          </div>
-          <div className="text-3xl font-extrabold text-slate-900">{formatBDT(totalDisbursed || 10000)}</div>
-          <p className="text-xs text-emerald-600 font-medium mt-2">
-            Fully verified and approved deliverables
-          </p>
+      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-px overflow-hidden rounded-2xl bg-ink/10 border border-ink/10">
+        <div className="bg-white p-6">
+          <dt className="text-[14px] text-ink-muted">Released to earners</dt>
+          <dd className="mt-1 font-display type-semicondensed text-[34px] leading-none font-semibold tabular-nums">
+            {taka(totalDisbursed)}
+          </dd>
+          <dd className="mt-2 text-[14px] text-ink-muted">For milestones you approved</dd>
+        </div>
+        <div className="bg-white p-6">
+          <dt className="text-[14px] text-ink-muted">Held in escrow</dt>
+          <dd className="mt-1 font-display type-semicondensed text-[34px] leading-none font-semibold tabular-nums">
+            {taka(heldInEscrow)}
+          </dd>
+          <dd className="mt-2 text-[14px] text-ink-muted">Released only when you approve the milestone</dd>
+        </div>
+      </dl>
+
+      <section className="rounded-2xl bg-white border border-ink/10 overflow-hidden">
+        <div className="px-6 py-5 border-b border-ink/10 flex items-baseline justify-between gap-4">
+          <h2 className="font-display type-semicondensed text-[22px] font-semibold">Transactions</h2>
+          <span className="text-[14px] text-ink-muted tabular-nums">{transactions.length} records</span>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Funds in Active Escrow</span>
-            <Lock className="w-5 h-5 text-indigo-600" />
-          </div>
-          <div className="text-3xl font-extrabold text-slate-900">{formatBDT(25000)}</div>
-          <p className="text-xs text-slate-400 mt-2">
-            Locked safely until you sign off on milestone delivery
-          </p>
-        </div>
-      </div>
-
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-          <h3 className="font-bold text-sm text-slate-900">Escrow Transaction Logs</h3>
-          <span className="text-xs text-slate-400">{transactions.length} Records</span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500 border-b border-slate-100 font-semibold">
-              <tr>
-                <th className="py-3 px-4">Project</th>
-                <th className="py-3 px-4">Reference</th>
-                <th className="py-3 px-4">Date</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Disbursed (BDT)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {transactions.map((t) => (
-                <tr key={t.id} className="hover:bg-slate-50/50">
-                  <td className="py-3.5 px-4 font-semibold text-slate-900">{t.projectTitle}</td>
-                  <td className="py-3.5 px-4 font-mono text-[11px] text-slate-500">{t.reference}</td>
-                  <td className="py-3.5 px-4 text-slate-500">{formatDate(t.date)}</td>
-                  <td className="py-3.5 px-4">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700">
-                      {t.status}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-bold text-slate-900">
-                    -{formatBDT(t.amountBDT)}
-                  </td>
+        {transactions.length === 0 ? (
+          <p className="px-6 py-5 text-[14px] text-ink-muted">No payments yet</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[14.5px]">
+              <thead className="text-[14px] text-ink-muted border-b border-ink/10">
+                <tr>
+                  <th scope="col" className="py-3 px-6 font-medium">Project</th>
+                  <th scope="col" className="py-3 px-6 font-medium">Reference</th>
+                  <th scope="col" className="py-3 px-6 font-medium">Date</th>
+                  <th scope="col" className="py-3 px-6 font-medium">Status</th>
+                  <th scope="col" className="py-3 px-6 font-medium text-right">Amount</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              </thead>
+              <tbody className="divide-y divide-ink/10">
+                {transactions.map((t) => (
+                  <tr key={t.id}>
+                    <td className="py-3.5 px-6 font-medium">{t.projectTitle}</td>
+                    <td className="py-3.5 px-6 text-ink-muted tabular-nums">{t.reference}</td>
+                    <td className="py-3.5 px-6 text-ink-muted whitespace-nowrap">{formatDate(t.date)}</td>
+                    <td className="py-3.5 px-6">
+                      {t.status === "completed" ? (
+                        <span className="font-medium text-paddy">Paid</span>
+                      ) : (
+                        <span className="rounded-md bg-[#fbecc4] px-2 py-0.5 font-medium text-[#8a6410]">Pending</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-6 text-right font-semibold tabular-nums whitespace-nowrap">
+                      −{taka(t.amountBDT)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

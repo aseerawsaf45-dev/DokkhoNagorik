@@ -6,17 +6,7 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { PracticeProject } from "@/types";
-import {
-  FolderGit2,
-  CheckCircle2,
-  Clock,
-  ArrowRight,
-  ExternalLink,
-  Sparkles,
-  UploadCloud,
-  FileCheck2,
-  Plus
-} from "lucide-react";
+import { CheckCircle2, Clock } from "lucide-react";
 import confetti from "canvas-confetti";
 
 export default function PracticeProjectsPage() {
@@ -56,7 +46,7 @@ export default function PracticeProjectsPage() {
     setProjects(mockStore.getPracticeProjects());
     setActiveModalProject(null);
     refreshData();
-    confetti({ particleCount: 70, spread: 60 });
+    confetti({ particleCount: 70, spread: 60, colors: ["#1c6b48", "#f2c14e", "#c9365b"] });
   };
 
   const handleImportToPortfolio = (p: PracticeProject) => {
@@ -65,194 +55,193 @@ export default function PracticeProjectsPage() {
       userId: currentUser.id,
       title: p.title,
       description: p.description,
-      problemStatement: `Client challenge in ${p.domain}: Delivering high-standard deliverables meeting commercial criteria.`,
+      problemStatement: `A client-style brief in ${p.domain}, delivered against stated acceptance criteria.`,
       approach: p.deliverables.join("; "),
       skillsUsed: p.requiredSkills,
       toolsUsed: ["Figma", "Design Tokens", "Auto Layout"],
       imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80",
       projectUrl: p.submissionUrl || "https://figma.com/sample-file",
       completionDate: new Date().toISOString().split("T")[0],
-      keyOutcomes: "Validated against standard WCAG AA criteria and user testing guidelines.",
+      keyOutcomes: "Checked against WCAG AA contrast and the brief's acceptance criteria",
       isPublished: true
     });
     // mark project
     mockStore.updatePracticeProjectStatus(p.id, "completed", p.submissionNotes, p.submissionUrl);
     setProjects(mockStore.getPracticeProjects());
     refreshData();
-    confetti({ particleCount: 80, spread: 70 });
+    confetti({ particleCount: 80, spread: 70, colors: ["#1c6b48", "#f2c14e", "#c9365b"] });
     router.push("/learner/portfolio");
   };
 
+  const fieldCls =
+    "w-full rounded-[10px] border border-ink/15 bg-white px-3 py-2 text-[14.5px] text-ink placeholder:text-ink-muted focus:border-paddy focus:outline-none";
+  const labelCls = "mb-1.5 block text-[14px] font-medium text-ink";
+
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="text-ink">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
-            Project-Based Practice
-          </span>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-2">
-            Practice Project Library
+          <p className="text-[14px] font-medium text-paddy">Client-style briefs</p>
+          <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold">
+            Practice projects
           </h1>
-          <p className="text-xs text-slate-500 mt-1 max-w-xl">
-            Tackle client-realistic briefs with clear evaluation criteria. Complete projects to import them directly into your verifiable portfolio.
+          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-soft">
+            Briefs with clear deliverables, written the way a real client would write them. Finished projects can go
+            straight into your portfolio.
           </p>
         </div>
 
         <Link
           href="/learner/portfolio"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold transition-all shrink-0"
+          className="inline-flex h-10 shrink-0 items-center rounded-[10px] px-4 text-[14px] font-medium text-ink ring-1 ring-inset ring-ink/20 transition-colors hover:ring-ink/40"
         >
-          <span>View My Portfolio</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          View portfolio
         </Link>
       </div>
 
-      {/* Projects Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
         {projects.map((proj) => {
           const isDone = proj.status === "completed";
           const isInProgress = proj.status === "in_progress";
 
           return (
-            <div
+            <article
               key={proj.id}
-              className={`bg-white rounded-2xl p-6 border flex flex-col justify-between transition-all ${
-                isDone
-                  ? "border-emerald-200 shadow-2xs"
-                  : isInProgress
-                  ? "border-amber-300 shadow-xs ring-1 ring-amber-100"
-                  : "border-slate-200 shadow-2xs hover:border-slate-300"
+              className={`flex flex-col justify-between rounded-2xl border bg-white p-6 transition-colors ${
+                isInProgress ? "border-haldi" : "border-ink/10 hover:border-ink/20"
               }`}
             >
               <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                    {proj.domain} • {proj.difficulty}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13.5px] text-ink-muted">
+                    {proj.domain}, {String(proj.difficulty).toLowerCase()}
                   </span>
-
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider ${
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12.5px] font-medium ${
                       isDone
-                        ? "bg-emerald-50 text-emerald-700"
+                        ? "bg-paddy-wash text-paddy-deep"
                         : isInProgress
-                        ? "bg-amber-50 text-amber-700"
-                        : "bg-slate-100 text-slate-500"
+                        ? "bg-[#fbecc4] text-[#8a6410]"
+                        : "bg-field text-ink-soft"
                     }`}
                   >
-                    {isDone ? "Completed" : isInProgress ? "In Progress" : "Available"}
+                    {isDone ? "Completed" : isInProgress ? "In progress" : "Not started"}
                   </span>
                 </div>
 
-                <h3 className="font-bold text-base text-slate-900">{proj.title}</h3>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">{proj.description}</p>
+                <h2 className="mt-2 font-display type-semicondensed text-[20px] font-semibold leading-tight">
+                  {proj.title}
+                </h2>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-ink-soft">{proj.description}</p>
 
-                {/* Deliverables checklist */}
-                <div className="mt-4 pt-3 border-t border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
-                    Expected Deliverables
-                  </span>
-                  <ul className="space-y-1">
+                <div className="mt-4 border-t border-ink/10 pt-4">
+                  <p className="text-[13.5px] font-medium text-ink-muted">Deliverables</p>
+                  <ul className="mt-2 flex flex-col gap-1.5">
                     {proj.deliverables.map((d, i) => (
-                      <li key={i} className="text-xs text-slate-600 flex items-start gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
+                      <li key={i} className="flex items-start gap-2 text-[14px] text-ink-soft">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.5} aria-hidden />
                         <span>{d}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                {/* Skills tags */}
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {proj.requiredSkills.map((s) => (
-                    <span
-                      key={s}
-                      className="bg-slate-50 text-slate-700 text-[10px] px-2 py-0.5 rounded border border-slate-200"
-                    >
+                    <span key={s} className="rounded-full bg-field px-2.5 py-0.5 text-[13px] text-ink-soft">
                       {s}
                     </span>
                   ))}
                 </div>
               </div>
 
-              {/* Bottom Actions */}
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-xs text-slate-400 flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Est: {proj.estimatedTime}</span>
+              <div className="mt-6 flex items-center justify-between border-t border-ink/10 pt-4">
+                <span className="inline-flex items-center gap-1.5 text-[14px] text-ink-muted">
+                  <Clock className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+                  {proj.estimatedTime}
                 </span>
 
                 <div className="flex items-center gap-2">
                   {!isInProgress && !isDone && (
                     <button
+                      type="button"
                       onClick={() => handleStartProject(proj)}
-                      className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition-all"
+                      className="inline-flex h-9 items-center rounded-[10px] bg-paddy px-3.5 text-[14px] font-medium text-white transition-colors hover:bg-paddy-deep"
                     >
-                      Start Project
+                      Start project
                     </button>
                   )}
 
                   {isInProgress && (
                     <button
+                      type="button"
                       onClick={() => handleOpenSubmit(proj)}
-                      className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition-all"
+                      className="inline-flex h-9 items-center rounded-[10px] bg-paddy px-3.5 text-[14px] font-medium text-white transition-colors hover:bg-paddy-deep"
                     >
-                      Submit Work
+                      Submit work
                     </button>
                   )}
 
                   {isDone && (
                     <button
+                      type="button"
                       onClick={() => handleImportToPortfolio(proj)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition-all"
+                      className="inline-flex h-9 items-center rounded-[10px] px-3.5 text-[14px] font-medium text-ink ring-1 ring-inset ring-ink/20 transition-colors hover:ring-ink/40"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Import to Portfolio</span>
+                      Add to portfolio
                     </button>
                   )}
                 </div>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
 
-      {/* Submission Modal */}
       {activeModalProject && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-lg w-full border border-slate-200 shadow-2xl animate-in fade-in zoom-in-95">
-            <h3 className="font-bold text-lg text-slate-900">
-              Submit Deliverable: {activeModalProject.title}
-            </h3>
-            <p className="text-xs text-slate-500 mt-1">
-              Provide your prototype or code link and brief documentation of your approach.
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="submit-title"
+            className="w-full max-w-lg rounded-2xl border border-ink/10 bg-white p-6"
+          >
+            <p className="text-[14px] text-ink-muted">Submit work</p>
+            <h2 id="submit-title" className="mt-1 font-display type-semicondensed text-[22px] font-semibold leading-tight">
+              {activeModalProject.title}
+            </h2>
+            <p className="mt-1 text-[14.5px] text-ink-soft">
+              Add a link to your prototype or code and a short note on your approach.
             </p>
 
-            <form onSubmit={handleSubmitDeliverable} className="space-y-4 mt-4 text-xs">
+            <form onSubmit={handleSubmitDeliverable} className="mt-5 flex flex-col gap-4">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Deliverable URL (Figma, GitHub, Vercel demo, or Drive link)
+                <label htmlFor="sub-url" className={labelCls}>
+                  Link to your work (Figma, GitHub, Vercel or Drive)
                 </label>
                 <input
+                  id="sub-url"
                   type="url"
                   required
-                  placeholder="https://figma.com/file/... or https://github.com/..."
+                  placeholder="https://figma.com/file/..."
                   value={submissionUrl}
                   onChange={(e) => setSubmissionUrl(e.target.value)}
-                  className="w-full p-2 border border-slate-200 rounded-lg"
+                  className={fieldCls}
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Submission Notes / Approach Summary
+                <label htmlFor="sub-notes" className={labelCls}>
+                  Notes on your approach
                 </label>
                 <textarea
+                  id="sub-notes"
                   rows={4}
                   required
-                  placeholder="Explain your design decisions, contrast checks, or component architecture..."
+                  placeholder="Design decisions, contrast checks, how components are structured"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full p-2 border border-slate-200 rounded-lg"
+                  className={fieldCls}
                 />
               </div>
 
@@ -260,15 +249,15 @@ export default function PracticeProjectsPage() {
                 <button
                   type="button"
                   onClick={() => setActiveModalProject(null)}
-                  className="px-4 py-2 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 font-semibold"
+                  className="inline-flex h-10 items-center rounded-[10px] px-4 text-[14px] font-medium text-ink-soft transition-colors hover:bg-field"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold shadow-xs"
+                  className="inline-flex h-10 items-center rounded-[10px] bg-paddy px-4 text-[14px] font-medium text-white transition-colors hover:bg-paddy-deep"
                 >
-                  Submit & Mark Complete
+                  Submit and mark complete
                 </button>
               </div>
             </form>

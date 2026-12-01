@@ -4,116 +4,171 @@ import React from "react";
 import Link from "next/link";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
-import { Check, ArrowRight } from "lucide-react";
+
+const shell = "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12";
 
 export default function HowItWorksPage() {
   const learnerFlow = [
     {
-      title: "1. Baseline diagnostic & goals",
-      desc: "Specify your current education level, fields of interest, and available weekly study hours. DokkhoNagorik sets your baseline."
+      title: "Take the skill check",
+      desc: "Tell us your education, the fields you're interested in and how many hours a week you can study. The check is free and takes about 40 minutes, and it sets your starting point.",
     },
     {
-      title: "2. Phased roadmap syllabus",
-      desc: "Receive an actionable curriculum: Foundations → Tool Mastery → Practical Skills → Portfolio → Earner Launch."
+      title: "Follow your roadmap",
+      desc: "You get a roadmap in five phases: foundations, tools, practical skills, portfolio, then your first paid work. Topics you already know can be skipped.",
     },
     {
-      title: "3. Practice projects with criteria",
-      desc: "Complete real-world briefs designed by senior practitioners, matching commercial acceptance standards."
+      title: "Complete practice briefs",
+      desc: "Each brief is modelled on a real client request and comes with the criteria it will be judged on. A reviewer gives feedback within 72 hours.",
     },
     {
-      title: "4. Portfolio case-study import",
-      desc: "Convert practice deliverables directly into published case studies complete with problem framing, approach, and metrics."
+      title: "Publish case studies",
+      desc: "Approved briefs turn into case studies with the problem, your approach, the result and the files, ready for a business to look at.",
     },
     {
-      title: "5. Transition to Earner status",
-      desc: "The system computes your Readiness Score. Activate your earner account in one click without creating a new login."
-    }
+      title: "Start earning",
+      desc: "Once your readiness score clears the bar, you switch your account to earner mode. Same login, and your roadmap and case studies come with you.",
+    },
   ];
 
   const businessFlow = [
     {
-      title: "A. Define scope & BDT budget",
-      desc: "Post project deliverables, deadlines, and milestone payments. Specify individual or multidisciplinary squad preference."
+      title: "Describe the project and budget",
+      desc: "List the deliverables, deadline and milestone amounts in taka. Say whether you want one person or a small team.",
     },
     {
-      title: "B. Review verified evidence",
-      desc: "Inspect candidate applications evaluated by our explainable match score—filtering directly by completed case studies."
+      title: "Review the evidence",
+      desc: "Each applicant shows a match score with the reasons behind it, and you can filter by the case studies they have completed.",
     },
     {
-      title: "C. Milestone escrow release",
-      desc: "Funds remain locked in escrow checkpoints. You review submissions, request revisions, and release payouts upon satisfaction."
-    }
+      title: "Release milestones from escrow",
+      desc: "You fund the project into escrow before work starts. For each milestone you review the work, ask for changes if needed, then approve the payment.",
+    },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBFBFC]">
+    <div className="relative min-h-screen flex flex-col text-ink">
       <PublicNavbar />
-      <main className="flex-1 py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-12">
-          {/* Header */}
-          <div className="max-w-xl">
-            <span className="text-xs font-mono text-[#6b7487] block mb-1">Architecture</span>
-            <h1 className="text-3xl font-semibold text-[#111827] tracking-tight">
+      <main id="main" className="flex-1 pt-28 lg:pt-36 pb-20 lg:pb-28">
+        <div className={shell}>
+          <div className="max-w-[760px]">
+            <h1
+              data-reveal
+              className="font-display type-condensed text-[clamp(48px,7vw,96px)] leading-[0.92] font-semibold tracking-[-0.01em] text-balance"
+            >
               How DokkhoNagorik works
             </h1>
-            <p className="text-xs text-[#4b5565] mt-2 leading-relaxed">
-              A closed-loop system connecting structured skill acquisition with verified SME commercial demand.
+            <p
+              data-reveal
+              style={{ "--i": 1 } as React.CSSProperties}
+              className="mt-6 text-[18px] leading-relaxed text-ink-soft max-w-[60ch] text-pretty"
+            >
+              Learners build skills with a roadmap and prove them with reviewed work. Businesses hire from
+              that pool and pay through escrow, one milestone at a time.
             </p>
           </div>
 
-          {/* Learner Track */}
-          <div className="p-6 rounded-2xl bg-white border border-[rgba(17,24,39,0.07)] shadow-2xs space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-[rgba(17,24,39,0.07)]">
-              <span className="text-xs font-semibold text-[#111827]">Learner trajectory</span>
-              <span className="text-[11px] font-mono text-[#6b7487]">5 milestones</span>
-            </div>
-
-            <div className="space-y-4">
-              {learnerFlow.map((item, i) => (
-                <div key={i} className="flex items-start gap-4 text-xs">
-                  <span className="font-mono text-indigo-600 font-semibold shrink-0 mt-0.5">
-                    0{i + 1}
-                  </span>
-                  <div>
-                    <h3 className="font-semibold text-slate-900">{item.title}</h3>
-                    <p className="text-slate-600 mt-0.5 leading-relaxed">{item.desc}</p>
-                  </div>
+          <div className="mt-16 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Learner track */}
+            <section aria-labelledby="learner-title" className="glass-strong rounded-[28px] p-6 sm:p-10">
+              <div className="relative z-[2]">
+                <div className="flex items-baseline justify-between gap-4 pb-5 border-b border-ink/10">
+                  <h2
+                    id="learner-title"
+                    className="font-display type-semicondensed text-[clamp(26px,3vw,36px)] leading-tight font-semibold"
+                  >
+                    For learners
+                  </h2>
+                  <span className="text-[14px] text-ink-muted">5 steps</span>
                 </div>
-              ))}
-            </div>
+
+                <ol className="mt-6 space-y-7">
+                  {learnerFlow.map((item, i) => (
+                    <li
+                      key={item.title}
+                      data-reveal
+                      style={{ "--i": i } as React.CSSProperties}
+                      className="flex items-start gap-4"
+                    >
+                      <span
+                        aria-hidden
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paddy-wash font-display text-[16px] font-semibold text-paddy tabular-nums"
+                      >
+                        {i + 1}
+                      </span>
+                      <div>
+                        <h3 className="font-display type-semicondensed text-[20px] leading-snug font-semibold">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1.5 text-[16px] leading-relaxed text-ink-soft">{item.desc}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </section>
+
+            {/* Business track */}
+            <section aria-labelledby="business-title" className="glass-strong rounded-[28px] p-6 sm:p-10">
+              <div className="relative z-[2]">
+                <div className="flex items-baseline justify-between gap-4 pb-5 border-b border-ink/10">
+                  <h2
+                    id="business-title"
+                    className="font-display type-semicondensed text-[clamp(26px,3vw,36px)] leading-tight font-semibold"
+                  >
+                    For businesses
+                  </h2>
+                  <span className="text-[14px] text-ink-muted">3 steps</span>
+                </div>
+
+                <ol className="mt-6 space-y-7">
+                  {businessFlow.map((item, i) => (
+                    <li
+                      key={item.title}
+                      data-reveal
+                      style={{ "--i": i } as React.CSSProperties}
+                      className="flex items-start gap-4"
+                    >
+                      <span
+                        aria-hidden
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink font-display text-[16px] font-semibold text-field"
+                      >
+                        {String.fromCharCode(65 + i)}
+                      </span>
+                      <div>
+                        <h3 className="font-display type-semicondensed text-[20px] leading-snug font-semibold">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1.5 text-[16px] leading-relaxed text-ink-soft">{item.desc}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+
+                <p className="mt-8 pt-5 border-t border-ink/10 text-[15px] leading-relaxed text-ink-muted">
+                  Earners are paid the same day a milestone is approved, to bKash, Nagad or a bank account
+                  through BEFTN or NPSB, with no withdrawal fee.
+                </p>
+              </div>
+            </section>
           </div>
 
-          {/* Business Track */}
-          <div className="p-6 rounded-2xl bg-white border border-[rgba(17,24,39,0.07)] shadow-2xs space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-[rgba(17,24,39,0.07)]">
-              <span className="text-xs font-semibold text-[#111827]">Business escrow flow</span>
-              <span className="text-[11px] font-mono text-[#6b7487]">3 phases</span>
+          <div className="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-ink/10 pt-8">
+            <p className="text-[17px] text-ink-soft">Start with the free skill check, or post your first project.</p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/register"
+                className="press inline-flex h-12 items-center rounded-full bg-paddy px-6 text-[15px] font-semibold text-white hover:bg-paddy-deep"
+              >
+                Create account
+              </Link>
+              <Link
+                href="/for-businesses"
+                className="glass glass-button inline-flex h-12 items-center rounded-full px-6 text-[15px] font-semibold text-ink"
+              >
+                For businesses
+              </Link>
             </div>
-
-            <div className="space-y-4">
-              {businessFlow.map((item, i) => (
-                <div key={i} className="flex items-start gap-4 text-xs">
-                  <span className="font-mono text-emerald-600 font-semibold shrink-0 mt-0.5">
-                    {String.fromCharCode(65 + i)}
-                  </span>
-                  <div>
-                    <h3 className="font-semibold text-slate-900">{item.title}</h3>
-                    <p className="text-slate-600 mt-0.5 leading-relaxed">{item.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="pt-4 flex justify-between items-center text-xs">
-            <span className="text-[#6b7487]">Ready to test the live prototype?</span>
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#111827] hover:bg-slate-800 text-white font-medium rounded-lg shadow-2xs"
-            >
-              <span>Create account</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
         </div>
       </main>

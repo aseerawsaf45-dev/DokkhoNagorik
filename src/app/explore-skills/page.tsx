@@ -4,52 +4,48 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
-import { Search, ArrowRight } from "lucide-react";
+import { Search } from "lucide-react";
+
+const shell = "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12";
 
 export default function ExploreSkillsPage() {
   const domains = [
     {
-      name: "UI/UX & Product Design",
+      name: "UI/UX & product design",
       skills: ["Figma", "User research", "Wireframing", "Design systems", "Prototyping", "WCAG accessibility"],
-      desc: "Create intuitive, conversion-focused user interfaces and scalable design systems for SaaS and mobile apps.",
-      projectDemand: "35+ active listings",
-      avgBudget: "৳20,000 - ৳50,000"
+      desc: "Design screens people can use without help, and the component libraries that keep an app consistent as it grows.",
+      avgBudget: "৳25,000–50,000",
     },
     {
-      name: "Web & Frontend Engineering",
+      name: "Web & frontend engineering",
       skills: ["React / Next.js", "TypeScript", "Tailwind CSS", "REST APIs", "State management", "Performance"],
-      desc: "Build high-speed, responsive web applications and headless storefronts with modern JavaScript frameworks.",
-      projectDemand: "50+ active listings",
-      avgBudget: "৳25,000 - ৳75,000"
+      desc: "Build fast, responsive websites and online shops with React and Next.js.",
+      avgBudget: "৳30,000–60,000",
     },
     {
-      name: "Data Analytics & Business Intelligence",
+      name: "Data analytics & business intelligence",
       skills: ["SQL", "Python & Pandas", "Data visualization", "Spreadsheet modeling", "Power BI / Tableau"],
-      desc: "Transform messy transaction logs and operational data into clear strategic growth insights and dashboards.",
-      projectDemand: "18+ active listings",
-      avgBudget: "৳18,000 - ৳45,000"
+      desc: "Turn sales records and spreadsheets into dashboards and reports a business owner can act on.",
+      avgBudget: "৳25,000–45,000",
     },
     {
-      name: "Digital Marketing & Growth",
+      name: "Digital marketing & growth",
       skills: ["SEO strategy", "Social media ads", "Conversion rate optimization", "Copywriting", "Email automation"],
-      desc: "Help local brands and D2C startups generate qualified leads, lower CAC, and increase organic traffic.",
-      projectDemand: "28+ active listings",
-      avgBudget: "৳15,000 - ৳35,000"
+      desc: "Help local shops and online brands get more enquiries from search, Facebook ads and email.",
+      avgBudget: "৳25,000–40,000",
     },
     {
-      name: "Graphic & Brand Design",
+      name: "Graphic & brand design",
       skills: ["Brand identity", "Social media creatives", "Packaging design", "Vector illustration", "Adobe / Figma"],
-      desc: "Design recognizable visual identities, promotional campaign assets, and retail packaging stickers.",
-      projectDemand: "30+ active listings",
-      avgBudget: "৳12,000 - ৳30,000"
+      desc: "Design logos, social posts, campaign material and packaging labels.",
+      avgBudget: "৳25,000–35,000",
     },
     {
-      name: "Video Editing & Motion Graphics",
+      name: "Video editing & motion graphics",
       skills: ["Product walkthroughs", "Shorts / Reels", "After Effects", "Color grading", "Audio sync"],
-      desc: "Create engaging short-form marketing videos and explainer animations for tech startups and online retailers.",
-      projectDemand: "15+ active listings",
-      avgBudget: "৳15,000 - ৳40,000"
-    }
+      desc: "Edit short videos for Reels and Shorts, product walkthroughs and simple explainer animations.",
+      avgBudget: "৳25,000–40,000",
+    },
   ];
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -61,75 +57,100 @@ export default function ExploreSkillsPage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBFBFC]">
+    <div className="relative min-h-screen flex flex-col text-ink">
       <PublicNavbar />
-      <main className="flex-1 py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="max-w-xl mb-10">
-            <span className="text-xs font-mono text-[#6b7487] block mb-1">Directory</span>
-            <h1 className="text-3xl font-semibold text-[#111827] tracking-tight">
-              Explore in-demand skills
+      <main id="main" className="flex-1 pt-28 lg:pt-36 pb-20 lg:pb-28">
+        <div className={shell}>
+          <div className="max-w-[760px]">
+            <h1
+              data-reveal
+              className="font-display type-condensed text-[clamp(48px,7vw,96px)] leading-[0.92] font-semibold tracking-[-0.01em] text-balance"
+            >
+              Explore skills
             </h1>
-            <p className="text-xs text-[#4b5565] mt-2">
-              Discover skills with real commercial demand across regional SMEs and startups.
+            <p
+              data-reveal
+              style={{ "--i": 1 } as React.CSSProperties}
+              className="mt-6 text-[18px] leading-relaxed text-ink-soft max-w-[60ch] text-pretty"
+            >
+              Six areas where small businesses in Bangladesh regularly hire outside help. Each one has its own
+              roadmap.
             </p>
 
-            <div className="mt-4 relative max-w-md">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="mt-8 relative max-w-md">
+              <label htmlFor="skill-search" className="sr-only">
+                Search skills
+              </label>
+              <Search
+                className="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2"
+                aria-hidden
+              />
               <input
+                id="skill-search"
                 type="text"
-                placeholder="Search domain or skill (e.g. Figma, Next.js, SEO)..."
+                placeholder="Search, e.g. Figma, Next.js, SEO"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-[rgba(17,24,39,0.12)] rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-600 shadow-2xs"
+                className="w-full h-12 pl-11 pr-4 text-[16px] bg-white border border-ink/10 rounded-full text-ink placeholder:text-ink-muted focus:outline-none focus:border-paddy transition-colors"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filtered.map((dom, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-xl p-5 border border-[rgba(17,24,39,0.07)] shadow-2xs flex flex-col justify-between hover:border-[rgba(17,24,39,0.15)] transition-all"
+              <article
+                key={dom.name}
+                data-reveal
+                style={{ "--i": i % 3 } as React.CSSProperties}
+                className="glass-strong rounded-[28px] p-6 sm:p-7 flex flex-col justify-between"
               >
-                <div>
-                  <h3 className="font-semibold text-sm text-[#111827]">{dom.name}</h3>
-                  <p className="text-xs text-[#4b5565] mt-2 leading-relaxed">{dom.desc}</p>
+                <div className="relative z-[2]">
+                  <h2 className="font-display type-semicondensed text-[24px] leading-tight font-semibold">
+                    {dom.name}
+                  </h2>
+                  <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">{dom.desc}</p>
 
-                  <div className="mt-4 pt-3 border-t border-[rgba(17,24,39,0.07)]">
-                    <span className="text-[10px] font-mono text-[#6b7487] block mb-1.5 uppercase">
-                      Competencies
-                    </span>
-                    <div className="flex flex-wrap gap-1">
+                  <div className="mt-5 pt-4 border-t border-ink/10">
+                    <h3 className="text-[14px] text-ink-muted mb-2.5">What you&apos;ll learn</h3>
+                    <ul className="flex flex-wrap gap-1.5">
                       {dom.skills.map((s) => (
-                        <span key={s} className="bg-slate-50 text-slate-700 text-[11px] px-2 py-0.5 rounded border border-slate-200">
+                        <li
+                          key={s}
+                          className="bg-white text-ink-soft text-[13.5px] px-2.5 py-1 rounded-lg border border-ink/10"
+                        >
                           {s}
-                        </span>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   </div>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-[rgba(17,24,39,0.07)] space-y-2 text-xs">
-                  <div className="flex justify-between text-[#6b7487]">
-                    <span>SME demand:</span>
-                    <span className="font-semibold text-[#111827]">{dom.projectDemand}</span>
-                  </div>
-                  <div className="flex justify-between text-[#6b7487]">
-                    <span>Budget range:</span>
-                    <span className="font-semibold text-[#111827]">{dom.avgBudget}</span>
+                <div className="relative z-[2] mt-6 pt-4 border-t border-ink/10">
+                  <div className="flex items-baseline justify-between gap-4 text-[15px]">
+                    <span className="text-ink-muted">Typical project budget</span>
+                    <span className="font-semibold text-ink tabular-nums">{dom.avgBudget}</span>
                   </div>
                   <Link
                     href={`/register?domain=${encodeURIComponent(dom.name)}`}
-                    className="w-full mt-2 inline-flex items-center justify-center gap-1.5 py-1.5 rounded bg-[rgba(67,56,202,0.06)] hover:bg-[rgba(67,56,202,0.12)] text-[#4338ca] font-medium text-xs transition-colors"
+                    className="press mt-5 inline-flex h-11 w-full items-center justify-center rounded-full bg-paddy-wash text-[15px] font-semibold text-paddy-deep hover:bg-paddy hover:text-white transition-colors"
                   >
-                    <span>Start roadmap</span>
-                    <ArrowRight className="w-3 h-3" />
+                    Start this roadmap
                   </Link>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
+
+          {filtered.length === 0 && (
+            <p className="mt-10 text-[16px] text-ink-muted">
+              Nothing matches &ldquo;{searchTerm}&rdquo;. Try a tool name like Figma or SQL.
+            </p>
+          )}
+
+          <p className="mt-12 text-[14px] leading-relaxed text-ink-muted max-w-[65ch]">
+            Budgets are typical ranges for small-business projects in Bangladesh, not a guarantee of what a
+            project on DokkhoNagorik will pay.
+          </p>
         </div>
       </main>
       <PublicFooter />

@@ -2,8 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Award, CheckCircle2, AlertCircle, ArrowRight, Sparkles } from "lucide-react";
+import { Award } from "lucide-react";
 import confetti from "canvas-confetti";
+
+const card = "rounded-2xl bg-white border border-ink/10";
 
 export default function SkillAssessmentPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -13,18 +15,18 @@ export default function SkillAssessmentPage() {
   const questions = [
     {
       id: 1,
-      q: "According to WCAG 2.1 AA standards, what is the minimum required color contrast ratio for normal body text against its background?",
+      q: "Under WCAG 2.1 AA, what is the minimum colour contrast ratio for normal body text against its background?",
       options: ["3.0:1", "4.5:1", "7.0:1", "10.0:1"],
       correct: 1,
       explanation: "WCAG 2.1 AA requires 4.5:1 for normal text and 3:1 for large text (18pt or 14pt bold)."
     },
     {
       id: 2,
-      q: "When configuring a responsive card grid in Figma using Auto Layout 5.0, which property ensures child cards wrap automatically on narrower viewports?",
+      q: "In a responsive card grid built with Figma Auto Layout, which setting makes cards wrap on narrower screens?",
       options: [
-        "Fixed Width with Constraints",
-        "Auto Layout with Wrap enabled and Min/Max widths configured",
-        "Absolute positioning with horizontal pin",
+        "Fixed width with constraints",
+        "Auto Layout with wrap on and min/max widths set",
+        "Absolute position with a horizontal pin",
         "Layer opacity masking"
       ],
       correct: 1,
@@ -32,12 +34,12 @@ export default function SkillAssessmentPage() {
     },
     {
       id: 3,
-      q: "Which Gestalt principle best describes grouping navigation items together inside a bordered container with a distinct background fill?",
+      q: "Which Gestalt principle explains why navigation items inside one bordered container with its own fill read as a group?",
       options: [
-        "Law of Proximity",
-        "Law of Common Region",
-        "Law of Closure",
-        "Law of Continuity"
+        "Law of proximity",
+        "Law of common region",
+        "Law of closure",
+        "Law of continuity"
       ],
       correct: 1,
       explanation: "The Law of Common Region states that elements located within the same closed boundary are perceived as belonging together."
@@ -51,7 +53,7 @@ export default function SkillAssessmentPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    confetti({ particleCount: 70, spread: 60 });
+    confetti({ particleCount: 70, spread: 60, colors: ["#1c6b48", "#f2c14e", "#c9365b"] });
   };
 
   const score = Object.entries(answers).filter(
@@ -59,110 +61,113 @@ export default function SkillAssessmentPage() {
   ).length;
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
-          Diagnostic Assessment
-        </span>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-2">
-          UI/UX Foundational Skill Diagnostic
+    <div className="max-w-3xl text-ink">
+      <div>
+        <p className="text-[14px] font-medium text-paddy">Skill check</p>
+        <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold text-balance">
+          UI/UX foundations
         </h1>
-        <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-          Complete this diagnostic to benchmark your theoretical and practical knowledge.
-          <em className="block text-slate-400 mt-1">
-            Note: DokkhoNagorik assessments provide diagnostic skill benchmarking, not accredited institutional certificates.
-          </em>
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
+          Three questions and one short written answer. The result shows where you stand before you apply for paid
+          work.
+        </p>
+        <p className="mt-2 max-w-2xl text-[14px] text-ink-muted">
+          This is a self-check for your own benchmarking, not an accredited certificate.
         </p>
       </div>
 
       {!submitted ? (
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-4">
-            {questions.map((q, idx) => (
-              <div key={q.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-                <span className="text-[11px] font-bold text-indigo-600">Question {idx + 1} of 3</span>
-                <h3 className="font-bold text-sm text-slate-900">{q.q}</h3>
-
-                <div className="space-y-2 pt-2">
-                  {q.options.map((opt, optIdx) => (
-                    <label
-                      key={optIdx}
-                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs cursor-pointer transition-all ${
-                        answers[idx] === optIdx
-                          ? "bg-indigo-50 border-indigo-400 text-indigo-950 font-semibold"
-                          : "border-slate-200 hover:bg-slate-50 text-slate-700"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name={`q-${idx}`}
-                        checked={answers[idx] === optIdx}
-                        onChange={() => handleSelect(idx, optIdx)}
-                        className="text-indigo-600 accent-indigo-600"
-                        required
-                      />
-                      <span>{opt}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            {/* Practical Task Submission */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-              <span className="text-[11px] font-bold text-indigo-600">Practical Component</span>
-              <h3 className="font-bold text-sm text-slate-900">
-                Self-Assessment: Explain your approach to testing mobile tap target sizes
-              </h3>
-              <p className="text-xs text-slate-500">
-                Describe how you verify min 44x44px touch targets on mobile viewports.
+        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
+          {questions.map((q, idx) => (
+            <fieldset key={q.id} className={`${card} p-6`}>
+              <legend className="sr-only">Question {idx + 1}</legend>
+              <p className="text-[13.5px] text-ink-muted tabular-nums">
+                Question {idx + 1} of {questions.length}
               </p>
-              <textarea
-                rows={3}
-                value={practicalNotes}
-                onChange={(e) => setPracticalNotes(e.target.value)}
-                placeholder="e.g. Setting min-height and padding on interactive icon buttons in Figma..."
-                className="w-full p-2.5 text-xs border border-slate-200 rounded-lg"
-              />
-            </div>
+              <h2 className="mt-1 text-[16px] font-medium leading-snug text-ink">{q.q}</h2>
+
+              <div className="mt-4 flex flex-col gap-2">
+                {q.options.map((opt, optIdx) => (
+                  <label
+                    key={optIdx}
+                    className={`flex items-center gap-3 rounded-[12px] border px-4 py-3 text-[14.5px] cursor-pointer transition-colors ${
+                      answers[idx] === optIdx
+                        ? "border-paddy bg-paddy-wash text-paddy-deep font-medium"
+                        : "border-ink/10 text-ink-soft hover:bg-field"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={`q-${idx}`}
+                      checked={answers[idx] === optIdx}
+                      onChange={() => handleSelect(idx, optIdx)}
+                      className="accent-paddy"
+                      required
+                    />
+                    <span>{opt}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+
+          <div className={`${card} p-6`}>
+            <p className="text-[13.5px] text-ink-muted">Written answer</p>
+            <h2 className="mt-1 text-[16px] font-medium leading-snug text-ink">
+              How do you test tap target sizes on mobile?
+            </h2>
+            <label htmlFor="practical" className="mt-1 block text-[14px] text-ink-soft">
+              Describe how you check that touch targets are at least 44 by 44 px
+            </label>
+            <textarea
+              id="practical"
+              rows={3}
+              value={practicalNotes}
+              onChange={(e) => setPracticalNotes(e.target.value)}
+              placeholder="For example, min height and padding on icon buttons in Figma"
+              className="mt-3 w-full rounded-[10px] border border-ink/15 bg-white px-3 py-2.5 text-[14.5px] text-ink placeholder:text-ink-muted focus:border-paddy focus:outline-none"
+            />
           </div>
 
           <button
             type="submit"
-            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+            className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-[12px] bg-paddy text-[15px] font-medium text-white transition-colors hover:bg-paddy-deep sm:w-auto sm:self-start sm:px-6"
           >
-            <span>Submit Diagnostic & View Result</span>
-            <ArrowRight className="w-4 h-4" />
+            Submit and see result
           </button>
         </form>
       ) : (
-        <div className="bg-white rounded-2xl p-8 border border-emerald-200 shadow-sm text-center space-y-4">
-          <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-            <Award className="w-7 h-7" />
+        <div className={`${card} mt-8 p-8`}>
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-paddy-wash text-paddy-deep">
+            <Award className="h-5 w-5" strokeWidth={1.5} aria-hidden />
           </div>
-          <h2 className="text-2xl font-bold text-slate-900">
-            Diagnostic Score: {score} / 3 ({Math.round((score / 3) * 100)}%)
+          <p className="mt-4 text-[14px] text-ink-muted">Your score</p>
+          <h2 className="mt-1 font-display type-semicondensed text-[36px] leading-none font-semibold tabular-nums">
+            {score} of {questions.length}{" "}
+            <span className="text-ink-muted">({Math.round((score / questions.length) * 100)}%)</span>
           </h2>
-          <p className="text-xs text-slate-600 max-w-md mx-auto">
-            Assessed Skill Level: <strong className="text-emerald-700">Practitioner</strong>. You demonstrate solid familiarity with WCAG accessibility guidelines, Figma Auto Layout rules, and Gestalt layout hierarchy.
+          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft">
+            Level: <span className="font-medium text-paddy-deep">practitioner</span>. You know the WCAG contrast rules,
+            Figma Auto Layout wrapping and Gestalt grouping.
           </p>
 
-          <div className="pt-4 flex justify-center gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href="/learner/become-earner"
+              className="inline-flex h-10 items-center rounded-[10px] bg-paddy px-4 text-[14px] font-medium text-white transition-colors hover:bg-paddy-deep"
+            >
+              Check earner readiness
+            </Link>
             <button
+              type="button"
               onClick={() => {
                 setSubmitted(false);
                 setAnswers({});
               }}
-              className="px-4 py-2 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex h-10 items-center rounded-[10px] px-4 text-[14px] font-medium text-ink ring-1 ring-inset ring-ink/20 transition-colors hover:ring-ink/40"
             >
-              Retake Assessment
+              Retake
             </button>
-            <Link
-              href="/learner/become-earner"
-              className="px-5 py-2 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 shadow-2xs"
-            >
-              Check Earner Transition
-            </Link>
           </div>
         </div>
       )}

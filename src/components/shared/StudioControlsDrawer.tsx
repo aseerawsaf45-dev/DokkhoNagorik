@@ -104,7 +104,7 @@ export function StudioControlsDrawer({
 
           {/* Section Title */}
           <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-700 mt-7 mb-3.5">
-            <Sparkles className="w-3 h-3 text-[#0E2AC5]" />
+            <Sparkles className="w-3 h-3 text-[#1c6b48]" />
             <span>Hero Palette Shaders</span>
           </div>
 

@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { Settings, Save } from "lucide-react";
 import confetti from "canvas-confetti";
+
+const inputClass =
+  "h-12 w-full rounded-xl bg-white px-4 text-[15px] ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy";
 
 export default function BusinessSettingsPage() {
   const { currentUser, refreshData } = useApp();
@@ -31,51 +33,57 @@ export default function BusinessSettingsPage() {
   if (!currentUser) return null;
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Business Profile Settings</h1>
-        <p className="text-xs text-slate-500 mt-1">Configure company name, contact person, and billing email.</p>
+    <div className="text-ink space-y-8 pb-10 max-w-2xl">
+      <div>
+        <h1 className="font-display type-semicondensed text-[clamp(30px,3.6vw,44px)] leading-[1.04] font-semibold">
+          Settings
+        </h1>
+        <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
+          Your company name and the email we send invoices and payment receipts to
+        </p>
       </div>
 
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        {saved && (
-          <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl font-medium">
-            Company information updated successfully!
-          </div>
-        )}
+      <form onSubmit={handleSave} className="rounded-2xl bg-white border border-ink/10 p-6 space-y-5">
+        <div>
+          <label htmlFor="company-name" className="block text-[14px] font-medium text-ink-soft mb-1.5">
+            Company name
+          </label>
+          <input
+            id="company-name"
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className={inputClass}
+          />
+        </div>
 
-        <form onSubmit={handleSave} className="space-y-4 text-xs">
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">Company / Organization Name</label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full p-2 border border-slate-200 rounded-lg"
-            />
-          </div>
+        <div>
+          <label htmlFor="billing-email" className="block text-[14px] font-medium text-ink-soft mb-1.5">
+            Billing email
+          </label>
+          <input
+            id="billing-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={inputClass}
+          />
+        </div>
 
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">Billing / Contact Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-2 border border-slate-200 rounded-lg"
-            />
-          </div>
-
+        <div className="flex flex-wrap items-center gap-4 pt-1">
           <button
             type="submit"
-            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all"
+            className="inline-flex h-11 items-center rounded-full bg-paddy px-5 text-[14.5px] font-semibold text-white hover:bg-paddy-deep transition-colors cursor-pointer"
           >
-            <Save className="w-3.5 h-3.5" />
-            <span>Save Settings</span>
+            Save changes
           </button>
-        </form>
-      </div>
+          <p role="status" className="text-[14px] font-medium text-paddy">
+            {saved ? "Saved" : ""}
+          </p>
+        </div>
+      </form>
     </div>
   );
 }

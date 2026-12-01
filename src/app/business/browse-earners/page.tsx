@@ -4,8 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { mockStore } from "@/lib/mockStore";
 import { EarnerProfile, User } from "@/types";
-import { formatBDT } from "@/lib/utils";
-import { Search, Star, Briefcase, ExternalLink, Mail, CheckCircle2, MapPin } from "lucide-react";
+import { Search, Star, ExternalLink, MapPin } from "lucide-react";
 
 export default function BrowseEarnersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -25,98 +24,96 @@ export default function BrowseEarnersPage() {
   }, []);
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
-          Verified Talent Directory
-        </span>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-2">
-          Browse Verified Earners
+    <div className="text-ink space-y-8 pb-10">
+      <div className="max-w-[680px]">
+        <h1 className="font-display type-semicondensed text-[clamp(30px,3.6vw,44px)] leading-[1.04] font-semibold">
+          Browse earners
         </h1>
-        <p className="text-xs text-slate-500 mt-1">
-          Review candidates with published case study evidence and readiness scores.
+        <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
+          Earners who passed a skill check and published at least one case study
         </p>
 
-        <div className="mt-4 relative max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Search by skill, title, or name..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
+        <div className="mt-6 max-w-md">
+          <label htmlFor="earner-search" className="block text-[14px] font-medium text-ink-soft mb-1.5">
+            Search earners
+          </label>
+          <div className="relative">
+            <Search className="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2" aria-hidden />
+            <input
+              id="earner-search"
+              type="search"
+              placeholder="Skill, title or name"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="h-12 w-full rounded-xl bg-white pl-10 pr-4 text-[15px] ring-1 ring-inset ring-ink/15 placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-paddy"
+            />
+          </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {users.map((u) => {
           const p = profiles[u.id] || profiles["user-earner-1"];
           if (!p) return null;
 
           return (
-            <div
+            <li
               key={u.id}
-              className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4 hover:border-slate-300 transition-all"
+              className="rounded-2xl bg-white border border-ink/10 p-6 flex flex-col justify-between gap-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-indigo-100 border border-indigo-200 flex items-center justify-center text-indigo-700 font-bold overflow-hidden shrink-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 rounded-xl bg-paddy-wash flex items-center justify-center text-paddy-deep font-semibold overflow-hidden shrink-0">
                       {u.avatar ? (
-                        <img src={u.avatar} alt={u.name} className="w-full h-full object-cover" />
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={u.avatar} alt="" className="w-full h-full object-cover" />
                       ) : (
                         u.name.charAt(0)
                       )}
                     </div>
-                    <div>
-                      <h3 className="font-bold text-sm text-slate-900">{u.name}</h3>
-                      <p className="text-xs text-indigo-600 font-medium">{p.title}</p>
-                      <span className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
-                        <MapPin className="w-3 h-3" /> {u.country}
-                      </span>
+                    <div className="min-w-0">
+                      <h2 className="font-display type-semicondensed text-[20px] font-semibold leading-tight">{u.name}</h2>
+                      <p className="text-[14px] text-ink-soft">{p.title}</p>
+                      <p className="text-[13.5px] text-ink-muted flex items-center gap-1 mt-0.5">
+                        <MapPin className="w-3.5 h-3.5" aria-hidden /> {u.country}
+                      </p>
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                    <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                    <span>{p.rating} ({p.reviewsCount})</span>
-                  </span>
+                  <p className="inline-flex items-center gap-1 text-[14px] shrink-0">
+                    <Star className="w-4 h-4 text-ink-muted" aria-hidden />
+                    <span className="font-semibold tabular-nums">{p.rating}</span>
+                    <span className="text-ink-muted tabular-nums">({p.reviewsCount} reviews)</span>
+                  </p>
                 </div>
 
-                <p className="text-xs text-slate-600 mt-3 line-clamp-2 leading-relaxed">{p.bio}</p>
+                <p className="text-[14.5px] text-ink-soft mt-4 line-clamp-2 leading-relaxed">{p.bio}</p>
 
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  {p.skills.slice(0, 4).map((s) => (
-                    <span
-                      key={s.name}
-                      className="bg-slate-50 text-slate-700 text-[10px] px-2 py-0.5 rounded border border-slate-200 font-medium"
-                    >
-                      {s.name}
-                    </span>
-                  ))}
-                </div>
+                <p className="mt-3 text-[14px] text-ink-muted">
+                  {p.skills.slice(0, 4).map((s) => s.name).join(", ")}
+                </p>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <div>
-                  <span className="text-slate-400 text-[11px] block">Availability:</span>
-                  <span className="font-semibold text-slate-800">{p.availability}</span>
-                </div>
+              <div className="pt-4 border-t border-ink/10 flex items-center justify-between gap-4">
+                <p className="text-[14px]">
+                  <span className="text-ink-muted">Available: </span>
+                  <span className="font-medium">{p.availability}</span>
+                </p>
 
                 <Link
                   href={`/u/${u.email.split("@")[0]}`}
                   target="_blank"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-paddy hover:text-paddy-deep transition-colors"
                 >
-                  <span>View Public Portfolio</span>
-                  <ExternalLink className="w-3 h-3" />
+                  View portfolio
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden />
                 </Link>
               </div>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }

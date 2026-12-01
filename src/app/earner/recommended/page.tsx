@@ -4,10 +4,19 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { MarketplaceProject, EarnerProfile } from "@/types";
-import { formatBDT } from "@/lib/utils";
+import { EarnerProfile } from "@/types";
 import { calculateMatchScore } from "@/lib/matchingEngine";
-import { Sparkles, CheckCircle2, ArrowRight, DollarSign, Clock, ShieldCheck, AlertCircle } from "lucide-react";
+import { Check } from "lucide-react";
+
+const taka = (n: number) => `৳${n.toLocaleString("en-IN")}`;
+
+const weights = [
+  { label: "Skills", value: 40 },
+  { label: "Portfolio relevance", value: 25 },
+  { label: "Experience level", value: 15 },
+  { label: "Availability", value: 10 },
+  { label: "Budget fit", value: 10 },
+];
 
 export default function RecommendedProjectsPage() {
   const { currentUser } = useApp();
@@ -35,131 +44,99 @@ export default function RecommendedProjectsPage() {
   if (!currentUser || !profile) return null;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold mb-2">
-          <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-          Rule-Based Matching Engine
-        </div>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-          Recommended SME Projects
+    <div className="text-ink space-y-8">
+      <div className="max-w-[680px]">
+        <h1 className="font-display type-semicondensed text-[clamp(32px,4vw,44px)] leading-[1.04] font-semibold">
+          Recommended projects
         </h1>
-        <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
-          DokkhoNagorik scores SME projects against your verified skill levels, portfolio case studies, availability, and target budget.
-          <em className="block text-slate-400 mt-1">
-            *All scores are transparent estimates computed deterministically to guide your applications.
-          </em>
+        <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
+          Open projects scored against your verified skill levels, case studies, availability and target budget. The
+          score is a fixed rule-based estimate to help you choose where to apply, not a promise from the client.
         </p>
       </div>
 
-      {/* Explanatory Formula Banner */}
-      <div className="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 text-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <span className="text-[10px] uppercase font-bold text-indigo-400 block mb-1">
-            Matching Formula Weights:
-          </span>
-          <div className="flex flex-wrap gap-3 text-slate-300">
-            <span>Skill Match: <strong>40%</strong></span>
-            <span>•</span>
-            <span>Portfolio Relevance: <strong>25%</strong></span>
-            <span>•</span>
-            <span>Experience Tier: <strong>15%</strong></span>
-            <span>•</span>
-            <span>Availability: <strong>10%</strong></span>
-            <span>•</span>
-            <span>Budget Fit: <strong>10%</strong></span>
-          </div>
-        </div>
-        <span className="text-[11px] bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full border border-indigo-500/30 font-semibold">
-          Explainable AI Match
-        </span>
-      </div>
+      <section className="rounded-2xl bg-white border border-ink/10 px-6 py-5">
+        <h2 className="text-[15px] font-semibold">How the score is weighted</h2>
+        <dl className="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-x-6 gap-y-3">
+          {weights.map((w) => (
+            <div key={w.label}>
+              <dt className="text-[14px] text-ink-muted">{w.label}</dt>
+              <dd className="text-[16px] font-semibold tabular-nums">{w.value}%</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-      {/* Scored Recommendations List */}
       <div className="space-y-4">
-        {scoredProjects.map(({ project, overallScore, breakdown, reasons }, idx) => (
-          <div
+        {scoredProjects.map(({ project, overallScore, breakdown, reasons }) => (
+          <article
             key={project.id}
-            className={`bg-white rounded-2xl p-6 border transition-all flex flex-col lg:flex-row lg:items-start justify-between gap-6 ${
-              overallScore >= 90
-                ? "border-emerald-300 shadow-xs ring-1 ring-emerald-100"
-                : "border-slate-200 shadow-2xs"
-            }`}
+            className="rounded-2xl bg-white border border-ink/10 p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-6"
           >
-            <div className="space-y-3 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded">
-                  {project.category}
-                </span>
-                <span className="text-xs text-slate-400">•</span>
-                <span className="text-xs text-slate-500 font-medium">
-                  {project.businessName}
-                </span>
-                {overallScore >= 90 && (
-                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 uppercase tracking-wider">
-                    High Compatibility Match
-                  </span>
-                )}
-              </div>
+            <div className="flex-1 space-y-3">
+              <p className="text-[14px] text-ink-muted">
+                <span className="font-medium text-paddy">{project.category}</span> for {project.businessName}
+              </p>
 
-              <h3 className="text-base font-bold text-slate-900 leading-snug">{project.title}</h3>
-              <p className="text-xs text-slate-600 leading-relaxed max-w-3xl">{project.description}</p>
+              <h2 className="font-display type-semicondensed text-[20px] leading-snug font-semibold">
+                {project.title}
+              </h2>
+              <p className="text-[15px] leading-relaxed text-ink-soft max-w-3xl">{project.description}</p>
 
-              {/* Explainable Reasons */}
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1.5 text-xs">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                  Why this project matches your profile:
-                </span>
-                <ul className="space-y-1 text-slate-700">
+              <div className="rounded-xl bg-field px-4 py-3">
+                <p className="text-[14px] font-medium">Why it fits your profile</p>
+                <ul className="mt-2 space-y-1.5 text-[14.5px] text-ink-soft">
                   {reasons.map((r: string, rIdx: number) => (
-                    <li key={rIdx} className="flex items-center gap-2 text-xs">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <li key={rIdx} className="flex items-start gap-2">
+                      <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-paddy" aria-hidden />
                       <span>{r}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              {/* Sub-score Badges */}
-              <div className="flex flex-wrap gap-2 text-[10px] pt-1">
-                <span className="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-medium">
-                  Skills: {breakdown.skillMatch}%
-                </span>
-                <span className="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-medium">
-                  Portfolio: {breakdown.portfolioRelevance}%
-                </span>
-                <span className="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-medium">
-                  Experience: {breakdown.experienceMatch}%
-                </span>
-                <span className="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-medium">
-                  Availability: {breakdown.availabilityMatch}%
-                </span>
-              </div>
+              <dl className="flex flex-wrap gap-x-6 gap-y-1 pt-1 text-[14px] text-ink-muted">
+                <div>
+                  <dt className="inline">Skills </dt>
+                  <dd className="inline font-medium text-ink tabular-nums">{breakdown.skillMatch}%</dd>
+                </div>
+                <div>
+                  <dt className="inline">Portfolio </dt>
+                  <dd className="inline font-medium text-ink tabular-nums">{breakdown.portfolioRelevance}%</dd>
+                </div>
+                <div>
+                  <dt className="inline">Experience </dt>
+                  <dd className="inline font-medium text-ink tabular-nums">{breakdown.experienceMatch}%</dd>
+                </div>
+                <div>
+                  <dt className="inline">Availability </dt>
+                  <dd className="inline font-medium text-ink tabular-nums">{breakdown.availabilityMatch}%</dd>
+                </div>
+              </dl>
             </div>
 
-            {/* Score Pill & CTA */}
-            <div className="shrink-0 flex flex-col justify-between items-start lg:items-end border-t lg:border-t-0 lg:border-l border-slate-100 pt-4 lg:pt-0 lg:pl-6 space-y-4 min-w-[190px]">
+            <div className="shrink-0 flex flex-col justify-between items-start lg:items-end gap-4 border-t lg:border-t-0 lg:border-l border-ink/10 pt-4 lg:pt-0 lg:pl-6 min-w-[190px]">
               <div className="text-left lg:text-right">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-900 text-white font-extrabold text-lg shadow-sm">
-                  <Sparkles className="w-4 h-4 text-emerald-400" />
-                  <span>{overallScore}% Match</span>
-                </div>
-                <div className="mt-2 text-xs font-bold text-slate-900 block">
-                  {formatBDT(project.budgetBDT)}
-                </div>
-                <span className="text-[11px] text-slate-400 block">{project.duration}</span>
+                <p className="text-[14px] text-ink-muted">Match score</p>
+                <p
+                  className={`mt-1 font-display type-semicondensed text-[32px] leading-none font-semibold tabular-nums ${
+                    overallScore >= 90 ? "text-paddy" : "text-ink"
+                  }`}
+                >
+                  {overallScore}%
+                </p>
+                <p className="mt-3 text-[15px] font-semibold tabular-nums">{taka(project.budgetBDT)}</p>
+                <p className="text-[13.5px] text-ink-muted">{project.duration}</p>
               </div>
 
               <Link
                 href="/earner/find-projects"
-                className="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-xs transition-all text-center flex items-center justify-center gap-1.5"
+                className="w-full inline-flex h-10 items-center justify-center rounded-full bg-paddy px-4 text-[14px] font-semibold text-white hover:bg-paddy-deep transition-colors"
               >
-                <span>View & Apply</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                View and apply
               </Link>
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </div>

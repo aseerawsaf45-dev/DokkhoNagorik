@@ -84,7 +84,7 @@ export const initialUsers: User[] = [
   // Businesses
   {
     id: "user-business-1",
-    name: "Pathao Express / Smart Logistics SME",
+    name: "Karnaphuli Courier",
     email: "business@dokkhonagorik.demo",
     avatar: "https://images.unsplash.com/photo-1572021335469-31706a17aaef?w=150&auto=format&fit=crop&q=80",
     country: "Bangladesh",
@@ -93,7 +93,7 @@ export const initialUsers: User[] = [
   },
   {
     id: "user-business-2",
-    name: "Bengal Organic Foods Ltd",
+    name: "Barind Organic Foods",
     email: "organic@dokkhonagorik.demo",
     country: "Bangladesh",
     role: "business",
@@ -101,7 +101,7 @@ export const initialUsers: User[] = [
   },
   {
     id: "user-business-3",
-    name: "Apex Retail Solutions",
+    name: "Nirala Superstores",
     email: "apex@dokkhonagorik.demo",
     country: "Bangladesh",
     role: "business",
@@ -110,11 +110,11 @@ export const initialUsers: User[] = [
   // Admin
   {
     id: "user-admin-1",
-    name: "DokkhoNagorik Super Admin",
+    name: "DokkhoNagorik Admin",
     email: "admin@dokkhonagorik.demo",
     country: "Bangladesh",
     role: "admin",
-    createdAt: "2026-01-01T00:00:00Z"
+    createdAt: "2026-07-14T09:00:00Z"
   }
 ];
 
@@ -142,7 +142,7 @@ export const initialEarnerProfiles: Record<string, EarnerProfile> = {
   "user-earner-1": {
     userId: "user-earner-1",
     title: "Product Designer & UI/UX Specialist",
-    bio: "Passionate designer with proven track record in converting complex SaaS & SME workflows into elegant, conversion-focused user interfaces.",
+    bio: "I design dashboards and order flows for small businesses in Dhaka and Chattogram, mostly in Figma, with handoff notes a developer can follow.",
     skills: [
       { name: "Figma", level: "Advanced" },
       { name: "UI/UX Design", level: "Advanced" },
@@ -157,10 +157,10 @@ export const initialEarnerProfiles: Record<string, EarnerProfile> = {
     workPreference: "Both",
     readinessScore: 92,
     readinessFeedback: [
-      "Verified Figma Design Systems capability",
+      "Passed the Figma design systems skill check",
       "Completed 2 responsive web practice projects",
-      "Published active case study in portfolio",
-      "Passed UI/UX Foundational Assessment with 95%"
+      "Two case studies reviewed and published",
+      "Scored 88% on the UI/UX foundations check"
     ],
     rating: 4.9,
     reviewsCount: 7
@@ -168,7 +168,7 @@ export const initialEarnerProfiles: Record<string, EarnerProfile> = {
   "user-earner-2": {
     userId: "user-earner-2",
     title: "Full-Stack Web & Next.js Engineer",
-    bio: "Building fast, SEO-friendly web platforms for startups and local e-commerce stores.",
+    bio: "I build Next.js storefronts and admin panels for small shops, usually with bKash or Nagad checkout.",
     skills: [
       { name: "React / Next.js", level: "Advanced" },
       { name: "TypeScript", level: "Intermediate" },
@@ -182,10 +182,10 @@ export const initialEarnerProfiles: Record<string, EarnerProfile> = {
     workPreference: "Individual",
     readinessScore: 95,
     readinessFeedback: [
-      "Solid production code portfolio with 3 deployed applications",
-      "High client delivery rating"
+      "Three deployed projects reviewed",
+      "11 client projects delivered, 2 of them a few days late"
     ],
-    rating: 5.0,
+    rating: 4.8,
     reviewsCount: 11
   }
 };
@@ -195,39 +195,39 @@ export const initialRoadmaps: Record<string, Roadmap> = {
     id: "roadmap-1",
     userId: "user-learner-1",
     domain: "UI/UX Design",
-    title: "Professional UI/UX & Product Design Career Path",
-    description: "From design principles and interactive prototyping in Figma to landing paying SME clients.",
-    progressPercent: 65,
+    title: "UI/UX design roadmap",
+    description: "From layout and type basics in Figma to your first paid project for a local business.",
+    progressPercent: 58,
     isPaused: false,
     phases: [
       {
         id: "phase-1",
         phaseNumber: 1,
         title: "Phase 1: Foundations",
-        description: "Master color theory, typography, spacing hierarchies, and core design laws.",
+        description: "Colour, type, spacing and the layout rules most screens rely on.",
         status: "completed",
         tasks: [
           {
             id: "task-1-1",
-            title: "Color Theory & Contrast Accessibility (WCAG 2.1)",
-            description: "Understand 60-30-10 color rule and 4.5:1 minimum text contrast ratios.",
+            title: "Colour and contrast (WCAG 2.1)",
+            description: "The 60-30-10 colour rule and the 4.5:1 minimum contrast for body text.",
             duration: "3 hours",
             completed: true,
-            notes: "Checked with WebAIM contrast checker. Ready.",
+            notes: "Checked my palette with the WebAIM contrast checker.",
             resourceUrls: [{ title: "Refactoring UI Color System", url: "https://www.refactoringui.com" }]
           },
           {
             id: "task-1-2",
-            title: "Typography Scale & Vertical Rhythm",
-            description: "Establish modular typography hierarchy for headings, body, and microcopy.",
+            title: "Type scale and vertical rhythm",
+            description: "Set up a type scale for headings, body text and small labels.",
             duration: "4 hours",
             completed: true,
-            notes: "Configured standard 1.250 major third scale in Figma."
+            notes: "Set up a 1.25 (major third) scale in Figma."
           },
           {
             id: "task-1-3",
-            title: "Gestalt Principles in Interface Layouts",
-            description: "Apply proximity, common region, and continuity to group UI items logically.",
+            title: "Gestalt principles in layouts",
+            description: "Use proximity, common region and continuity to group related items.",
             duration: "3 hours",
             completed: true
           }
@@ -236,22 +236,22 @@ export const initialRoadmaps: Record<string, Roadmap> = {
       {
         id: "phase-2",
         phaseNumber: 2,
-        title: "Phase 2: Modern Tool Mastery (Figma)",
-        description: "Develop industry-standard efficiency with Auto Layout, Components, and Tokens.",
+        title: "Phase 2: Working in Figma",
+        description: "Auto Layout, components, variants and design tokens.",
         status: "completed",
         tasks: [
           {
             id: "task-2-1",
-            title: "Mastering Figma Auto Layout 5.0",
-            description: "Build flexible responsive cards, navbars, and data tables that adapt to screen widths.",
+            title: "Auto Layout in Figma",
+            description: "Build cards, navbars and tables that resize with the screen.",
             duration: "5 hours",
             completed: true,
             notes: "Practiced with min-width and max-width wrapping."
           },
           {
             id: "task-2-2",
-            title: "Interactive Components & Variants",
-            description: "Build hover states, active states, toggle buttons, and modal dialogs.",
+            title: "Interactive components and variants",
+            description: "Hover and active states, toggles and modal dialogs.",
             duration: "6 hours",
             completed: true
           }
@@ -260,30 +260,30 @@ export const initialRoadmaps: Record<string, Roadmap> = {
       {
         id: "phase-3",
         phaseNumber: 3,
-        title: "Phase 3: Practical Product Skills",
-        description: "Translate business requirements into user flows, wireframes, and high-fidelity screens.",
+        title: "Phase 3: Product skills",
+        description: "Turn a business brief into user flows, wireframes and finished screens.",
         status: "in_progress",
         tasks: [
           {
             id: "task-3-1",
-            title: "User Journey & Information Architecture",
-            description: "Map user states from registration to successful checkout or booking.",
+            title: "User journeys and information architecture",
+            description: "Map each step from sign-up to a finished order or booking.",
             duration: "4 hours",
             completed: true,
             notes: "Completed flow diagram for local grocery order app."
           },
           {
             id: "task-3-2",
-            title: "Responsive Web Design for Mobile & Desktop",
-            description: "Create desktop (1280px) and mobile (390px) responsive layouts.",
+            title: "Responsive layouts for mobile and desktop",
+            description: "Design the same screens at 1280px and 390px.",
             duration: "6 hours",
             completed: false,
             notes: "Currently working on mobile drawer navigation."
           },
           {
             id: "task-3-3",
-            title: "Micro-interactions and Usability Testing",
-            description: "Run 3 quick prototype test sessions to detect friction points in navigation.",
+            title: "Usability testing",
+            description: "Run 3 short prototype tests and note where people get stuck.",
             duration: "4 hours",
             completed: false
           }
@@ -293,21 +293,21 @@ export const initialRoadmaps: Record<string, Roadmap> = {
         id: "phase-4",
         phaseNumber: 4,
         title: "Phase 4: Portfolio Development",
-        description: "Convert practice exercises into compelling case studies highlighting business outcomes.",
+        description: "Turn practice work into case studies that explain the problem, your choices and the result.",
         status: "in_progress",
         tasks: [
           {
             id: "task-4-1",
-            title: "SaaS Analytics Dashboard Redesign Case Study",
-            description: "Document problem, hypothesis, wireframes, and final clean layout.",
+            title: "Case study: analytics dashboard redesign",
+            description: "Write up the problem, what you tried, the wireframes and the final layout.",
             duration: "8 hours",
             completed: true,
-            notes: "Added to portfolio with live interactive Figma embed."
+            notes: "Added to portfolio with the Figma prototype embedded."
           },
           {
             id: "task-4-2",
-            title: "Mobile Food Delivery App Flow & Prototype",
-            description: "Create end-to-end prototype with order tracking and driver communication.",
+            title: "Case study: food delivery app prototype",
+            description: "Prototype ordering, tracking and messaging the rider.",
             duration: "10 hours",
             completed: false
           }
@@ -316,21 +316,21 @@ export const initialRoadmaps: Record<string, Roadmap> = {
       {
         id: "phase-5",
         phaseNumber: 5,
-        title: "Phase 5: Professional Readiness & Earner Launch",
-        description: "Pitching to SMEs, writing project proposals, estimating timelines, and managing scope.",
+        title: "Phase 5: Working with clients",
+        description: "Writing proposals, estimating time and keeping scope under control.",
         status: "locked",
         tasks: [
           {
             id: "task-5-1",
-            title: "Client Requirements Discovery & Briefing Template",
-            description: "Learn how to ask the right questions before quoting project prices.",
+            title: "Asking clients the right questions",
+            description: "What to ask before you quote a price.",
             duration: "3 hours",
             completed: false
           },
           {
             id: "task-5-2",
-            title: "Drafting Winning Proposals for Local Businesses",
-            description: "Structure deliverables, milestones, payment schedules, and revision limits.",
+            title: "Writing proposals for local businesses",
+            description: "Deliverables, milestones, payment schedule and how many revisions are included.",
             duration: "4 hours",
             completed: false
           }
@@ -343,7 +343,7 @@ export const initialRoadmaps: Record<string, Roadmap> = {
 export const initialResources: LearningResource[] = [
   {
     id: "res-1",
-    title: "Figma 101: Complete Auto-Layout & Component Guide",
+    title: "Figma for beginners: Auto Layout and components",
     category: "YouTube tutorials",
     domain: "UI/UX Design",
     skill: "Figma",
@@ -356,7 +356,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-2",
-    title: "Laws of UX: 20 Principles for Effective Design",
+    title: "Laws of UX",
     category: "Articles",
     domain: "UI/UX Design",
     skill: "Design Principles",
@@ -369,7 +369,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-3",
-    title: "Refactoring UI: Practical UI Tactics for Developers",
+    title: "Refactoring UI",
     category: "Books",
     domain: "UI/UX Design",
     skill: "UI Layouts",
@@ -382,7 +382,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-4",
-    title: "Tailwind CSS Official Documentation & Class Reference",
+    title: "Tailwind CSS documentation",
     category: "Documentation",
     domain: "Programming",
     skill: "Tailwind CSS",
@@ -395,7 +395,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-5",
-    title: "Next.js 15 App Router Full Course (FreeCodeCamp)",
+    title: "Next.js App Router full course (freeCodeCamp)",
     category: "Free courses",
     domain: "Programming",
     skill: "React / Next.js",
@@ -408,7 +408,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-6",
-    title: "Frontend Mentor: Real-world UI practice challenges",
+    title: "Frontend Mentor practice challenges",
     category: "Practice websites",
     domain: "Programming",
     skill: "HTML & CSS",
@@ -421,7 +421,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-7",
-    title: "Google UX Design Professional Certificate Resources",
+    title: "Google UX Design Certificate materials",
     category: "Free courses",
     domain: "UI/UX Design",
     skill: "User Research",
@@ -434,7 +434,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-8",
-    title: "Growth Design: 50+ Real Product Case Studies & Tearsheets",
+    title: "Growth.Design product case studies",
     category: "Articles",
     domain: "UI/UX Design",
     skill: "Product Strategy",
@@ -447,7 +447,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-9",
-    title: "Component Gallery: The Curated Design System Pattern Library",
+    title: "Component Gallery: components from real design systems",
     category: "Tools",
     domain: "UI/UX Design",
     skill: "Design Systems",
@@ -460,7 +460,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-10",
-    title: "SQL & Data Analysis for Beginners (Kaggle Learn)",
+    title: "Intro to SQL (Kaggle Learn)",
     category: "Free courses",
     domain: "Data Analytics",
     skill: "SQL",
@@ -473,7 +473,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-11",
-    title: "HubSpot Academy: Content Marketing Foundations",
+    title: "HubSpot Academy: content marketing",
     category: "Free courses",
     domain: "Digital Marketing",
     skill: "SEO & Copywriting",
@@ -486,7 +486,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-12",
-    title: "Modern React with Redux Toolkit & Zustand",
+    title: "React state with Redux Toolkit and Zustand",
     category: "YouTube tutorials",
     domain: "Programming",
     skill: "State Management",
@@ -499,7 +499,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-13",
-    title: "Checklist Design: Best UX practices for any UI screen",
+    title: "Checklist Design: screen-by-screen UX checklists",
     category: "Tools",
     domain: "UI/UX Design",
     skill: "UI Layouts",
@@ -512,7 +512,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-14",
-    title: "Web Accessibility by Google (Udacity)",
+    title: "Web accessibility by Google (Udacity)",
     category: "Free courses",
     domain: "UI/UX Design",
     skill: "Accessibility (a11y)",
@@ -525,7 +525,7 @@ export const initialResources: LearningResource[] = [
   },
   {
     id: "res-15",
-    title: "Smashing Magazine: Designing Micro-Interactions that Delight",
+    title: "Smashing Magazine on micro-interactions",
     category: "Articles",
     domain: "UI/UX Design",
     skill: "Interaction Design",
@@ -544,7 +544,7 @@ export const initialPracticeProjects: PracticeProject[] = [
     title: "SaaS Analytics Dashboard Redesign",
     domain: "UI/UX Design",
     difficulty: "Intermediate",
-    description: "Design an information-dense yet uncluttered dashboard for a B2B logistics SaaS platform. Includes data tables, filtering, KPI summary cards, and quick action drawers.",
+    description: "Redesign a dashboard for a delivery company's operations team: data tables, filters, a few summary numbers and a side drawer for quick actions.",
     requiredSkills: ["Figma", "Design Systems", "Data Visualization", "Auto Layout"],
     estimatedTime: "12 hours",
     deliverables: [
@@ -555,12 +555,12 @@ export const initialPracticeProjects: PracticeProject[] = [
     ],
     evaluationCriteria: [
       "WCAG AA contrast compliance across all text labels",
-      "Effective use of visual hierarchy without visual clutter",
+      "The most important number on each screen is obvious",
       "Proper Auto Layout nesting with responsive resizing",
       "Logical placement of primary and secondary CTAs"
     ],
     status: "completed",
-    submissionNotes: "Completed full 3-page desktop and mobile layout with high-contrast data visualization.",
+    submissionNotes: "Three screens at desktop and mobile sizes, with charts that pass contrast checks.",
     submissionUrl: "https://figma.com/file/sample-saas-dashboard",
     addedToPortfolio: true
   },
@@ -569,7 +569,7 @@ export const initialPracticeProjects: PracticeProject[] = [
     title: "Local Artisan E-Commerce Checkout Flow",
     domain: "UI/UX Design",
     difficulty: "Beginner",
-    description: "Create a frictionless 3-step checkout experience for a local Bangladeshi handicrafts boutique. Accommodates bKash/Nagad mobile financial services and cash-on-delivery options.",
+    description: "Design a 3-step checkout for a Dhaka handicrafts shop that takes bKash, Nagad and cash on delivery.",
     requiredSkills: ["Wireframing", "Figma", "User Flows", "Mobile UX"],
     estimatedTime: "8 hours",
     deliverables: [
@@ -580,20 +580,20 @@ export const initialPracticeProjects: PracticeProject[] = [
     ],
     evaluationCriteria: [
       "Form validation states (error, active, filled)",
-      "Zero dead clicks or missing payment methods",
+      "Every payment method is reachable in two taps",
       "Clear delivery fee and order total breakdown"
     ],
     status: "in_progress",
-    submissionNotes: "Drafted step 1 and step 2, currently polishing payment selector modal.",
+    submissionNotes: "Steps 1 and 2 drafted. Still working on the payment method picker.",
     submissionUrl: "",
     addedToPortfolio: false
   },
   {
     id: "prac-3",
-    title: "HealthTech Doctor Appointment Booking App",
+    title: "Doctor appointment booking app",
     domain: "UI/UX Design",
     difficulty: "Intermediate",
-    description: "Build an intuitive mobile app flow for patients to find nearby specialists, pick available hospital time slots, and upload prior medical prescriptions.",
+    description: "Design a mobile flow for patients to find a nearby specialist, pick a time slot and upload an old prescription.",
     requiredSkills: ["Figma", "Mobile App UI", "Prototyping", "Design Systems"],
     estimatedTime: "14 hours",
     deliverables: [
@@ -615,7 +615,7 @@ export const initialPracticeProjects: PracticeProject[] = [
     title: "Freelance Client Invoice Generator Web App",
     domain: "Programming",
     difficulty: "Intermediate",
-    description: "Build a responsive Next.js application that lets freelancers create custom PDF invoices with itemized charges, VAT calculations, and export options.",
+    description: "Build a Next.js app that lets freelancers make PDF invoices with line items and VAT.",
     requiredSkills: ["React / Next.js", "Tailwind CSS", "TypeScript"],
     estimatedTime: "10 hours",
     deliverables: [
@@ -633,10 +633,10 @@ export const initialPracticeProjects: PracticeProject[] = [
   },
   {
     id: "prac-5",
-    title: "B2B SaaS Pricing Page with Interactive Billing Toggle",
+    title: "Pricing page with a monthly and yearly toggle",
     domain: "Programming",
     difficulty: "Beginner",
-    description: "Code a high-converting pricing page with Monthly/Annual toggles, FAQ accordion, plan comparison table, and currency switcher.",
+    description: "Code a pricing page with a monthly and yearly toggle, an FAQ accordion, a plan comparison table and a taka/dollar switch.",
     requiredSkills: ["HTML & CSS", "Tailwind CSS", "JavaScript"],
     estimatedTime: "6 hours",
     deliverables: ["Responsive web page code", "Working discount calculation switch"],
@@ -646,36 +646,36 @@ export const initialPracticeProjects: PracticeProject[] = [
   },
   {
     id: "prac-6",
-    title: "Organic Superfood Landing Page Redesign",
+    title: "Organic food shop landing page",
     domain: "UI/UX Design",
     difficulty: "Beginner",
-    description: "Redesign the hero section, benefit pillars, and customer social proof for a Dhaka-based organic agro startup.",
+    description: "Redesign the top section, product benefits and customer quotes for a small organic food shop in Dhaka.",
     requiredSkills: ["Figma", "Visual Hierarchy", "Typography"],
     estimatedTime: "5 hours",
     deliverables: ["High-fidelity Figma landing page design", "Asset export kit"],
-    evaluationCriteria: ["Compelling visual rhythm", "Clear value proposition above the fold"],
+    evaluationCriteria: ["Consistent spacing and rhythm", "A visitor can tell what the shop sells within five seconds"],
     status: "not_started",
     addedToPortfolio: false
   },
   {
     id: "prac-7",
-    title: "SME Customer Churn Predictor & EDA Notebook",
+    title: "Customer churn analysis notebook",
     domain: "Data Analytics",
     difficulty: "Advanced",
-    description: "Perform exploratory data analysis on 5,000 SME retail transactions to identify key churn indicators using Python and Pandas.",
+    description: "Explore 5,000 transactions from a small retailer in Python and Pandas and find which customers stop buying, and why.",
     requiredSkills: ["Python", "Pandas", "Data Visualization", "SQL"],
     estimatedTime: "12 hours",
-    deliverables: ["Jupyter Notebook with charts", "Executive summary slide deck"],
-    evaluationCriteria: ["Clean data handling", "Actionable business recommendations"],
+    deliverables: ["Jupyter Notebook with charts", "Five-slide summary for the shop owner"],
+    evaluationCriteria: ["Clean data handling", "Recommendations the owner can act on"],
     status: "not_started",
     addedToPortfolio: false
   },
   {
     id: "prac-8",
-    title: "Content Marketing SEO Audit & Growth Strategy",
+    title: "SEO audit and content plan",
     domain: "Digital Marketing",
     difficulty: "Intermediate",
-    description: "Conduct a comprehensive keyword gap analysis for a B2B SaaS company and produce 5 optimized topic clusters.",
+    description: "Run a keyword gap analysis for a software company and group the results into 5 topic clusters.",
     requiredSkills: ["SEO", "Content Strategy", "Market Research"],
     estimatedTime: "8 hours",
     deliverables: ["Keyword mapping spreadsheet", "3 sample outline briefs"],
@@ -689,8 +689,8 @@ export const initialPortfolioProjects: PortfolioProject[] = [
   {
     id: "port-1",
     userId: "user-learner-1",
-    title: "LogiTrack: B2B Freight Logistics SaaS Dashboard",
-    description: "End-to-end user experience redesign for an enterprise logistics dispatcher console, reducing shipment booking errors by 34%.",
+    title: "LogiTrack: dispatcher console redesign",
+    description: "Practice case study: a redesign of a freight dispatcher console, tested with four fleet operators.",
     problemStatement: "Freight dispatchers were overwhelmed by fragmented spreadsheets, causing delayed route assignments and frequent manual miscalculations.",
     approach: "Conducted contextual interviews with 4 fleet operators, identified 5 critical daily workflows, created low-fidelity wireframes, and built an information-dense Figma component system.",
     skillsUsed: ["UI/UX Design", "Figma", "Design Systems", "User Research", "Data Visualization"],
@@ -699,14 +699,14 @@ export const initialPortfolioProjects: PortfolioProject[] = [
     projectUrl: "https://dokkhonagorik.app/preview/logitrack",
     githubUrl: "",
     completionDate: "2026-11-05",
-    keyOutcomes: "Validated through 8 usability tasks; decreased average task completion time from 4.2 minutes to 1.8 minutes.",
+    keyOutcomes: "Across 8 test tasks, median time to book a shipment fell from 4.2 to 1.8 minutes. Two operators still preferred the old search.",
     isPublished: true
   },
   {
     id: "port-2",
     userId: "user-earner-1",
-    title: "AgroFresh: B2B Wholesale Produce Order Portal",
-    description: "A streamlined B2B ordering web app connecting urban restaurants directly with regional organic farmers.",
+    title: "AgroFresh: wholesale produce ordering",
+    description: "An ordering web app that lets Dhaka restaurants buy vegetables directly from farmers in Bogura and Jashore.",
     problemStatement: "Restaurateurs wasted hours every midnight placing phone orders with unpredictable wholesale pricing and inconsistent delivery manifests.",
     approach: "Designed a mobile-first catalog with live batch pricing, scheduled morning delivery slots, and automated SMS invoice receipts.",
     skillsUsed: ["Figma", "Mobile UI", "Information Architecture", "Design Systems"],
@@ -715,14 +715,14 @@ export const initialPortfolioProjects: PortfolioProject[] = [
     projectUrl: "https://dokkhonagorik.app/preview/agrofresh",
     githubUrl: "",
     completionDate: "2026-10-12",
-    keyOutcomes: "Adopted by 24 regional suppliers; processed ৳850,000 in monthly transactions in early pilot.",
+    keyOutcomes: "Six-week pilot with 6 restaurants and 4 suppliers; about ৳3.2 lakh of orders went through it.",
     isPublished: true
   },
   {
     id: "port-3",
     userId: "user-earner-1",
-    title: "FinPulse: Micro-Merchant Accounting App for South Asia",
-    description: "Simplified double-entry bookkeeping made accessible for non-accountant shop owners via vernacular voice and visual cues.",
+    title: "FinPulse: bookkeeping app for small shops",
+    description: "A bookkeeping app for shop owners who are not accountants, with Bangla voice prompts and picture cues.",
     problemStatement: "Small grocery and pharmacy owners in Bangladesh struggle with complex bookkeeping software, resulting in untracked credit dues.",
     approach: "Built high-contrast visual cards with one-tap entry for Cash In / Cash Out and automated daily WhatsApp balance summaries.",
     skillsUsed: ["Fintech UX", "Mobile Design", "Figma", "Prototyping"],
@@ -730,14 +730,14 @@ export const initialPortfolioProjects: PortfolioProject[] = [
     imageUrl: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=800&auto=format&fit=crop&q=80",
     projectUrl: "https://dokkhonagorik.app/preview/finpulse",
     completionDate: "2026-09-28",
-    keyOutcomes: "User testing score 94/100 among 12 small merchants in Mirpur market.",
+    keyOutcomes: "Tested with 12 shop owners in Mirpur; 10 recorded a full day of sales without help.",
     isPublished: true
   },
   {
     id: "port-4",
     userId: "user-earner-2",
-    title: "BengalStore: Multi-Vendor High-Speed Headless Storefront",
-    description: "Sub-second loading headless e-commerce frontend built using Next.js 15, Tailwind CSS, and Stripe checkout.",
+    title: "BengalStore: storefront rebuild",
+    description: "A headless storefront for a Dhaka clothing seller, built with Next.js, Tailwind CSS and bKash checkout.",
     problemStatement: "Legacy WooCommerce site suffered 6.5s load times on 4G connections, driving mobile bounce rates over 68%.",
     approach: "Architected static generation with ISR, image optimization, and optimistic cart updates.",
     skillsUsed: ["React / Next.js", "TypeScript", "Tailwind CSS", "Performance Optimization"],
@@ -746,7 +746,7 @@ export const initialPortfolioProjects: PortfolioProject[] = [
     projectUrl: "https://bengalstore-demo.vercel.app",
     githubUrl: "https://github.com/bengalstore/frontend",
     completionDate: "2026-10-02",
-    keyOutcomes: "Lighthouse Performance score reached 98; conversion rate jumped from 1.2% to 3.4%.",
+    keyOutcomes: "Mobile Lighthouse performance went from 41 to 92; checkout completion rose from 1.2% to 2.1% in the first month.",
     isPublished: true
   }
 ];
@@ -755,11 +755,11 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
   {
     id: "proj-1",
     businessId: "user-business-1",
-    businessName: "Pathao Express / Smart Logistics",
+    businessName: "Karnaphuli Courier",
     businessIndustry: "Logistics & Supply Chain",
     title: "Driver Dispatch & Route Scheduling Web Console Redesign",
     category: "UI/UX Design",
-    description: "We require a specialized UI/UX designer to modernize our dispatcher control dashboard. You will design responsive screens for assigning fleet drivers, monitoring vehicle GPS in real time, and handling route breakdown exceptions.",
+    description: "We need a UI/UX designer to redesign our dispatcher dashboard: assigning riders, seeing where vans are, and handling failed or delayed deliveries. Our operations team in Agrabad will review each round.",
     requiredSkills: ["Figma", "UI/UX Design", "Design Systems", "Data Visualization"],
     experienceLevel: "Intermediate",
     workType: "Remote",
@@ -776,9 +776,9 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
       "3 review iterations based on operations team feedback"
     ],
     acceptanceCriteria: [
-      "Intuitive driver status indicators (active, idle, delayed)",
-      "Zero clutter around quick re-assignment actions",
-      "Full dark & light palette contrast compliance"
+      "Clear rider status: active, idle, delayed",
+      "Reassigning a parcel takes no more than two clicks",
+      "All text meets WCAG AA contrast"
     ],
     applicantCount: 3,
     status: "open"
@@ -786,11 +786,11 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
   {
     id: "proj-2",
     businessId: "user-business-2",
-    businessName: "Bengal Organic Foods Ltd",
+    businessName: "Barind Organic Foods",
     businessIndustry: "Agro & Food Processing",
     title: "Direct-to-Consumer Organic Honey & Ghee Brand Website",
     category: "Web Development",
-    description: "Looking for an energetic developer or small team to build our high-converting D2C storefront. Must support mobile money payments (bKash/Nagad), customer reviews, and bilingual English/Bengali interface.",
+    description: "We want a developer or small team to build our online shop for honey, ghee and mustard oil. It needs bKash and Nagad payments, customer reviews, and Bangla and English.",
     requiredSkills: ["React / Next.js", "Tailwind CSS", "TypeScript", "Responsive Web"],
     experienceLevel: "Intermediate",
     workType: "Remote",
@@ -808,8 +808,8 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
       "Admin order management overview screen"
     ],
     acceptanceCriteria: [
-      "Page speed test under 2 seconds on mobile 4G",
-      "100% test coverage for checkout transaction flow"
+      "Product pages load in under 3 seconds on a mid-range phone over 4G",
+      "Automated tests cover the checkout flow"
     ],
     applicantCount: 5,
     status: "open"
@@ -817,11 +817,11 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
   {
     id: "proj-3",
     businessId: "user-business-3",
-    businessName: "Apex Retail Solutions",
+    businessName: "Nirala Superstores",
     businessIndustry: "Retail & Point of Sale",
     title: "Store Inventory Barcode Scanner UI for Tablet",
     category: "UI/UX Design",
-    description: "Design an ultra-fast, high-touch UI for retail floor associates to scan barcodes, check warehouse stock levels, and place urgent restock requests in under 15 seconds.",
+    description: "Design a tablet app for shop floor staff to scan a barcode, check warehouse stock and request a restock in a few taps.",
     requiredSkills: ["Figma", "UI/UX Design", "Mobile App UI"],
     experienceLevel: "Entry",
     workType: "Remote",
@@ -846,11 +846,11 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
   {
     id: "proj-4",
     businessId: "user-business-1",
-    businessName: "Pathao Express / Smart Logistics",
+    businessName: "Karnaphuli Courier",
     businessIndustry: "Logistics & Supply Chain",
     title: "Customer Mobile Tracking & Push Notification Flow",
     category: "UI/UX Design",
-    description: "Create an engaging parcel delivery tracking screen with interactive rider maps and automated notification triggers.",
+    description: "Design the customer tracking screen for parcels, with the rider on a map and an SMS or push message at each step.",
     requiredSkills: ["Figma", "Mobile UI", "Prototyping"],
     experienceLevel: "Intermediate",
     workType: "Remote",
@@ -863,7 +863,7 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
     deliverables: [
       "Live tracking status UI with estimated delivery timer",
       "Rider rating & tipping modal",
-      "Micro-animations for package arrival"
+      "Delivered and failed-delivery states"
     ],
     acceptanceCriteria: ["Compatible with iOS Human Interface Guidelines & Material Design 3"],
     applicantCount: 4,
@@ -872,11 +872,11 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
   {
     id: "proj-5",
     businessId: "user-business-2",
-    businessName: "Bengal Organic Foods Ltd",
+    businessName: "Barind Organic Foods",
     businessIndustry: "Agro & Food Processing",
     title: "Social Media Campaign Visual Identity & Brand Assets",
     category: "Graphic Design",
-    description: "Design 15 high-converting Instagram & Facebook ad creatives for winter organic mustard oil and wildflower honey launch.",
+    description: "Design 15 Facebook and Instagram posts for our winter mustard oil and Sundarban honey.",
     requiredSkills: ["Graphic Design", "Social Media Marketing", "Canva / Figma", "Copywriting"],
     experienceLevel: "Entry",
     workType: "Remote",
@@ -897,7 +897,7 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
   {
     id: "proj-6",
     businessId: "user-business-3",
-    businessName: "Apex Retail Solutions",
+    businessName: "Nirala Superstores",
     businessIndustry: "Retail & Point of Sale",
     title: "Sales Trend Analysis & Demand Forecasting Dashboard",
     category: "Data Analytics",
@@ -913,7 +913,7 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
     postedDate: "2026-11-17",
     deliverables: [
       "Interactive analytics dashboard",
-      "Executive summary report highlighting 5 cost-saving opportunities"
+      "A short written summary of what the numbers show"
     ],
     acceptanceCriteria: ["Validated calculations and clear metric glossaries"],
     applicantCount: 2,
@@ -922,8 +922,8 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
   {
     id: "proj-7",
     businessId: "user-business-1",
-    businessName: "Smart Logistics SME",
-    businessIndustry: "Logistics",
+    businessName: "Karnaphuli Courier",
+    businessIndustry: "Logistics & Supply Chain",
     title: "Customer Support Chatbot Flow & Scriptwriting",
     category: "Content Writing",
     description: "Write conversational prompts and fallbacks for our WhatsApp delivery inquiry assistant.",
@@ -931,24 +931,24 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
     experienceLevel: "Entry",
     workType: "Remote",
     collaborationType: "Individual",
-    budgetBDT: 12000,
+    budgetBDT: 15000,
     budgetType: "fixed",
     duration: "1 week",
     deadline: "2026-12-02",
     postedDate: "2026-11-22",
-    deliverables: ["Comprehensive dialog flowchart", "Spreadsheet of 40 FAQ intent replies"],
-    acceptanceCriteria: ["Empathetic tone and precise resolution steps"],
+    deliverables: ["Conversation flowchart", "Spreadsheet of 40 FAQ intent replies"],
+    acceptanceCriteria: ["Polite tone, and every reply ends with a clear next step"],
     applicantCount: 1,
     status: "open"
   },
   {
     id: "proj-8",
     businessId: "user-business-2",
-    businessName: "Bengal Organic Foods Ltd",
+    businessName: "Barind Organic Foods",
     businessIndustry: "Agro & Food Processing",
     title: "Packaging Label Design for Export Tea Collection",
     category: "Graphic Design",
-    description: "Create premium packaging sticker designs for high-grade Sylhet orthodox black tea tins targeting European boutique distributors.",
+    description: "Design labels for our Sylhet orthodox black tea tins, for shop buyers in Europe.",
     requiredSkills: ["Graphic Design", "Brand Identity", "Packaging Design"],
     experienceLevel: "Intermediate",
     workType: "Remote",
@@ -958,19 +958,19 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
     duration: "2 weeks",
     deadline: "2026-12-12",
     postedDate: "2026-11-16",
-    deliverables: ["Print-ready vector CMYK PDF files with bleed guides", "3D product renders"],
-    acceptanceCriteria: ["Compliance with international food labeling standards"],
+    deliverables: ["Print-ready vector CMYK PDF files with bleed guides", "Mockups of the labelled tins"],
+    acceptanceCriteria: ["Leaves room for EU ingredient and allergen text"],
     applicantCount: 3,
     status: "open"
   },
   {
     id: "proj-9",
     businessId: "user-business-3",
-    businessName: "Apex Retail Solutions",
+    businessName: "Nirala Superstores",
     businessIndustry: "Retail & Point of Sale",
     title: "PostgreSQL Database Query Optimization for POS Sync",
     category: "Programming",
-    description: "Optimize slow indexing and query performance on our central reporting server handling 50 concurrent store sync jobs.",
+    description: "Our nightly sync from 14 stores into PostgreSQL takes over three hours. Find the slow queries and fix the indexes.",
     requiredSkills: ["SQL", "PostgreSQL", "Database Optimization", "Backend"],
     experienceLevel: "Expert",
     workType: "Remote",
@@ -981,18 +981,18 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
     deadline: "2026-12-14",
     postedDate: "2026-11-14",
     deliverables: ["Optimized schema migration script", "Query performance benchmark report"],
-    acceptanceCriteria: ["90th percentile query response under 100ms"],
+    acceptanceCriteria: ["Nightly sync finishes in under one hour"],
     applicantCount: 4,
     status: "open"
   },
   {
     id: "proj-10",
     businessId: "user-business-1",
-    businessName: "Pathao Express / Smart Logistics",
+    businessName: "Karnaphuli Courier",
     businessIndustry: "Logistics & Supply Chain",
     title: "Video Explainer Animation for New Merchant Portal",
     category: "Video Editing",
-    description: "Produce a crisp 90-second animated product walkthrough demonstrating bulk parcel CSV upload and next-day payout features.",
+    description: "Make a 90-second animated walkthrough of our merchant portal: uploading parcels by CSV and next-day payouts.",
     requiredSkills: ["Video Editing", "Motion Graphics", "After Effects"],
     experienceLevel: "Intermediate",
     workType: "Remote",
@@ -1002,15 +1002,15 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
     duration: "2 weeks",
     deadline: "2026-12-22",
     postedDate: "2026-11-17",
-    deliverables: ["1080p full HD MP4 video", "Voiceover integration & background score"],
-    acceptanceCriteria: ["Smooth frame rates, precise typography pacing"],
+    deliverables: ["1080p full HD MP4 video", "Bangla voiceover with background music"],
+    acceptanceCriteria: ["Captions are readable on a phone screen"],
     applicantCount: 2,
     status: "open"
   },
   {
     id: "proj-11",
     businessId: "user-business-2",
-    businessName: "Bengal Organic Foods Ltd",
+    businessName: "Barind Organic Foods",
     businessIndustry: "Agro & Food Processing",
     title: "B2B Wholesale Lead Generation & Outreach Strategy",
     category: "Digital Marketing",
@@ -1024,7 +1024,7 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
     duration: "2 weeks",
     deadline: "2026-12-08",
     postedDate: "2026-11-20",
-    deliverables: ["Clean verified Google Sheets database with phone & email contacts"],
+    deliverables: ["Google Sheet with buyer name, shop, phone and email, each one checked"],
     acceptanceCriteria: ["Minimum 90% email deliverability rate"],
     applicantCount: 3,
     status: "open"
@@ -1032,11 +1032,11 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
   {
     id: "proj-12",
     businessId: "user-business-3",
-    businessName: "Apex Retail Solutions",
+    businessName: "Nirala Superstores",
     businessIndustry: "Retail & Point of Sale",
-    title: "Comprehensive Security Vulnerability Audit for Cloud API",
+    title: "Security review of our store API",
     category: "Programming",
-    description: "Conduct an end-to-end penetration test and security review of our Node.js microservices and JWT token authorization headers.",
+    description: "Run a penetration test and security review of our Node.js services, including how we handle JWTs.",
     requiredSkills: ["Cybersecurity", "Node.js", "API Security", "Penetration Testing"],
     experienceLevel: "Expert",
     workType: "Remote",
@@ -1046,7 +1046,7 @@ export const initialMarketplaceProjects: MarketplaceProject[] = [
     duration: "3 weeks",
     deadline: "2026-12-30",
     postedDate: "2026-11-13",
-    deliverables: ["Vulnerability assessment report with remediation patches"],
+    deliverables: ["Findings ranked by severity, with suggested fixes"],
     acceptanceCriteria: ["OWASP Top 10 compliance audit checklist"],
     applicantCount: 2,
     status: "open"
@@ -1059,14 +1059,14 @@ export const initialApplications: ProjectApplication[] = [
     projectId: "proj-1",
     projectTitle: "Driver Dispatch & Route Scheduling Web Console Redesign",
     businessId: "user-business-1",
-    businessName: "Pathao Express / Smart Logistics",
+    businessName: "Karnaphuli Courier",
     earnerId: "user-earner-1",
     earnerName: "Sabbir Hossain",
     earnerTitle: "Product Designer & UI/UX Specialist",
-    coverMessage: "I have extensive experience redesigning logistics and dispatch workflows. In my LogiTrack case study, I reduced booking errors by 34% by simplifying the scheduling matrix. I can complete this in 3 milestones.",
+    coverMessage: "I have designed ordering and delivery screens before; AgroFresh schedules morning deliveries for restaurants. I would split this into three milestones: flows and wireframes, high-fidelity screens with tokens, then handoff. Three weeks works for me.",
     proposedBudgetBDT: 35000,
     estimatedCompletionTime: "3 weeks",
-    portfolioProjectId: "port-1",
+    portfolioProjectId: "port-2",
     relevantSkills: ["Figma", "UI/UX Design", "Design Systems", "Data Visualization"],
     status: "Accepted",
     appliedDate: "2026-11-19T10:00:00Z"
@@ -1076,11 +1076,11 @@ export const initialApplications: ProjectApplication[] = [
     projectId: "proj-2",
     projectTitle: "Direct-to-Consumer Organic Honey & Ghee Brand Website",
     businessId: "user-business-2",
-    businessName: "Bengal Organic Foods Ltd",
+    businessName: "Barind Organic Foods",
     earnerId: "user-earner-2",
     earnerName: "Maliha Chowdhury",
     earnerTitle: "Full-Stack Web & Next.js Engineer",
-    coverMessage: "I specialize in building lightning-fast e-commerce stores on Next.js. I recently delivered BengalStore with sub-second page loads and seamless mobile payment checkouts.",
+    coverMessage: "I built the BengalStore storefront, which takes bKash payments and loads quickly on 4G. I can build your shop, checkout and a simple order screen for your team in four weeks for ৳48,000.",
     proposedBudgetBDT: 48000,
     estimatedCompletionTime: "4 weeks",
     portfolioProjectId: "port-4",
@@ -1093,11 +1093,11 @@ export const initialApplications: ProjectApplication[] = [
     projectId: "proj-3",
     projectTitle: "Store Inventory Barcode Scanner UI for Tablet",
     businessId: "user-business-3",
-    businessName: "Apex Retail Solutions",
+    businessName: "Nirala Superstores",
     earnerId: "user-earner-1",
     earnerName: "Sabbir Hossain",
     earnerTitle: "Product Designer & UI/UX Specialist",
-    coverMessage: "Tablet-first touch UI requires large hit states and zero visual clutter. I'd love to produce an intuitive prototype for your retail associates.",
+    coverMessage: "Shop floor staff need big tap targets and as little typing as possible. I designed FinPulse for Mirpur shop owners with the same limits. Two weeks is enough for the scan, lookup and restock flow.",
     proposedBudgetBDT: 22000,
     estimatedCompletionTime: "2 weeks",
     portfolioProjectId: "port-3",
@@ -1113,39 +1113,39 @@ export const initialActiveProjects: ActiveProject[] = [
     projectId: "proj-1",
     projectTitle: "Driver Dispatch & Route Scheduling Web Console Redesign",
     businessId: "user-business-1",
-    businessName: "Pathao Express / Smart Logistics",
+    businessName: "Karnaphuli Courier",
     earnerId: "user-earner-1",
     earnerName: "Sabbir Hossain",
-    role: "Lead UI/UX Designer",
+    role: "UI/UX designer",
     deadline: "2026-12-15",
     status: "in_progress",
     totalBudgetBDT: 35000,
-    clientFeedback: "Initial wireframes look great! Focus on making driver reassignment drag-and-drop effortless.",
+    clientFeedback: "Wireframes approved. For the high-fidelity round, please let dispatchers reassign a parcel by drag and drop; they asked for it in review.",
     milestones: [
       {
         id: "ms-1-1",
-        title: "Milestone 1: Wireframing & User Flow Architecture",
-        description: "Delivery of wireframes for desktop & tablet dispatch grids with user states.",
+        title: "Milestone 1: Wireframes and user flows",
+        description: "Wireframes for the desktop and tablet dispatch views, with empty, loading and error states.",
         amountBDT: 10000,
-        deadline: "2026-11-28",
+        deadline: "2026-11-26",
         status: "approved",
         deliverableUrl: "https://figma.com/file/dispatch-wireframes-sample",
-        submissionNotes: "Completed low-fi flows and approved by dispatch manager."
+        submissionNotes: "Low-fidelity flows for desktop and tablet. Walked the dispatch manager through them on a call."
       },
       {
         id: "ms-1-2",
-        title: "Milestone 2: High-Fidelity UI & Design Token System",
-        description: "Design system tokens, typography scales, driver table cards, and interactive filters.",
+        title: "Milestone 2: High-fidelity screens and design tokens",
+        description: "Tokens, type scale, rider table and filters.",
         amountBDT: 15000,
         deadline: "2026-12-07",
         status: "submitted",
         deliverableUrl: "https://figma.com/file/dispatch-hifi-prototype",
-        submissionNotes: "Delivered complete Figma hi-fi prototype with real logistics sample data."
+        submissionNotes: "High-fidelity prototype in Figma, filled with sample parcels from your October export."
       },
       {
         id: "ms-1-3",
-        title: "Milestone 3: Final Design Handoff & Micro-interactions",
-        description: "Developer-ready design specs, SVG icon assets, and interaction guidelines.",
+        title: "Milestone 3: Developer handoff",
+        description: "Specs, SVG icons and notes on interactions for your developers.",
         amountBDT: 10000,
         deadline: "2026-12-15",
         status: "pending"
@@ -1163,8 +1163,8 @@ export const initialTransactions: Transaction[] = [
     type: "earning",
     amountBDT: 10000,
     status: "completed",
-    date: "2026-11-20T12:00:00Z",
-    reference: "SB-TXN-90214 (Milestone 1 Release)"
+    date: "2026-11-26T15:20:00Z",
+    reference: "DN-TXN-48217 (milestone 1 released)"
   },
   {
     id: "tx-2",
@@ -1174,8 +1174,8 @@ export const initialTransactions: Transaction[] = [
     type: "earning",
     amountBDT: 15000,
     status: "pending",
-    date: "2026-11-22T17:00:00Z",
-    reference: "SB-TXN-90432 (Milestone 2 In Escrow)"
+    date: "2026-12-01T11:40:00Z",
+    reference: "DN-TXN-48862 (milestone 2 held in escrow)"
   },
   {
     id: "tx-3",
@@ -1185,8 +1185,8 @@ export const initialTransactions: Transaction[] = [
     type: "spending",
     amountBDT: 10000,
     status: "completed",
-    date: "2026-11-20T12:00:00Z",
-    reference: "SB-ESC-80121 (Milestone 1 Approved)"
+    date: "2026-11-26T15:20:00Z",
+    reference: "DN-ESC-31904 (milestone 1 approved)"
   }
 ];
 
@@ -1194,25 +1194,25 @@ export const initialReviews: Review[] = [
   {
     id: "rev-1",
     projectId: "proj-1",
-    projectTitle: "LogiTrack Design Prototype",
+    projectTitle: "Driver Dispatch & Route Scheduling Web Console Redesign",
     fromUserId: "user-business-1",
-    fromUserName: "Pathao Express / Smart Logistics",
+    fromUserName: "Karnaphuli Courier",
     toUserId: "user-earner-1",
     toUserName: "Sabbir Hossain",
-    rating: 5,
-    comment: "Exceptional UI design talent. Sabbir delivered milestone 1 well ahead of schedule and the visual clarity for our dispatch team was spot-on. Highly recommended!",
-    createdAt: "2026-11-20T14:00:00Z"
+    rating: 4,
+    comment: "Milestone 1 arrived on time and the flows matched how our dispatchers actually work. We had to ask twice for the tablet layout, but once he had our notes it was right.",
+    createdAt: "2026-11-26T16:10:00Z"
   },
   {
     id: "rev-2",
     projectId: "proj-legacy",
-    projectTitle: "Bengal Fresh Mart Mobile UI",
+    projectTitle: "Farm shop phone ordering app",
     fromUserId: "user-business-2",
-    fromUserName: "Bengal Organic Foods Ltd",
+    fromUserName: "Barind Organic Foods",
     toUserId: "user-earner-1",
     toUserName: "Sabbir Hossain",
-    rating: 4.8,
-    comment: "Very communicative and understood our local SME constraints thoroughly.",
+    rating: 4,
+    comment: "Sabbir asked good questions about how our customers order by phone, and the screens reflected that. The handoff file needed some cleanup before our developer could use it.",
     createdAt: "2026-10-15T11:00:00Z"
   }
 ];
@@ -1222,8 +1222,8 @@ export const initialTeams: Team[] = [
     id: "team-1",
     creatorId: "user-earner-1",
     name: "PixelPulse Design & Dev Studio",
-    tagline: "High-impact product design and web engineering for growing Bangladeshi SMEs.",
-    description: "We are an agile group of 3 specialists offering turnkey digital product design, frontend engineering in Next.js, and customer journey optimization.",
+    tagline: "Product design and Next.js builds for small businesses in Bangladesh.",
+    description: "Three of us: Sabbir designs, Maliha builds in Next.js and Arif writes the copy. We take projects that need all three.",
     skills: ["Figma", "UI/UX Design", "React / Next.js", "Tailwind CSS", "User Research"],
     projectsCompleted: 4,
     members: [
@@ -1239,13 +1239,13 @@ export const initialTeams: Team[] = [
         name: "Maliha Chowdhury",
         role: "Developer",
         avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
-        joinedDate: "2026-09-05"
+        joinedDate: "2026-09-14"
       },
       {
         userId: "user-earner-3",
         name: "Arifur Rahman",
         role: "Content Specialist",
-        joinedDate: "2026-09-12"
+        joinedDate: "2026-09-21"
       }
     ]
   }
@@ -1255,8 +1255,8 @@ export const initialNotifications: Notification[] = [
   {
     id: "notif-1",
     userId: "user-learner-1",
-    title: "Milestone Completed!",
-    message: "Great job! You completed Phase 1: Foundations of your UI/UX Roadmap.",
+    title: "Phase completed",
+    message: "You completed Phase 1: Foundations of your UI/UX roadmap.",
     type: "roadmap",
     link: "/learner/roadmap",
     read: false,
@@ -1265,8 +1265,8 @@ export const initialNotifications: Notification[] = [
   {
     id: "notif-2",
     userId: "user-learner-1",
-    title: "New Matching Practice Project",
-    message: "Based on your interest in Figma Auto-Layout, check out 'Local Artisan E-Commerce Checkout Flow'.",
+    title: "Suggested practice project",
+    message: "You finished Auto Layout in Figma. 'Local Artisan E-Commerce Checkout Flow' puts it to use.",
     type: "resource",
     link: "/learner/practice",
     read: false,
@@ -1275,27 +1275,27 @@ export const initialNotifications: Notification[] = [
   {
     id: "notif-3",
     userId: "user-earner-1",
-    title: "Application Accepted!",
-    message: "Pathao Express accepted your application for 'Driver Dispatch & Route Scheduling Web Console Redesign'.",
+    title: "Application accepted",
+    message: "Karnaphuli Courier accepted your application for 'Driver Dispatch & Route Scheduling Web Console Redesign'. The ৳35,000 budget is funded in escrow.",
     type: "application",
     link: "/earner/active-projects",
     read: false,
-    createdAt: "2026-11-19T10:05:00Z"
+    createdAt: "2026-11-20T09:30:00Z"
   },
   {
     id: "notif-4",
     userId: "user-earner-1",
-    title: "Payment Received (৳10,000)",
-    message: "Milestone 1 payment has been credited to your simulated earnings wallet.",
+    title: "Payment released: ৳10,000",
+    message: "Milestone 1 was approved. ৳10,000 is in your demo earnings balance.",
     type: "payment",
     link: "/earner/earnings",
     read: true,
-    createdAt: "2026-11-20T12:05:00Z"
+    createdAt: "2026-11-26T15:25:00Z"
   },
   {
     id: "notif-5",
     userId: "user-business-1",
-    title: "New Application Received",
+    title: "New application",
     message: "Sabbir Hossain applied to 'Driver Dispatch & Route Scheduling Web Console Redesign'.",
     type: "application",
     link: "/business/applications",

@@ -4,24 +4,20 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { formatBDT } from "@/lib/utils";
-import {
-  ShieldCheck,
-  Users,
-  FolderGit2,
-  DollarSign,
-  AlertTriangle,
-  CheckCircle2,
-  Trash2,
-  RefreshCw,
-  Search
-} from "lucide-react";
-import confetti from "canvas-confetti";
+import { RefreshCw } from "lucide-react";
+import type { MarketplaceProject, User } from "@/types";
+
+const taka = (n: number) => `৳${n.toLocaleString("en-IN")}`;
+
+const tabClass = (active: boolean) =>
+  `h-10 rounded-[10px] px-4 text-[14px] font-medium transition-colors cursor-pointer ${
+    active ? "bg-ink text-white" : "text-ink-soft hover:bg-ink/5"
+  }`;
 
 export default function AdminDashboardPage() {
-  const { currentUser, resetDemoData, refreshData } = useApp();
-  const [users, setUsers] = useState<any[]>([]);
-  const [projects, setProjects] = useState<any[]>([]);
+  const { resetDemoData } = useApp();
+  const [users, setUsers] = useState<User[]>([]);
+  const [projects, setProjects] = useState<MarketplaceProject[]>([]);
   const [activeTab, setActiveTab] = useState<"overview" | "users" | "projects">("overview");
 
   useEffect(() => {
@@ -32,180 +28,156 @@ export default function AdminDashboardPage() {
   const totalLearners = users.filter((u) => u.role === "learner").length;
   const totalEarners = users.filter((u) => u.hasEarnerProfile || u.role === "earner").length;
   const totalBusinesses = users.filter((u) => u.role === "business").length;
+  const totalBudget = projects.reduce((sum, p) => sum + (p.budgetBDT ?? 0), 0);
+  const earnerShare =
+    totalLearners + totalEarners > 0 ? Math.round((totalEarners / (totalLearners + totalEarners)) * 100) : 0;
+
+  const stats = [
+    { label: "Accounts", value: String(users.length), note: "Learners, earners and businesses" },
+    {
+      label: "Learners and earners",
+      value: `${totalLearners} / ${totalEarners}`,
+      note: `${earnerShare}% have an earner profile`,
+    },
+    { label: "Businesses", value: String(totalBusinesses), note: "With a business account" },
+    { label: "Briefs listed", value: String(projects.length), note: `${taka(totalBudget)} in total budgets` },
+  ];
+
+  const queues = [
+    { label: "Reported briefs", value: "None" },
+    { label: "Business verification requests", value: "None" },
+    { label: "Escrow disputes", value: "None" },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#171B24]">
-      {/* Admin Top Header */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
-              SB
-            </div>
-            <span className="font-extrabold text-slate-900 tracking-tight">DokkhoNagorik Admin</span>
+    <div className="min-h-screen bg-field text-ink">
+      <header className="sticky top-0 z-30 border-b border-ink/10 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="font-display type-semicondensed text-[20px] font-semibold">
+            DokkhoNagorik <span className="font-normal text-ink-muted">admin</span>
           </Link>
-          <span className="text-[10px] bg-slate-900 text-white font-bold px-2 py-0.5 rounded uppercase tracking-wider">
-            Superuser Console
-          </span>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            onClick={resetDemoData}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:text-rose-600 hover:bg-slate-50 transition-colors"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Reset Demo Seed</span>
-          </button>
-          <Link
-            href="/learner"
-            className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs"
-          >
-            Switch to Learner
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={resetDemoData}
+              className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-semibold ring-1 ring-inset ring-ink/25 hover:ring-ink transition-shadow cursor-pointer"
+            >
+              <RefreshCw className="w-4 h-4" aria-hidden />
+              Reset demo data
+            </button>
+            <Link
+              href="/learner"
+              className="inline-flex h-10 items-center rounded-full bg-paddy px-4 text-[14px] font-semibold text-white hover:bg-paddy-deep transition-colors"
+            >
+              Switch to learner
+            </Link>
+          </div>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-            <span className="text-xs font-medium text-slate-500">Total Registered</span>
-            <div className="text-2xl font-extrabold text-slate-900 mt-1">{users.length} Users</div>
-            <p className="text-[11px] text-slate-400 mt-1">Across 3 ecosystem roles</p>
-          </div>
-
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-            <span className="text-xs font-medium text-slate-500">Learners & Earners</span>
-            <div className="text-2xl font-extrabold text-slate-900 mt-1">
-              {totalLearners} / {totalEarners}
-            </div>
-            <p className="text-[11px] text-emerald-600 font-semibold mt-1">
-              {Math.round((totalEarners / (totalLearners + totalEarners)) * 100)}% transition rate
-            </p>
-          </div>
-
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-            <span className="text-xs font-medium text-slate-500">Active SME Projects</span>
-            <div className="text-2xl font-extrabold text-slate-900 mt-1">{projects.length} Listings</div>
-            <p className="text-[11px] text-slate-400 mt-1">Total escrow: ৳365,000</p>
-          </div>
-
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-            <span className="text-xs font-medium text-slate-500">Platform Health</span>
-            <div className="text-2xl font-extrabold text-emerald-600 mt-1">100% Operational</div>
-            <p className="text-[11px] text-slate-400 mt-1">Zero pending moderation disputes</p>
-          </div>
+        <div>
+          <h1 className="font-display type-semicondensed text-[clamp(30px,3.6vw,44px)] leading-[1.04] font-semibold">
+            Platform
+          </h1>
+          <p className="mt-2 text-[15px] text-ink-muted">Figures come from the demo data in this browser</p>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="flex gap-2 border-b border-slate-200 pb-2">
+        <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl bg-ink/10 border border-ink/10">
+          {stats.map((s) => (
+            <div key={s.label} className="bg-white p-5">
+              <dt className="text-[14px] text-ink-muted">{s.label}</dt>
+              <dd className="mt-1 font-display type-semicondensed text-[30px] leading-none font-semibold tabular-nums">
+                {s.value}
+              </dd>
+              <dd className="mt-2 text-[13.5px] text-ink-muted">{s.note}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div role="tablist" aria-label="Admin sections" className="flex flex-wrap gap-1 border-b border-ink/10 pb-2">
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "overview"}
             onClick={() => setActiveTab("overview")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-              activeTab === "overview"
-                ? "bg-slate-900 text-white"
-                : "text-slate-600 hover:bg-slate-100"
-            }`}
+            className={tabClass(activeTab === "overview")}
           >
-            System Health & Moderation
+            Moderation
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "users"}
             onClick={() => setActiveTab("users")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-              activeTab === "users"
-                ? "bg-slate-900 text-white"
-                : "text-slate-600 hover:bg-slate-100"
-            }`}
+            className={tabClass(activeTab === "users")}
           >
-            User Management ({users.length})
+            Users <span className="tabular-nums opacity-70">{users.length}</span>
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "projects"}
             onClick={() => setActiveTab("projects")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-              activeTab === "projects"
-                ? "bg-slate-900 text-white"
-                : "text-slate-600 hover:bg-slate-100"
-            }`}
+            className={tabClass(activeTab === "projects")}
           >
-            Project Moderation ({projects.length})
+            Briefs <span className="tabular-nums opacity-70">{projects.length}</span>
           </button>
         </div>
 
         {activeTab === "overview" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-              <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                Moderation Queues
-              </h3>
-              <div className="space-y-2 text-xs">
-                <div className="p-3 bg-slate-50 rounded-xl flex items-center justify-between">
-                  <span>Reported Project Listings</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
-                    0 Pending
-                  </span>
-                </div>
-                <div className="p-3 bg-slate-50 rounded-xl flex items-center justify-between">
-                  <span>Business Verification Requests</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
-                    All Verified
-                  </span>
-                </div>
-                <div className="p-3 bg-slate-50 rounded-xl flex items-center justify-between">
-                  <span>Milestone Escrow Disputes</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
-                    0 Active
-                  </span>
-                </div>
-              </div>
-            </div>
+            <section className="rounded-2xl bg-white border border-ink/10 p-6">
+              <h2 className="font-display type-semicondensed text-[22px] font-semibold">Moderation queues</h2>
+              <ul className="mt-3 divide-y divide-ink/10 text-[15px]">
+                {queues.map((q) => (
+                  <li key={q.label} className="py-3 flex items-center justify-between gap-4">
+                    <span>{q.label}</span>
+                    <span className="text-ink-muted">{q.value}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-              <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                <FolderGit2 className="w-4 h-4 text-indigo-600" />
-                Demo Seed Architecture
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                The prototype uses deterministic localStorage persistence initialized with 3 Learners, 3 Earners, 3 Businesses, 12 SME projects, and full milestone escrow flows.
+            <section className="rounded-2xl bg-white border border-ink/10 p-6">
+              <h2 className="font-display type-semicondensed text-[22px] font-semibold">Demo data</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+                This prototype keeps its data in localStorage. It currently holds {users.length} accounts and{" "}
+                {projects.length} briefs. Resetting restores the original seed and clears your changes.
               </p>
               <button
+                type="button"
                 onClick={resetDemoData}
-                className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-semibold transition-all"
+                className="mt-5 inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold ring-1 ring-inset ring-ink/25 hover:ring-ink transition-shadow cursor-pointer"
               >
-                Trigger Fresh Seed Reset
+                Reset demo data
               </button>
-            </div>
+            </section>
           </div>
         )}
 
         {activeTab === "users" && (
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div className="rounded-2xl bg-white border border-ink/10 overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-500 border-b border-slate-100 font-semibold">
+              <table className="w-full text-left text-[14.5px]">
+                <thead className="text-[14px] text-ink-muted border-b border-ink/10">
                   <tr>
-                    <th className="py-3 px-4">Name</th>
-                    <th className="py-3 px-4">Email</th>
-                    <th className="py-3 px-4">Role</th>
-                    <th className="py-3 px-4">Country</th>
-                    <th className="py-3 px-4">Status</th>
+                    <th scope="col" className="py-3 px-5 font-medium">Name</th>
+                    <th scope="col" className="py-3 px-5 font-medium">Email</th>
+                    <th scope="col" className="py-3 px-5 font-medium">Role</th>
+                    <th scope="col" className="py-3 px-5 font-medium">Country</th>
+                    <th scope="col" className="py-3 px-5 font-medium">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-ink/10">
                   {users.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-50/50">
-                      <td className="py-3 px-4 font-bold text-slate-900">{u.name}</td>
-                      <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">{u.email}</td>
-                      <td className="py-3 px-4">
-                        <span className="capitalize font-semibold text-indigo-600">{u.role}</span>
-                      </td>
-                      <td className="py-3 px-4 text-slate-500">{u.country}</td>
-                      <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700">
-                          Active
-                        </span>
-                      </td>
+                    <tr key={u.id}>
+                      <td className="py-3 px-5 font-medium">{u.name}</td>
+                      <td className="py-3 px-5 text-ink-muted">{u.email}</td>
+                      <td className="py-3 px-5 capitalize">{u.role}</td>
+                      <td className="py-3 px-5 text-ink-muted">{u.country}</td>
+                      <td className="py-3 px-5 font-medium text-paddy">Active</td>
                     </tr>
                   ))}
                 </tbody>
@@ -215,29 +187,37 @@ export default function AdminDashboardPage() {
         )}
 
         {activeTab === "projects" && (
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div className="rounded-2xl bg-white border border-ink/10 overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-500 border-b border-slate-100 font-semibold">
+              <table className="w-full text-left text-[14.5px]">
+                <thead className="text-[14px] text-ink-muted border-b border-ink/10">
                   <tr>
-                    <th className="py-3 px-4">Title</th>
-                    <th className="py-3 px-4">Company</th>
-                    <th className="py-3 px-4">Category</th>
-                    <th className="py-3 px-4">Budget (BDT)</th>
-                    <th className="py-3 px-4">Status</th>
+                    <th scope="col" className="py-3 px-5 font-medium">Title</th>
+                    <th scope="col" className="py-3 px-5 font-medium">Company</th>
+                    <th scope="col" className="py-3 px-5 font-medium">Category</th>
+                    <th scope="col" className="py-3 px-5 font-medium text-right">Budget</th>
+                    <th scope="col" className="py-3 px-5 font-medium">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-ink/10">
                   {projects.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50/50">
-                      <td className="py-3 px-4 font-bold text-slate-900">{p.title}</td>
-                      <td className="py-3 px-4 text-slate-500">{p.businessName}</td>
-                      <td className="py-3 px-4 text-slate-500">{p.category}</td>
-                      <td className="py-3 px-4 font-extrabold text-slate-900">{formatBDT(p.budgetBDT)}</td>
-                      <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700">
-                          {p.status}
-                        </span>
+                    <tr key={p.id}>
+                      <td className="py-3 px-5 font-medium">{p.title}</td>
+                      <td className="py-3 px-5 text-ink-muted">{p.businessName}</td>
+                      <td className="py-3 px-5 text-ink-muted">{p.category}</td>
+                      <td className="py-3 px-5 text-right font-semibold tabular-nums whitespace-nowrap">
+                        {taka(p.budgetBDT)}
+                      </td>
+                      <td className="py-3 px-5">
+                        {p.status === "completed" ? (
+                          <span className="font-medium text-paddy">Completed</span>
+                        ) : p.status === "in_progress" ? (
+                          <span className="rounded-md bg-[#fbecc4] px-2 py-0.5 font-medium text-[#8a6410]">
+                            In progress
+                          </span>
+                        ) : (
+                          <span className="text-ink-soft">Open</span>
+                        )}
                       </td>
                     </tr>
                   ))}
