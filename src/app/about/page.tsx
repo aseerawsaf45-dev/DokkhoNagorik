@@ -101,6 +101,68 @@ export default function AboutPage() {
               ))}
             </ul>
           </div>
+
+          <section
+            id="verification"
+            aria-labelledby="verification-h"
+            className="mt-24 lg:mt-32 grid grid-cols-1 lg:grid-cols-12 gap-12"
+          >
+            <div className="lg:col-span-5 max-w-[60ch]">
+              <h2
+                id="verification-h"
+                className="font-display type-semicondensed text-[clamp(28px,3.2vw,40px)] leading-[1.05] font-semibold text-balance"
+              >
+                Why we ask for your ID
+              </h2>
+              <p lang="bn" className="mt-5 font-display text-[22px] leading-snug text-ink">
+                একটু ঝামেলা হবে, কিন্তু security লাগবে।
+              </p>
+              <p className="mt-2 text-[17px] leading-relaxed text-ink-soft">
+                It is a little extra work, and we would rather say so. But a business pays into escrow before any work
+                starts, so it needs to know it is dealing with a real person. Checking IDs also stops one person from
+                running several accounts to fake reviews or take projects they can&apos;t deliver.
+              </p>
+              <p className="mt-4 text-[17px] leading-relaxed text-ink-soft">
+                You verify once, from{" "}
+                <Link href="/learner/settings#verification" className="font-semibold text-paddy underline-offset-4 hover:underline">
+                  your settings
+                </Link>
+                . It is the last step to a complete profile.
+              </p>
+            </div>
+
+            <div className="lg:col-span-7 glass-strong rounded-[28px] p-6 sm:p-8">
+              <dl className="relative z-[2] divide-y divide-ink/10">
+                {[
+                  {
+                    q: "What we accept",
+                    a: "A student ID card from a school, college or university in Bangladesh, or your national ID (NID) card. A clear photo or a PDF scan, up to 5 MB. We never ask you to type your NID number.",
+                  },
+                  {
+                    q: "Who sees it",
+                    a: "One reviewer on our team, to check that the name and photo match your account. Businesses and other learners never see the document. They only see a Verified badge on your profile.",
+                  },
+                  {
+                    q: "How we keep it",
+                    a: "The document is stored encrypted and deleted 30 days after review. After that we keep only the result: verified or not, the date, and whether it was a student ID or an NID.",
+                  },
+                  {
+                    q: "How long it takes",
+                    a: "[FILL IN: review time]. You get a notification when the review is done. If the photo is blurred or cut off, you can send a new one.",
+                  },
+                  {
+                    q: "In this prototype",
+                    a: "Nothing is uploaded. Only the file name is saved in your browser, so you can try the flow without sharing a real document.",
+                  },
+                ].map((item) => (
+                  <div key={item.q} className="py-5 first:pt-0 last:pb-0">
+                    <dt className="font-display type-semicondensed text-[20px] leading-tight font-semibold">{item.q}</dt>
+                    <dd className="mt-2 text-[16px] leading-relaxed text-ink-soft">{item.a}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
         </div>
       </main>
       <PublicFooter />

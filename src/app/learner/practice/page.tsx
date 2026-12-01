@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
+import { logActivity } from "@/lib/engagement";
 import { PracticeProject } from "@/types";
 import { CheckCircle2, Clock } from "lucide-react";
 import confetti from "canvas-confetti";
@@ -23,6 +24,7 @@ export default function PracticeProjectsPage() {
 
   const handleStartProject = (p: PracticeProject) => {
     mockStore.updatePracticeProjectStatus(p.id, "in_progress");
+    if (currentUser) logActivity(currentUser.id);
     setProjects(mockStore.getPracticeProjects());
     refreshData();
   };
@@ -43,6 +45,7 @@ export default function PracticeProjectsPage() {
       notes,
       submissionUrl
     );
+    if (currentUser) logActivity(currentUser.id);
     setProjects(mockStore.getPracticeProjects());
     setActiveModalProject(null);
     refreshData();
@@ -67,6 +70,7 @@ export default function PracticeProjectsPage() {
     });
     // mark project
     mockStore.updatePracticeProjectStatus(p.id, "completed", p.submissionNotes, p.submissionUrl);
+    logActivity(currentUser.id);
     setProjects(mockStore.getPracticeProjects());
     refreshData();
     confetti({ particleCount: 80, spread: 70, colors: ["#1c6b48", "#f2c14e", "#c9365b"] });

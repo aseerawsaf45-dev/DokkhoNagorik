@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Pause, Play } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
+import { logActivity } from "@/lib/engagement";
 import type { RoadmapSection, TopicStatus } from "@/lib/roadmaps";
 import { RoadmapLegend, RoadmapMap, RoadmapProgress } from "@/components/roadmap/RoadmapMap";
 import { useRoadmapProgress } from "@/components/roadmap/useRoadmapProgress";
@@ -66,11 +67,13 @@ export default function MyRoadmapPage() {
       mockStore.updateRoadmapTask(currentUser.id, phaseId, topicId, status === "done");
     }
     local.setStatus(topicId, status === "done" ? "todo" : status);
+    logActivity(currentUser.id);
     bump();
   };
 
   const saveNote = (topicId: string, note: string) => {
     mockStore.updateRoadmapTask(currentUser.id, phaseOf[topicId], topicId, statuses[topicId] === "done", note);
+    logActivity(currentUser.id);
     bump();
   };
 

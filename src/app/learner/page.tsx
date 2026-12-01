@@ -1,95 +1,273 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { Check, ChevronRight } from "lucide-react";
+import {
+  getActivityDays,
+  getBadges,
+  getLeaderboard,
+  getProfileCompletion,
+  getSchedule,
+  getStreak,
+  trackFor,
+  TRACK_LABEL,
+  useEngagementVersion,
+  type AssessmentWindow,
+} from "@/lib/engagement";
+import { Award, Check, ChevronRight, Flame, Medal, Star, UserCheck, ClipboardCheck, type LucideIcon } from "lucide-react";
 
-const card = "rounded-2xl bg-white border border-ink/10";
+const card = "rounded-[20px] bg-white ring-1 ring-ink/10";
+const subscribeNoop = () => () => {};
 
-function Stat({ label, value, note }: { label: string; value: React.ReactNode; note: React.ReactNode }) {
+const BADGE_ICON: Record<string, LucideIcon> = {
+  "streak-7": Flame,
+  "streak-30": Flame,
+  "quiz-4": ClipboardCheck,
+  perfect: Star,
+  certified: Award,
+  complete: UserCheck,
+};
+
+function dayKey(n: number) {
+  // Same date format as the engagement store (UTC ISO date).
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+
+function formatDay(key: string) {
+  return new Date(`${key}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+
+function formatWhen(a: AssessmentWindow) {
+  const opt: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
+  if (a.status === "open") return `Open now, closes ${new Date(a.closesAt).toLocaleDateString("en-GB", opt)}`;
+  return `Opens ${new Date(a.opensAt).toLocaleDateString("en-GB", opt)}`;
+}
+
+function SmallCard({
+  label,
+  value,
+  context,
+  href,
+  cta,
+}: {
+  label: string;
+  value: React.ReactNode;
+  context: React.ReactNode;
+  href: string;
+  cta: string;
+}) {
   return (
-    <div className={`${card} p-5`}>
-      <p className="text-[14px] text-ink-muted">{label}</p>
-      <p className="mt-2 font-display type-semicondensed text-[30px] leading-none font-semibold text-ink tabular-nums">
-        {value}
-      </p>
-      <p className="mt-2 text-[13.5px] text-ink-soft">{note}</p>
-    </div>
+    <section className={`${card} flex flex-col p-5`}>
+      <h2 className="text-[14px] text-ink-muted">{label}</h2>
+      <p className="mt-2 font-display type-semicondensed text-[22px] leading-tight font-semibold text-ink">{value}</p>
+      <p className="mt-1 text-[13.5px] text-ink-soft">{context}</p>
+      <Link href={href} className="mt-auto inline-flex items-center gap-1 pt-3 text-[14px] font-medium text-paddy hover:underline">
+        {cta}
+        <ChevronRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+      </Link>
+    </section>
   );
 }
 
 export default function LearnerOverviewPage() {
   const { currentUser, refreshData } = useApp();
-  const [roadmap, setRoadmap] = useState<any>(null);
-  const [portfolioCount, setPortfolioCount] = useState(0);
-  const [resources, setResources] = useState<any[]>([]);
-  const [practiceProjects, setPracticeProjects] = useState<any[]>([]);
+  const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  useEngagementVersion();
 
-  useEffect(() => {
-    if (!currentUser) return;
-    const rm = mockStore.getRoadmap(currentUser.id);
-    setRoadmap(rm);
-    const ports = mockStore.getPortfolioProjects(currentUser.id);
-    setPortfolioCount(ports.length);
-    setResources(mockStore.getResources());
-    setPracticeProjects(mockStore.getPracticeProjects());
-  }, [currentUser]);
+  if (!isClient || !currentUser) {
+    return (
+      <div className="max-w-5xl" aria-busy="true" aria-label="Loading overview">
+        <div className="h-10 w-48 rounded-lg bg-ink/5" />
+        <div className={`${card} mt-8 h-56`} />
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={`${card} h-36`} />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
-  if (!currentUser) return null;
+  const roadmap = mockStore.getRoadmap(currentUser.id);
+  const profile = mockStore.getLearnerProfile(currentUser.id);
+  const portfolioCount = mockStore.getPortfolioProjects(currentUser.id).length;
+  const resources = mockStore.getResources();
+  const track = trackFor(profile?.targetDomain ?? roadmap?.domain);
 
-  const totalTasks =
-    roadmap?.phases.reduce((acc: number, p: any) => acc + p.tasks.length, 0) || 1;
-  const completedTasks =
-    roadmap?.phases.reduce(
-      (acc: number, p: any) => acc + p.tasks.filter((t: any) => t.completed).length,
-      0
-    ) || 0;
+  const totalTasks = roadmap?.phases.reduce((acc, p) => acc + p.tasks.length, 0) || 1;
+  const completedTasks = roadmap?.phases.reduce((acc, p) => acc + p.tasks.filter((t) => t.completed).length, 0) || 0;
   const progressPercent = Math.round((completedTasks / totalTasks) * 100);
 
-  const completedPractice = practiceProjects.filter((p) => p.status === "completed").length;
+  const streak = getStreak(currentUser.id);
+  const active = new Set(getActivityDays(currentUser.id));
+  const days = Array.from({ length: 84 }, (_, i) => dayKey(83 - i));
+  const activeInWindow = days.filter((d) => active.has(d)).length;
+
+  const badges = getBadges(currentUser.id);
+  const earnedCount = badges.filter((b) => b.earned).length;
+
+  const schedule = getSchedule(track);
+  const nextAssessment =
+    schedule.find((a) => a.status === "open") ??
+    schedule.filter((a) => a.status === "upcoming").sort((a, b) => a.opensAt.localeCompare(b.opensAt))[0];
+
+  const board = getLeaderboard(currentUser);
+  const position = board.findIndex((r) => r.isYou) + 1;
+  const you = board[position - 1];
+
+  const completion = getProfileCompletion(currentUser.id);
+  const nextItem = completion.items.find((i) => !i.done);
 
   return (
     <div className="max-w-5xl text-ink">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-[14px] font-medium text-paddy">{roadmap?.domain ?? "UI/UX and product design"}</p>
+          <p className="text-[14px] font-medium text-paddy">{TRACK_LABEL[track]}</p>
           <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold">
             Overview
           </h1>
-          <p className="mt-2 text-[15px] text-ink-soft">
-            Your roadmap, practice work and case studies in one place
-          </p>
+          <p className="mt-2 text-[15px] text-ink-soft">Your streak, roadmap and next steps in one place</p>
         </div>
         <Link
-          href="/learner/become-earner"
-          className="inline-flex h-10 items-center rounded-[10px] bg-paddy px-4 text-[14px] font-medium text-white transition-colors hover:bg-paddy-deep"
+          href="/learner/plan"
+          className="inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold text-ink ring-1 ring-inset ring-ink/25 hover:ring-ink"
         >
-          Check readiness
+          Your plan
         </Link>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Stat
-          label="Roadmap progress"
-          value={`${progressPercent}%`}
-          note={`${completedTasks} of ${totalTasks} topics done`}
+      {/* Main: streak and activity */}
+      <section aria-labelledby="streak-title" className={`${card} mt-8 p-5 sm:p-6`}>
+        <div className="flex flex-col gap-6 md:flex-row md:items-start">
+          <div className="md:w-56 md:shrink-0">
+            <h2 id="streak-title" className="text-[14px] text-ink-muted">
+              Current streak
+            </h2>
+            <p className="mt-2 font-display type-semicondensed text-[44px] leading-none font-semibold text-ink tabular-nums">
+              {streak.current} <span className="text-[20px] font-medium text-ink-soft">{streak.current === 1 ? "day" : "days"}</span>
+            </p>
+            <p className="mt-2 text-[14px] text-ink-soft">
+              Longest <span className="tabular-nums">{streak.longest}</span> {streak.longest === 1 ? "day" : "days"}
+            </p>
+            {streak.activeToday ? (
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-paddy-wash px-3 py-1 text-[13.5px] font-medium text-paddy-deep">
+                <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
+                Active today
+              </p>
+            ) : (
+              <p className="mt-3 inline-flex rounded-full bg-[#fbecc4] px-3 py-1 text-[13.5px] font-medium text-[#8a6410]">
+                Do one thing today to keep it
+              </p>
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[14px] text-ink-muted">Last 12 weeks</h3>
+            <div
+              className="mt-3 grid grid-flow-col grid-rows-7 gap-1 w-fit max-w-full"
+              aria-hidden
+            >
+              {days.map((d) => {
+                const on = active.has(d);
+                return (
+                  <span
+                    key={d}
+                    title={`${formatDay(d)}: ${on ? "active" : "no activity"}`}
+                    className={`h-3.5 w-3.5 rounded-[3px] sm:h-4 sm:w-4 ${on ? "bg-paddy" : "bg-ink/[0.07]"}`}
+                  />
+                );
+              })}
+            </div>
+            <p className="mt-3 text-[13.5px] text-ink-soft">
+              Active on <span className="tabular-nums">{activeInWindow}</span> of the last 84 days. Finishing a topic,
+              saving a note, a practice submission or a quiz each count.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Compact cards */}
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <SmallCard
+          label="Next assessment"
+          value={nextAssessment ? nextAssessment.title : "None scheduled"}
+          context={
+            nextAssessment
+              ? `${formatWhen(nextAssessment)}. ${nextAssessment.questionCount} questions, ${nextAssessment.minutes} minutes.`
+              : "The next quiz opens on Monday."
+          }
+          href="/learner/assessments"
+          cta="Assessments"
         />
-        <Stat label="Study this week" value="11.5 h" note="Target 15 h a week" />
-        <Stat label="Practice projects done" value={completedPractice} note="1 more in progress" />
-        <Stat label="Case studies published" value={portfolioCount} note="In your portfolio" />
+        <SmallCard
+          label="Your rank"
+          value={
+            <span className="tabular-nums">
+              {position} of {board.length}
+            </span>
+          }
+          context={you ? `${you.points.toLocaleString("en-IN")} points across all tracks` : "Earn points by learning"}
+          href="/learner/ranking"
+          cta="Ranking"
+        />
+        <SmallCard
+          label="Profile completion"
+          value={<span className="tabular-nums">{completion.percent}%</span>}
+          context={nextItem ? `Next: ${nextItem.label}` : "Your profile is complete"}
+          href="/learner/settings"
+          cta="Settings"
+        />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Badges */}
+      <section aria-labelledby="badges-title" className={`${card} mt-4 p-5`}>
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="badges-title" className="text-[15px] font-semibold text-ink">
+            Badges
+          </h2>
+          <p className="text-[13.5px] text-ink-muted tabular-nums">
+            {earnedCount} of {badges.length} earned
+          </p>
+        </div>
+        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {badges.map((b) => {
+            const Icon = BADGE_ICON[b.id] ?? Medal;
+            return (
+              <li
+                key={b.id}
+                title={b.description}
+                className={`flex items-start gap-2 rounded-[12px] px-3 py-2.5 ring-1 ring-inset ${
+                  b.earned ? "bg-paddy-wash ring-paddy/30" : "bg-white ring-ink/10"
+                }`}
+              >
+                <Icon
+                  className={`mt-0.5 h-4 w-4 shrink-0 ${b.earned ? "text-paddy-deep" : "text-ink-muted"}`}
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+                <span className="min-w-0">
+                  <span className={`block text-[13.5px] font-medium ${b.earned ? "text-ink" : "text-ink-soft"}`}>{b.label}</span>
+                  <span className="block text-[12.5px] text-ink-muted">{b.earned ? "Earned" : "Not yet"}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 pb-10">
         <div className="lg:col-span-2 flex flex-col gap-6">
           <section className={`${card} p-6`}>
             <div className="flex items-start justify-between gap-4 border-b border-ink/10 pb-4">
               <div>
-                <h2 className="font-display type-semicondensed text-[20px] font-semibold leading-tight">
-                  {roadmap?.title}
-                </h2>
-                <p className="mt-1 text-[14px] text-ink-muted">{roadmap?.description}</p>
+                <h2 className="font-display type-semicondensed text-[20px] font-semibold leading-tight">{roadmap?.title}</h2>
+                <p className="mt-1 text-[14px] text-ink-muted">
+                  <span className="tabular-nums">{progressPercent}%</span> done, {completedTasks} of {totalTasks} topics
+                </p>
               </div>
               <Link
                 href="/learner/roadmap"
@@ -100,9 +278,9 @@ export default function LearnerOverviewPage() {
               </Link>
             </div>
 
-            {roadmap?.phases.map((phase: any) => {
+            {roadmap?.phases.map((phase) => {
               if (phase.status !== "in_progress") return null;
-              const done = phase.tasks.filter((t: any) => t.completed).length;
+              const done = phase.tasks.filter((t) => t.completed).length;
               return (
                 <div key={phase.id} className="mt-4">
                   <div className="flex items-center justify-between text-[14px]">
@@ -113,7 +291,7 @@ export default function LearnerOverviewPage() {
                   </div>
 
                   <ul className="mt-3 flex flex-col divide-y divide-ink/10 rounded-[12px] border border-ink/10">
-                    {phase.tasks.map((task: any) => (
+                    {phase.tasks.map((task) => (
                       <li key={task.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
                         <div className="flex items-center gap-3 min-w-0">
                           <button
@@ -121,27 +299,16 @@ export default function LearnerOverviewPage() {
                             aria-label={task.completed ? `Mark ${task.title} not done` : `Mark ${task.title} done`}
                             aria-pressed={task.completed}
                             onClick={() => {
-                              mockStore.updateRoadmapTask(
-                                currentUser.id,
-                                phase.id,
-                                task.id,
-                                !task.completed
-                              );
+                              mockStore.updateRoadmapTask(currentUser.id, phase.id, task.id, !task.completed);
                               refreshData();
                             }}
                             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md transition-colors ${
-                              task.completed
-                                ? "bg-paddy text-white"
-                                : "border border-ink/25 hover:border-ink/50"
+                              task.completed ? "bg-paddy text-white" : "border border-ink/25 hover:border-ink/50"
                             }`}
                           >
                             {task.completed && <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />}
                           </button>
-                          <span
-                            className={`text-[14px] truncate ${
-                              task.completed ? "line-through text-ink-muted" : "text-ink"
-                            }`}
-                          >
+                          <span className={`text-[14px] truncate ${task.completed ? "line-through text-ink-muted" : "text-ink"}`}>
                             {task.title}
                           </span>
                         </div>
@@ -183,7 +350,7 @@ export default function LearnerOverviewPage() {
               </div>
               <Link
                 href="/learner/practice"
-                className="inline-flex h-10 shrink-0 items-center justify-center rounded-[10px] px-4 text-[14px] font-medium text-ink ring-1 ring-inset ring-ink/20 transition-colors hover:ring-ink/40"
+                className="inline-flex h-10 shrink-0 items-center justify-center rounded-full px-4 text-[14px] font-medium text-ink ring-1 ring-inset ring-ink/20 transition-colors hover:ring-ink/40"
               >
                 Continue project
               </Link>
@@ -202,7 +369,7 @@ export default function LearnerOverviewPage() {
             </p>
             <Link
               href="/learner/become-earner"
-              className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-[10px] bg-paddy text-[14px] font-medium text-white transition-colors hover:bg-paddy-deep"
+              className="press mt-4 inline-flex h-11 w-full items-center justify-center rounded-full bg-paddy text-[14.5px] font-semibold text-white hover:bg-paddy-deep"
             >
               Check readiness
             </Link>

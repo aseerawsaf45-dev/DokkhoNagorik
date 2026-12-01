@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUp, MessageCircle, RotateCcw, Square, X } from "lucide-react";
+import { FocusMusic } from "./FocusMusic";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -310,21 +311,24 @@ export function AssistantWidget() {
         </section>
       )}
 
-      <button
-        ref={launcherRef}
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-controls="assistant-panel"
-        className="glass-strong glass-button inline-flex h-12 items-center gap-2 rounded-full pl-4 pr-5 text-[14.5px] font-semibold cursor-pointer"
-      >
-        {open ? (
-          <X className="relative z-[2] h-4.5 w-4.5" strokeWidth={1.75} aria-hidden />
-        ) : (
-          <MessageCircle className="relative z-[2] h-4.5 w-4.5 text-paddy" strokeWidth={1.75} aria-hidden />
-        )}
-        <span className="relative z-[2]">{open ? "Close" : "Ask a question"}</span>
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          ref={launcherRef}
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls="assistant-panel"
+          className="glass-strong glass-button inline-flex h-12 items-center gap-2 rounded-full pl-4 pr-5 text-[14.5px] font-semibold cursor-pointer"
+        >
+          {open ? (
+            <X className="relative z-[2] h-4.5 w-4.5" strokeWidth={1.75} aria-hidden />
+          ) : (
+            <MessageCircle className="relative z-[2] h-4.5 w-4.5 text-paddy" strokeWidth={1.75} aria-hidden />
+          )}
+          <span className="relative z-[2]">{open ? "Close" : "Ask a question"}</span>
+        </button>
+        <FocusMusic />
+      </div>
     </div>
   );
 }

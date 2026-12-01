@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/context/AppContext";
@@ -26,6 +26,9 @@ import {
   X,
   TrendingUp,
   LayoutDashboard,
+  Route,
+  ClipboardCheck,
+  Medal,
   type LucideIcon,
 } from "lucide-react";
 
@@ -56,6 +59,7 @@ const learnerNav: NavSection[] = [
   {
     items: [
       { label: "Overview", href: "/learner", icon: LayoutDashboard },
+      { label: "Your plan", href: "/learner/plan", icon: Route },
       { label: "Roadmap", href: "/learner/roadmap", icon: Map },
       { label: "Domains", href: "/learner/domains", icon: Compass },
       { label: "Resources", href: "/learner/resources", icon: BookOpen },
@@ -68,6 +72,14 @@ const learnerNav: NavSection[] = [
       { label: "Portfolio", href: "/learner/portfolio", icon: Briefcase },
       { label: "Skill check", href: "/learner/assessment", icon: Award },
       { label: "Become an earner", href: "/learner/become-earner", icon: TrendingUp, highlight: true },
+    ],
+  },
+  {
+    label: "Stay on track",
+    items: [
+      { label: "Assessments", href: "/learner/assessments", icon: ClipboardCheck },
+      { label: "Ranking", href: "/learner/ranking", icon: Medal },
+      { label: "Featured", href: "/learner/featured", icon: Star },
     ],
   },
   { label: "Account", items: [{ label: "Settings", href: "/learner/settings", icon: Settings }] },
@@ -152,8 +164,21 @@ function NotificationsLink({ unreadCount }: { unreadCount: number }) {
   );
 }
 
+// usePathname is URL data: on dynamic routes it must sit inside Suspense, so the
+// fallback renders the same sidebar without an active item.
 export function DashboardSidebar({ role }: SidebarProps) {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<SidebarInner role={role} pathname="" />}>
+      <SidebarWithPath role={role} />
+    </Suspense>
+  );
+}
+
+function SidebarWithPath({ role }: SidebarProps) {
+  return <SidebarInner role={role} pathname={usePathname()} />;
+}
+
+function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
   const { currentUser, unreadCount } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 

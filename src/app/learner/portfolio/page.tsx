@@ -1,16 +1,33 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { PortfolioProject } from "@/types";
-import { Briefcase, Plus, ExternalLink, Edit, Trash2 } from "lucide-react";
+import { Briefcase, Plus, ExternalLink, Edit, Trash2, PlayCircle } from "lucide-react";
+import { YouTubeEmbed, getYouTubeId } from "@/components/shared/YouTubeEmbed";
+import { Slideshow } from "@/components/shared/Slideshow";
 import confetti from "canvas-confetti";
+
+const subscribeNoop = () => () => {};
+
+/** Split the gallery textarea into trimmed links, one per line. */
+function parseGallery(text: string) {
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
 
 export default function PortfolioBuilderPage() {
   const { currentUser, refreshData } = useApp();
-  const [projects, setProjects] = useState<PortfolioProject[]>([]);
+  const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const [revision, setRevision] = useState(0);
+  const projects = useMemo<PortfolioProject[]>(
+    () => (isClient && currentUser && revision >= 0 ? mockStore.getPortfolioProjects(currentUser.id) : []),
+    [isClient, currentUser, revision]
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<PortfolioProject | null>(null);
 
@@ -25,11 +42,10 @@ export default function PortfolioBuilderPage() {
   const [projectUrl, setProjectUrl] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
   const [keyOutcomes, setKeyOutcomes] = useState("");
-
-  useEffect(() => {
-    if (!currentUser) return;
-    setProjects(mockStore.getPortfolioProjects(currentUser.id));
-  }, [currentUser]);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [galleryText, setGalleryText] = useState("");
+  const [videoError, setVideoError] = useState<string | null>(null);
+  const [galleryError, setGalleryError] = useState<string | null>(null);
 
   const handleOpenCreate = () => {
     setEditingProject(null);
@@ -43,6 +59,10 @@ export default function PortfolioBuilderPage() {
     setProjectUrl("https://dokkhonagorik.app/preview/case-study");
     setGithubUrl("");
     setKeyOutcomes("Tested with 8 participants in usability sessions, 92% task success rate");
+    setVideoUrl("");
+    setGalleryText("");
+    setVideoError(null);
+    setGalleryError(null);
     setIsModalOpen(true);
   };
 
@@ -58,6 +78,10 @@ export default function PortfolioBuilderPage() {
     setProjectUrl(p.projectUrl || "");
     setGithubUrl(p.githubUrl || "");
     setKeyOutcomes(p.keyOutcomes);
+    setVideoUrl(p.videoUrl ?? "");
+    setGalleryText((p.gallery ?? []).join("\n"));
+    setVideoError(null);
+    setGalleryError(null);
     setIsModalOpen(true);
   };
 
@@ -67,6 +91,23 @@ export default function PortfolioBuilderPage() {
 
     const skillsArray = skillsUsed.split(",").map((s) => s.trim()).filter(Boolean);
     const toolsArray = toolsUsed.split(",").map((t) => t.trim()).filter(Boolean);
+
+    const video = videoUrl.trim();
+    const vErr = video && !getYouTubeId(video) ? "Paste a YouTube link, for example youtube.com/watch?v=… or youtu.be/…" : null;
+    const gallery = parseGallery(galleryText);
+    const bad = gallery.find((g) => !/^https:\/\/[^\s/]+\.[^\s]+$/i.test(g));
+    const gErr = bad
+      ? `“${bad.slice(0, 60)}” is not a full https:// image link`
+      : gallery.length > 10
+      ? "Add up to 10 images"
+      : null;
+    setVideoError(vErr);
+    setGalleryError(gErr);
+    if (vErr || gErr) {
+      document.getElementById(vErr ? "cs-video" : "cs-gallery")?.focus();
+      return;
+    }
+    const media = { videoUrl: video || undefined, gallery: gallery.length ? gallery : undefined };
 
     if (editingProject) {
       mockStore.updatePortfolioProject({
@@ -80,7 +121,8 @@ export default function PortfolioBuilderPage() {
         imageUrl,
         projectUrl,
         githubUrl,
-        keyOutcomes
+        keyOutcomes,
+        ...media
       });
     } else {
       mockStore.addPortfolioProject({
@@ -96,11 +138,12 @@ export default function PortfolioBuilderPage() {
         githubUrl,
         completionDate: new Date().toISOString().split("T")[0],
         keyOutcomes,
-        isPublished: true
+        isPublished: true,
+        ...media
       });
     }
 
-    setProjects(mockStore.getPortfolioProjects(currentUser.id));
+    setRevision((r) => r + 1);
     setIsModalOpen(false);
     refreshData();
     confetti({ particleCount: 60, spread: 50, colors: ["#1c6b48", "#f2c14e", "#c9365b"] });
@@ -109,9 +152,7 @@ export default function PortfolioBuilderPage() {
   const handleDelete = (id: string) => {
     if (confirm("Delete this case study? This cannot be undone.")) {
       mockStore.deletePortfolioProject(id);
-      if (currentUser) {
-        setProjects(mockStore.getPortfolioProjects(currentUser.id));
-      }
+      setRevision((r) => r + 1);
       refreshData();
     }
   };
@@ -181,22 +222,30 @@ export default function PortfolioBuilderPage() {
               className="flex flex-col justify-between overflow-hidden rounded-2xl border border-ink/10 bg-white transition-colors hover:border-ink/20"
             >
               <div>
-                <div className="relative h-44 w-full overflow-hidden bg-field">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={proj.imageUrl} alt={proj.title} className="h-full w-full object-cover" />
-                  <span
-                    className={`absolute right-3 top-3 rounded-full px-2.5 py-0.5 text-[12.5px] font-medium ${
-                      proj.isPublished ? "bg-paddy-wash text-paddy-deep" : "bg-white text-ink-soft"
-                    }`}
-                  >
-                    {proj.isPublished ? "Published" : "Draft"}
-                  </span>
-                </div>
+                {proj.gallery?.length ? (
+                  <div className="p-3 pb-0">
+                    <Slideshow images={[proj.imageUrl, ...proj.gallery]} title={proj.title} />
+                  </div>
+                ) : (
+                  <div className="relative h-44 w-full overflow-hidden bg-field">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={proj.imageUrl} alt={proj.title} className="h-full w-full object-cover" />
+                  </div>
+                )}
 
                 <div className="p-5">
-                  <h2 className="font-display type-semicondensed text-[20px] font-semibold leading-tight">
-                    {proj.title}
-                  </h2>
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="font-display type-semicondensed text-[20px] font-semibold leading-tight">
+                      {proj.title}
+                    </h2>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12.5px] font-medium ${
+                        proj.isPublished ? "bg-paddy-wash text-paddy-deep" : "bg-field text-ink-soft"
+                      }`}
+                    >
+                      {proj.isPublished ? "Published" : "Draft"}
+                    </span>
+                  </div>
                   <p className="mt-1.5 line-clamp-2 text-[14.5px] leading-relaxed text-ink-soft">{proj.description}</p>
 
                   <dl className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-4 text-[14px]">
@@ -209,6 +258,19 @@ export default function PortfolioBuilderPage() {
                       <dd className="mt-0.5 font-medium text-ink">{proj.keyOutcomes}</dd>
                     </div>
                   </dl>
+
+                  {getYouTubeId(proj.videoUrl) && (
+                    <details className="group mt-4 rounded-xl bg-field">
+                      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-[14px] font-medium text-ink">
+                        <PlayCircle className="h-4 w-4 text-paddy" strokeWidth={1.5} aria-hidden />
+                        <span className="group-open:hidden">Watch the video walkthrough</span>
+                        <span className="hidden group-open:inline">Hide the video</span>
+                      </summary>
+                      <div className="px-3 pb-3">
+                        <YouTubeEmbed url={proj.videoUrl} title={`${proj.title}, video walkthrough`} />
+                      </div>
+                    </details>
+                  )}
 
                   <div className="mt-4 flex flex-wrap gap-1.5">
                     {proj.skillsUsed.map((s) => (
@@ -388,6 +450,54 @@ export default function PortfolioBuilderPage() {
                     className={fieldCls}
                   />
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="cs-video" className={labelCls}>YouTube walkthrough, optional</label>
+                <input
+                  id="cs-video"
+                  type="url"
+                  inputMode="url"
+                  value={videoUrl}
+                  onChange={(e) => {
+                    setVideoUrl(e.target.value);
+                    if (videoError) setVideoError(null);
+                  }}
+                  aria-invalid={videoError ? true : undefined}
+                  aria-describedby={`cs-video-help${videoError ? " cs-video-err" : ""}`}
+                  className={`${fieldCls} aria-[invalid=true]:border-shapla`}
+                />
+                <p id="cs-video-help" className="mt-1.5 text-[13.5px] text-ink-muted">
+                  A youtube.com, youtu.be or Shorts link. A two-minute screen recording where you explain the work is enough.
+                </p>
+                {videoError && (
+                  <p id="cs-video-err" className="mt-1 text-[13.5px] text-shapla">{videoError}</p>
+                )}
+                {getYouTubeId(videoUrl) && (
+                  <YouTubeEmbed url={videoUrl} title={`${title || "Case study"}, video preview`} className="mt-3" />
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="cs-gallery" className={labelCls}>More images for a slideshow, optional</label>
+                <textarea
+                  id="cs-gallery"
+                  rows={3}
+                  value={galleryText}
+                  onChange={(e) => {
+                    setGalleryText(e.target.value);
+                    if (galleryError) setGalleryError(null);
+                  }}
+                  aria-invalid={galleryError ? true : undefined}
+                  aria-describedby={`cs-gallery-help${galleryError ? " cs-gallery-err" : ""}`}
+                  className={`${fieldCls} aria-[invalid=true]:border-shapla`}
+                />
+                <p id="cs-gallery-help" className="mt-1.5 text-[13.5px] text-ink-muted">
+                  One https:// image link per line, up to 10. They show after the cover image.
+                </p>
+                {galleryError && (
+                  <p id="cs-gallery-err" className="mt-1 text-[13.5px] text-shapla">{galleryError}</p>
+                )}
               </div>
 
               <div className="mt-2 flex justify-end gap-2 border-t border-ink/10 pt-4">

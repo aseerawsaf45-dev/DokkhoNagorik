@@ -1,81 +1,149 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
+import { trackFor, type TrackKey } from "@/lib/engagement";
 import { LearnerProfile } from "@/types";
-import { Check, ArrowLeft } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import confetti from "canvas-confetti";
 
 type SkillLevel = "Beginner" | "Intermediate" | "Advanced";
+type Scope = "freelance" | "job" | "business";
+type Clients = "local" | "international" | "both";
+type Level = "new" | "basics" | "built";
 
 const inputClass =
   "h-12 w-full rounded-xl bg-white px-4 text-[15px] text-ink ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy";
 
-const stepNames = ["Background", "Interests", "Current skills", "Goals", "Pace and focus", "Review"];
+const stepNames = ["Background", "Interest", "Scope", "Knowledge", "Review"];
+const TOTAL = stepNames.length;
+
+/** Stored `targetDomain` strings; each maps back to its track through `trackFor()`. */
+const TRACKS: { key: TrackKey; domain: string; label: string; hint: string }[] = [
+  { key: "frontend", domain: "Frontend", label: "Frontend", hint: "Build websites and web apps people use in the browser" },
+  { key: "ui-ux", domain: "UI/UX Design", label: "UI/UX and product design", hint: "Research, plan and design screens and flows" },
+  { key: "backend", domain: "Backend", label: "Backend", hint: "APIs, databases and the systems behind an app" },
+  { key: "data-ai", domain: "Data and AI", label: "Data and AI", hint: "Clean data, build reports and train simple models" },
+];
+
+const SCOPES: { value: Scope; label: string; goal: string }[] = [
+  { value: "freelance", label: "Freelancing", goal: "Become a freelancer" },
+  { value: "job", label: "A job", goal: "Get a job" },
+  { value: "business", label: "My own business", goal: "Start a business" },
+];
+
+const CLIENTS: { value: Clients; label: string }[] = [
+  { value: "local", label: "Local, in Bangladesh" },
+  { value: "international", label: "International" },
+  { value: "both", label: "Both" },
+];
+
+const LEVELS: { value: Level; label: string; hint: string }[] = [
+  { value: "new", label: "New to this", hint: "I haven't studied this field yet" },
+  { value: "basics", label: "I know the basics", hint: "I've followed tutorials or a course" },
+  { value: "built", label: "I've built things", hint: "I've finished projects on my own or for someone" },
+];
+
+const availableInterests = [
+  "Programming",
+  "UI/UX Design",
+  "Graphic Design",
+  "Digital Marketing",
+  "Business and Entrepreneurship",
+  "Data Analytics",
+  "Content Writing",
+  "Video Editing",
+  "Engineering and Technical Skills",
+  "Finance",
+  "Research",
+];
+
+const subscribeNoop = () => () => {};
+
+function readGoal<T extends string>(goals: string[], prefix: string, allowed: readonly T[], fallback: T): T {
+  const hit = goals.find((g) => g.startsWith(`${prefix}: `));
+  const value = hit?.slice(prefix.length + 2) as T | undefined;
+  return value && allowed.includes(value) ? value : fallback;
+}
 
 export default function LearnerOnboardingPage() {
+  const { currentUser } = useApp();
+  const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
+
+  if (!isClient || !currentUser) {
+    return (
+      <div className="relative min-h-screen flex flex-col justify-center px-5 py-16">
+        <div className="glass-strong mx-auto h-[520px] w-full max-w-[640px] rounded-[28px]" aria-busy="true" aria-label="Loading" />
+      </div>
+    );
+  }
+
+  // Remount with saved answers so "Edit answers" opens the form prefilled.
+  return <OnboardingForm key={currentUser.id} initial={mockStore.getLearnerProfile(currentUser.id)} />;
+}
+
+function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
   const router = useRouter();
   const { currentUser, refreshData } = useApp();
+  const initialGoals = initial?.goals ?? [];
 
   const [step, setStep] = useState(1);
+  const [error, setError] = useState("");
 
-  // Form State
-  const [ageRange, setAgeRange] = useState("21-25");
-  const [educationLevel, setEducationLevel] = useState("Bachelor's Student");
-  const [occupation, setOccupation] = useState("Undergraduate");
-  const [interests, setInterests] = useState<string[]>(["UI/UX Design", "Programming"]);
-  const [skills, setSkills] = useState<{ name: string; level: SkillLevel }[]>([
-    { name: "Figma", level: "Intermediate" },
-    { name: "HTML & CSS", level: "Beginner" }
-  ]);
-  const [goals, setGoals] = useState<string[]>(["Become a freelancer", "Earn through part-time projects"]);
-  const [hoursPerWeek, setHoursPerWeek] = useState(15);
-  const [learningFormat] = useState("Project-based & Hands-on");
-  const [budgetPreference, setBudgetPreference] = useState<"free" | "flexible">("free");
-  const [targetDomain, setTargetDomain] = useState("UI/UX Design");
+  const [ageRange, setAgeRange] = useState(initial?.ageRange ?? "21-25");
+  const [educationLevel, setEducationLevel] = useState(initial?.educationLevel ?? "Bachelor's Student");
+  const [occupation, setOccupation] = useState(initial?.occupation ?? "Undergraduate");
+  const [interests, setInterests] = useState<string[]>(initial?.interests ?? ["UI/UX Design", "Programming"]);
+  const [track, setTrack] = useState<TrackKey>(initial ? trackFor(initial.targetDomain) : "ui-ux");
+  const [scope, setScope] = useState<Scope>(readGoal<Scope>(initialGoals, "Scope", ["freelance", "job", "business"], "freelance"));
+  const [clients, setClients] = useState<Clients>(readGoal<Clients>(initialGoals, "Clients", ["local", "international", "both"], "local"));
+  const [hoursPerWeek, setHoursPerWeek] = useState(initial?.hoursPerWeek ?? 15);
+  const [budgetPreference, setBudgetPreference] = useState<"free" | "flexible">(initial?.budgetPreference ?? "free");
+  const [level, setLevel] = useState<Level>(readGoal<Level>(initialGoals, "Level", ["new", "basics", "built"], "basics"));
+  const [skills, setSkills] = useState<{ name: string; level: SkillLevel }[]>(
+    initial?.skills ?? [
+      { name: "Figma", level: "Intermediate" },
+      { name: "HTML & CSS", level: "Beginner" },
+    ]
+  );
+  const [newSkill, setNewSkill] = useState("");
+  const learningFormat = initial?.learningFormat ?? "Project-based & Hands-on";
 
-  const availableInterests = [
-    "Programming",
-    "UI/UX Design",
-    "Graphic Design",
-    "Digital Marketing",
-    "Business and Entrepreneurship",
-    "Data Analytics",
-    "Content Writing",
-    "Video Editing",
-    "Engineering and Technical Skills",
-    "Finance",
-    "Research"
-  ];
-
-  const availableGoals = [
-    "Get a job",
-    "Become a freelancer",
-    "Start a business",
-    "Earn through part-time projects",
-    "Explore a new domain"
-  ];
+  const trackInfo = TRACKS.find((t) => t.key === track)!;
+  const scopeInfo = SCOPES.find((s) => s.value === scope)!;
+  const clientsInfo = CLIENTS.find((c) => c.value === clients)!;
+  const levelInfo = LEVELS.find((l) => l.value === level)!;
 
   const toggleInterest = (item: string) => {
-    if (interests.includes(item)) {
-      setInterests(interests.filter((i) => i !== item));
-    } else {
-      setInterests([...interests, item]);
-    }
+    setError("");
+    setInterests(interests.includes(item) ? interests.filter((i) => i !== item) : [...interests, item]);
   };
 
-  const toggleGoal = (item: string) => {
-    if (goals.includes(item)) {
-      setGoals(goals.filter((g) => g !== item));
-    } else {
-      setGoals([...goals, item]);
+  const addSkill = () => {
+    const name = newSkill.trim();
+    if (!name) return;
+    if (skills.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
+      setNewSkill("");
+      return;
     }
+    setSkills([...skills, { name, level: "Beginner" }]);
+    setNewSkill("");
+  };
+
+  const next = () => {
+    if (step === 2 && interests.length === 0) {
+      setError("Pick at least one field that interests you.");
+      return;
+    }
+    setError("");
+    setStep(step + 1);
   };
 
   const handleFinish = () => {
     if (!currentUser) return;
+    const keep = initialGoals.filter((g) => !/^(Scope|Clients|Level): /.test(g) && !SCOPES.some((s) => s.goal === g));
     const profile: LearnerProfile = {
       userId: currentUser.id,
       ageRange,
@@ -83,17 +151,17 @@ export default function LearnerOnboardingPage() {
       occupation,
       interests,
       skills,
-      goals,
+      goals: [scopeInfo.goal, `Scope: ${scope}`, `Clients: ${clients}`, `Level: ${level}`, ...keep],
       hoursPerWeek,
       learningFormat,
       budgetPreference,
-      targetDomain
+      targetDomain: trackInfo.domain,
     };
     mockStore.saveLearnerProfile(profile);
     refreshData();
     confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
     setTimeout(() => {
-      router.push("/learner");
+      router.push("/learner/plan");
     }, 1200);
   };
 
@@ -102,6 +170,14 @@ export default function LearnerOnboardingPage() {
       selected ? "bg-paddy-wash font-semibold text-ink ring-paddy/40" : "bg-white/60 text-ink-soft ring-ink/10 hover:bg-white"
     }`;
 
+  const radioCard = (selected: boolean) =>
+    `flex cursor-pointer items-start gap-3 rounded-xl px-4 py-3 ring-1 ring-inset transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-paddy ${
+      selected ? "bg-paddy-wash ring-paddy/40" : "bg-white/60 ring-ink/10 hover:bg-white"
+    }`;
+
+  const heading = "font-display type-semicondensed text-[30px] leading-[1.1] font-semibold";
+  const legendClass = "block text-[14px] font-medium text-ink mb-2";
+
   return (
     <div className="relative min-h-screen flex flex-col justify-center px-5 py-16 text-ink">
       <main id="main" className="glass-strong mx-auto w-full max-w-[640px] rounded-[28px] p-6 sm:p-10">
@@ -109,20 +185,22 @@ export default function LearnerOnboardingPage() {
           {/* Progress */}
           <div className="mb-8">
             <div className="flex items-baseline justify-between gap-4 text-[14px] mb-3">
-              <span className="text-ink-muted tabular-nums">Step {step} of 6</span>
+              <span className="text-ink-muted tabular-nums">
+                Step {step} of {TOTAL}
+              </span>
               <span className="font-medium text-ink">{stepNames[step - 1]}</span>
             </div>
             <div
               className="h-1.5 w-full overflow-hidden rounded-full bg-ink/10"
               role="progressbar"
               aria-valuemin={1}
-              aria-valuemax={6}
+              aria-valuemax={TOTAL}
               aria-valuenow={step}
               aria-label="Onboarding progress"
             >
               <div
                 className="h-full w-full origin-left rounded-full bg-paddy transition-transform duration-300 ease-out"
-                style={{ transform: `scaleX(${step / 6})` }}
+                style={{ transform: `scaleX(${step / TOTAL})` }}
               />
             </div>
           </div>
@@ -131,9 +209,7 @@ export default function LearnerOnboardingPage() {
           {step === 1 && (
             <div className="space-y-5">
               <div>
-                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
-                  Tell us about your background
-                </h1>
+                <h1 className={heading}>Tell us about your background</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
                   We use this to pace your roadmap around your other commitments.
                 </p>
@@ -189,127 +265,110 @@ export default function LearnerOnboardingPage() {
             </div>
           )}
 
-          {/* Step 2: Interests */}
+          {/* Step 2: Interest */}
           {step === 2 && (
-            <fieldset className="space-y-5">
-              <legend className="contents">
-                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
-                  Which fields interest you
-                </h1>
-              </legend>
-              <p className="text-[15px] leading-relaxed text-ink-soft">
-                Pick as many as you like. Your roadmap focuses on one, chosen in step 5.
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {availableInterests.map((item) => {
-                  const selected = interests.includes(item);
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => toggleInterest(item)}
-                      className={chipClass(selected)}
-                    >
-                      {item}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-          )}
-
-          {/* Step 3: Existing Skills */}
-          {step === 3 && (
-            <div className="space-y-5">
+            <div className="space-y-7">
               <div>
-                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
-                  What can you already do
-                </h1>
+                <h1 className={heading}>What interests you</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-                  Rate each skill honestly so the roadmap skips what you know.
+                  Choose the track your roadmap will follow, then any other fields you&apos;re curious about.
                 </p>
               </div>
 
-              <ul className="divide-y divide-ink/10 rounded-xl bg-white/60 ring-1 ring-inset ring-ink/10">
-                {skills.map((s, idx) => (
-                  <li key={idx} className="flex items-center gap-3 px-4 py-2.5">
-                    <label htmlFor={`ob-skill-${idx}`} className="flex-1 text-[15px] font-medium text-ink">
-                      {s.name}
+              <fieldset>
+                <legend className={legendClass}>Roadmap track</legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {TRACKS.map((t) => (
+                    <label key={t.key} className={radioCard(track === t.key)}>
+                      <input
+                        type="radio"
+                        name="track"
+                        value={t.key}
+                        checked={track === t.key}
+                        onChange={() => setTrack(t.key)}
+                        className="mt-1 h-4 w-4 shrink-0 accent-paddy"
+                      />
+                      <span>
+                        <span className="block text-[15px] font-semibold text-ink">{t.label}</span>
+                        <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-soft">{t.hint}</span>
+                      </span>
                     </label>
-                    <select
-                      id={`ob-skill-${idx}`}
-                      value={s.level}
-                      onChange={(e) => {
-                        const updated = [...skills];
-                        updated[idx].level = e.target.value as SkillLevel;
-                        setSkills(updated);
-                      }}
-                      className="h-10 rounded-lg bg-white px-3 text-[14px] text-ink ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy"
-                    >
-                      <option value="Beginner">Beginner</option>
-                      <option value="Intermediate">Intermediate</option>
-                      <option value="Advanced">Advanced</option>
-                    </select>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </div>
+              </fieldset>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const name = prompt("Skill name, for example Photoshop, React or Python");
-                  if (name) setSkills([...skills, { name, level: "Beginner" }]);
-                }}
-                className="text-[14px] font-semibold text-paddy hover:underline"
-              >
-                Add a skill
-              </button>
+              <fieldset aria-describedby={error ? "ob-interests-error" : undefined}>
+                <legend className={legendClass}>Other fields that interest you</legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {availableInterests.map((item) => {
+                    const selected = interests.includes(item);
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => toggleInterest(item)}
+                        className={chipClass(selected)}
+                      >
+                        {item}
+                      </button>
+                    );
+                  })}
+                </div>
+                {error && (
+                  <p id="ob-interests-error" role="alert" className="mt-2 text-[13.5px] font-medium text-shapla">
+                    {error}
+                  </p>
+                )}
+              </fieldset>
             </div>
           )}
 
-          {/* Step 4: Goals */}
-          {step === 4 && (
-            <fieldset className="space-y-5">
-              <legend className="contents">
-                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
-                  What do you want from this
-                </h1>
-              </legend>
-              <p className="text-[15px] leading-relaxed text-ink-soft">Choose every goal that applies.</p>
-
-              <div className="space-y-2">
-                {availableGoals.map((g) => {
-                  const selected = goals.includes(g);
-                  return (
-                    <button
-                      key={g}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => toggleGoal(g)}
-                      className={`w-full flex items-center justify-between ${chipClass(selected)}`}
-                    >
-                      <span>{g}</span>
-                      {selected && <Check className="h-4 w-4 shrink-0 text-paddy" aria-hidden />}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-          )}
-
-          {/* Step 5: Preferences */}
-          {step === 5 && (
-            <div className="space-y-6">
+          {/* Step 3: Scope */}
+          {step === 3 && (
+            <div className="space-y-7">
               <div>
-                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
-                  Pace and focus
-                </h1>
+                <h1 className={heading}>What do you want from this</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-                  You can change these later from your roadmap.
+                  This shapes the opportunities and careers we show you. You can change it later.
                 </p>
               </div>
+
+              <fieldset>
+                <legend className={legendClass}>I want to earn through</legend>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {SCOPES.map((s) => (
+                    <label key={s.value} className={radioCard(scope === s.value)}>
+                      <input
+                        type="radio"
+                        name="scope"
+                        checked={scope === s.value}
+                        onChange={() => setScope(s.value)}
+                        className="mt-1 h-4 w-4 shrink-0 accent-paddy"
+                      />
+                      <span className="text-[15px] font-medium text-ink">{s.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend className={legendClass}>Clients or employers</legend>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {CLIENTS.map((c) => (
+                    <label key={c.value} className={radioCard(clients === c.value)}>
+                      <input
+                        type="radio"
+                        name="clients"
+                        checked={clients === c.value}
+                        onChange={() => setClients(c.value)}
+                        className="mt-1 h-4 w-4 shrink-0 accent-paddy"
+                      />
+                      <span className="text-[15px] font-medium text-ink">{c.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
 
               <div>
                 <div className="flex items-baseline justify-between mb-3">
@@ -334,25 +393,8 @@ export default function LearnerOnboardingPage() {
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="ob-domain" className="block text-[14px] font-medium text-ink mb-2">
-                  Roadmap focus
-                </label>
-                <select
-                  id="ob-domain"
-                  value={targetDomain}
-                  onChange={(e) => setTargetDomain(e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="UI/UX Design">UI/UX design</option>
-                  <option value="Programming">Programming and web development</option>
-                  <option value="Data Analytics">Data analytics</option>
-                  <option value="Digital Marketing">Digital marketing</option>
-                </select>
-              </div>
-
               <fieldset>
-                <legend className="block text-[14px] font-medium text-ink mb-2">Learning resources</legend>
+                <legend className={legendClass}>Learning resources</legend>
                 <div className="space-y-2">
                   <label className="flex cursor-pointer items-center gap-3 text-[15px] text-ink-soft">
                     <input
@@ -379,35 +421,133 @@ export default function LearnerOnboardingPage() {
             </div>
           )}
 
-          {/* Step 6: Review */}
-          {step === 6 && (
+          {/* Step 4: Knowledge */}
+          {step === 4 && (
+            <div className="space-y-7">
+              <div>
+                <h1 className={heading}>What do you already know</h1>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+                  Be honest. Your roadmap starts where you are, not from zero.
+                </p>
+              </div>
+
+              <fieldset>
+                <legend className={legendClass}>Your level in {trackInfo.label}</legend>
+                <div className="space-y-2">
+                  {LEVELS.map((l) => (
+                    <label key={l.value} className={radioCard(level === l.value)}>
+                      <input
+                        type="radio"
+                        name="level"
+                        checked={level === l.value}
+                        onChange={() => setLevel(l.value)}
+                        className="mt-1 h-4 w-4 shrink-0 accent-paddy"
+                      />
+                      <span>
+                        <span className="block text-[15px] font-semibold text-ink">{l.label}</span>
+                        <span className="mt-0.5 block text-[13.5px] text-ink-soft">{l.hint}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div>
+                <h2 className="text-[14px] font-medium text-ink mb-2">Skills you have</h2>
+                {skills.length > 0 ? (
+                  <ul className="divide-y divide-ink/10 rounded-xl bg-white/60 ring-1 ring-inset ring-ink/10">
+                    {skills.map((s, idx) => (
+                      <li key={`${s.name}-${idx}`} className="flex items-center gap-3 px-4 py-2.5">
+                        <label htmlFor={`ob-skill-${idx}`} className="flex-1 text-[15px] font-medium text-ink">
+                          {s.name}
+                        </label>
+                        <select
+                          id={`ob-skill-${idx}`}
+                          value={s.level}
+                          onChange={(e) => {
+                            const updated = skills.map((sk, i) =>
+                              i === idx ? { ...sk, level: e.target.value as SkillLevel } : sk
+                            );
+                            setSkills(updated);
+                          }}
+                          className="h-10 rounded-lg bg-white px-3 text-[14px] text-ink ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy"
+                        >
+                          <option value="Beginner">Beginner</option>
+                          <option value="Intermediate">Intermediate</option>
+                          <option value="Advanced">Advanced</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => setSkills(skills.filter((_, i) => i !== idx))}
+                          aria-label={`Remove ${s.name}`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-field hover:text-ink"
+                        >
+                          <X className="h-4 w-4" aria-hidden />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-[14px] text-ink-muted">No skills yet. That&apos;s fine if you&apos;re new.</p>
+                )}
+
+                <div className="mt-4">
+                  <label htmlFor="ob-new-skill" className="block text-[14px] font-medium text-ink mb-2">
+                    Add a skill
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="ob-new-skill"
+                      type="text"
+                      value={newSkill}
+                      onChange={(e) => setNewSkill(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addSkill();
+                        }
+                      }}
+                      placeholder="For example Photoshop, React or Python"
+                      className={inputClass}
+                    />
+                    <button
+                      type="button"
+                      onClick={addSkill}
+                      className="h-12 shrink-0 rounded-xl px-4 text-[14.5px] font-semibold text-paddy ring-1 ring-inset ring-paddy/40 hover:bg-paddy-wash"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 5: Review */}
+          {step === 5 && (
             <div className="space-y-5">
               <div>
-                <h1 className="font-display type-semicondensed text-[30px] leading-[1.1] font-semibold">
-                  Check your answers
-                </h1>
+                <h1 className={heading}>Check your answers</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-                  We will build a {targetDomain} roadmap from these. Go back to change anything.
+                  We&apos;ll build your plan from these: opportunities, a roadmap and career paths. Go back to change anything.
                 </p>
               </div>
 
               <dl className="divide-y divide-ink/10 rounded-xl bg-white/60 ring-1 ring-inset ring-ink/10 text-[15px]">
-                <div className="flex justify-between gap-4 px-4 py-3">
-                  <dt className="text-ink-muted">Focus</dt>
-                  <dd className="font-medium text-ink text-right">{targetDomain}</dd>
-                </div>
-                <div className="flex justify-between gap-4 px-4 py-3">
-                  <dt className="text-ink-muted">Pace</dt>
-                  <dd className="font-medium text-ink text-right tabular-nums">{hoursPerWeek} hours a week</dd>
-                </div>
-                <div className="flex justify-between gap-4 px-4 py-3">
-                  <dt className="text-ink-muted">Main goal</dt>
-                  <dd className="font-medium text-ink text-right">{goals[0] || "Become a freelancer"}</dd>
-                </div>
-                <div className="flex justify-between gap-4 px-4 py-3">
-                  <dt className="text-ink-muted">Earner readiness</dt>
-                  <dd className="font-medium text-ink text-right">After your first practice project</dd>
-                </div>
+                {[
+                  ["Track", trackInfo.label],
+                  ["Also interested in", interests.join(", ") || "Nothing else"],
+                  ["Goal", scopeInfo.label],
+                  ["Clients", clientsInfo.label],
+                  ["Pace", `${hoursPerWeek} hours a week`],
+                  ["Level", levelInfo.label],
+                  ["Skills", skills.map((s) => s.name).join(", ") || "None yet"],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 px-4 py-3">
+                    <dt className="text-ink-muted shrink-0">{k}</dt>
+                    <dd className="font-medium text-ink text-right">{v}</dd>
+                  </div>
+                ))}
               </dl>
             </div>
           )}
@@ -417,7 +557,10 @@ export default function LearnerOnboardingPage() {
             {step > 1 ? (
               <button
                 type="button"
-                onClick={() => setStep(step - 1)}
+                onClick={() => {
+                  setError("");
+                  setStep(step - 1);
+                }}
                 className="glass glass-button inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold text-ink"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -427,10 +570,10 @@ export default function LearnerOnboardingPage() {
               <div />
             )}
 
-            {step < 6 ? (
+            {step < TOTAL ? (
               <button
                 type="button"
-                onClick={() => setStep(step + 1)}
+                onClick={next}
                 className="press h-12 rounded-full bg-paddy px-6 text-[15px] font-semibold text-white hover:bg-paddy-deep"
               >
                 Continue
@@ -441,7 +584,7 @@ export default function LearnerOnboardingPage() {
                 onClick={handleFinish}
                 className="press h-12 rounded-full bg-paddy px-6 text-[15px] font-semibold text-white hover:bg-paddy-deep"
               >
-                Build my roadmap
+                Build my plan
               </button>
             )}
           </div>

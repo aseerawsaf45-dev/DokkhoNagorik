@@ -59,8 +59,25 @@ export default function PrivacyPolicyPage() {
                 </ul>
               </section>
 
+              <section id="identity-documents" className="space-y-3">
+                <h2 className={h2}>4. Identity documents</h2>
+                <p>
+                  To get a Verified badge you send a photo or scan of a Bangladeshi student ID card or your national
+                  ID (NID) card. We never ask you to type your NID number. One reviewer checks that the name and photo
+                  match your account; businesses and other users never see the document.
+                </p>
+                <p>
+                  The document is stored encrypted and deleted 30 days after review. We then keep only the result,
+                  the review date and the type of document. In the current prototype nothing is uploaded: only the
+                  file name is saved in your browser.{" "}
+                  <Link href="/about#verification" className="font-medium text-paddy underline-offset-4 hover:underline">
+                    Why we ask for ID
+                  </Link>
+                </p>
+              </section>
+
               <section className="space-y-3">
-                <h2 className={h2}>4. Data security and contact</h2>
+                <h2 className={h2}>5. Data security and contact</h2>
                 <p>
                   All traffic is sent over HTTPS, and access to personal data is restricted to the people
                   who need it. If you have questions about your data or want it deleted, email{" "}

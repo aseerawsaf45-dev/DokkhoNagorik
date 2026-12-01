@@ -101,6 +101,10 @@ export interface PortfolioProject {
   completionDate: string;
   keyOutcomes: string;
   isPublished: boolean;
+  /** Optional YouTube walkthrough (any youtube.com or youtu.be URL). */
+  videoUrl?: string;
+  /** Optional extra screenshots shown as a slideshow after imageUrl. */
+  gallery?: string[];
 }
 
 export interface EarnerProfile {

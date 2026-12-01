@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   ArrowUpRight,
+  Award,
   BadgeCheck,
   Check,
+  Globe,
   Heart,
   Link2,
   MapPin,
@@ -17,7 +19,20 @@ import {
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import { mockStore } from "@/lib/mockStore";
+import {
+  SOCIAL_LABEL,
+  getBadges,
+  getProfileCompletion,
+  getSocial,
+  getVerification,
+  useEngagementVersion,
+  type SocialKey,
+} from "@/lib/engagement";
+import { YouTubeEmbed, getYouTubeId } from "@/components/shared/YouTubeEmbed";
+import { Slideshow } from "@/components/shared/Slideshow";
 import type { PortfolioProject } from "@/types";
+
+const SOCIAL_ORDER: SocialKey[] = ["linkedin", "github", "behance", "youtube", "facebook", "website"];
 
 const taka = (n: number) => `৳${n.toLocaleString("en-IN")}`;
 const monthYear = (iso: string) =>
@@ -67,6 +82,7 @@ function ProfileView() {
   const [expanded, setExpanded] = useState(false);
   const [openCase, setOpenCase] = useState<PortfolioProject | null>(null);
   const localTime = useDhakaTime(isClient);
+  useEngagementVersion();
 
   const data = useMemo(() => {
     if (!isClient) return null;
@@ -97,6 +113,12 @@ function ProfileView() {
   }
 
   const { user, profile, portfolio, reviews, earned, earnedByProject, active } = data;
+  const verification = getVerification(user.id);
+  const isVerified = verification?.status === "verified";
+  const social = getSocial(user.id);
+  const links = SOCIAL_ORDER.filter((k) => social[k]).map((k) => ({ key: k, href: social[k]! }));
+  const completion = getProfileCompletion(user.id);
+  const badges = getBadges(user.id).filter((b) => b.earned);
   const firstName = user.name.split(" ")[0];
   const title = profile?.title ?? "Learner on DokkhoNagorik";
   const bio =
@@ -141,8 +163,8 @@ function ProfileView() {
                 <h1 className="font-display type-semicondensed text-[30px] sm:text-[36px] leading-none font-semibold">
                   {user.name}
                 </h1>
-                {profile && (
-                  <BadgeCheck className="h-6 w-6 text-paddy" aria-label="Identity verified" />
+                {isVerified && (
+                  <BadgeCheck className="h-6 w-6 text-paddy" role="img" aria-label="Identity verified" />
                 )}
               </div>
               <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-ink-soft">
@@ -152,16 +174,47 @@ function ProfileView() {
                 </span>
                 {localTime && <span className="text-ink-muted">{localTime} local time</span>}
               </p>
-              {profile && (
+              {(isVerified || completion.percent === 100 || profile) && (
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-paddy-wash px-3 py-1 text-[13px] font-semibold text-paddy-deep">
-                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                    Verified earner
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-field px-3 py-1 text-[13px] font-medium text-ink-soft">
-                    {readiness}% readiness score
-                  </span>
+                  {isVerified && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-paddy-wash px-3 py-1 text-[13px] font-semibold text-paddy-deep">
+                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
+                      Verified
+                    </span>
+                  )}
+                  {completion.percent === 100 && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-haldi/30 px-3 py-1 text-[13px] font-semibold text-ink">
+                      <Award className="h-3.5 w-3.5" aria-hidden />
+                      Complete profile
+                    </span>
+                  )}
+                  {profile && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-field px-3 py-1 text-[13px] font-medium text-ink-soft">
+                      {readiness}% readiness score
+                    </span>
+                  )}
                 </div>
+              )}
+              {links.length > 0 && (
+                <ul aria-label={`${firstName}'s profiles elsewhere`} className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {links.map((l) => (
+                    <li key={l.key}>
+                      <a
+                        href={l.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[14.5px] font-semibold text-paddy underline-offset-4 hover:underline"
+                      >
+                        {l.key === "website" || l.key === "behance" ? (
+                          <Globe className="h-4 w-4" aria-hidden />
+                        ) : null}
+                        {SOCIAL_LABEL[l.key]}
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                        <span className="sr-only">(opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           </div>
@@ -254,20 +307,40 @@ function ProfileView() {
               )}
             </section>
 
-            {profile && (
             <section aria-labelledby="verif-h">
               <h2 id="verif-h" className="text-[15px] font-semibold">
-                Verifications
+                Verification
               </h2>
-              <ul className="mt-2 space-y-2 text-[14.5px] text-ink-soft">
-                {["National ID", "Phone number", "bKash payout account"].map((v) => (
-                  <li key={v} className="flex items-center gap-2.5">
-                    <ShieldCheck className="h-4 w-4 text-paddy" aria-hidden />
-                    {v}
-                  </li>
-                ))}
-              </ul>
+              {isVerified && verification ? (
+                <p className="mt-2 flex items-center gap-2.5 text-[14.5px] text-ink-soft">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-paddy" aria-hidden />
+                  Identity checked with a {verification.method === "nid" ? "national ID card" : "student ID card"}
+                </p>
+              ) : (
+                <p className="mt-2 text-[14.5px] text-ink-muted">Identity not verified yet</p>
+              )}
+              <Link href="/about#verification" className="mt-1.5 inline-block text-[13.5px] font-medium text-paddy underline-offset-4 hover:underline">
+                How verification works
+              </Link>
             </section>
+
+            {badges.length > 0 && (
+              <section aria-labelledby="badges-h">
+                <h2 id="badges-h" className="text-[15px] font-semibold">
+                  Badges
+                </h2>
+                <ul className="mt-3 space-y-3">
+                  {badges.map((b) => (
+                    <li key={b.id} className="flex gap-2.5">
+                      <Award className="h-4 w-4 shrink-0 mt-0.5 text-paddy" aria-hidden />
+                      <div>
+                        <p className="text-[14.5px] font-semibold leading-snug">{b.label}</p>
+                        <p className="text-[13.5px] leading-snug text-ink-muted">{b.description}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
 
             <p className="text-[13.5px] text-ink-muted">Member since {monthYear(user.createdAt)}</p>
@@ -486,13 +559,25 @@ function CaseStudyDialog({ project, onClose }: { project: PortfolioProject; onCl
         >
           <X className="h-5 w-5" />
         </button>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={project.imageUrl} alt="" className="aspect-[16/7] w-full object-cover" />
+        {project.gallery?.length ? (
+          <div className="px-4 pt-16 sm:px-6">
+            <Slideshow images={[project.imageUrl, ...project.gallery]} title={project.title} />
+          </div>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={project.imageUrl} alt="" className="aspect-[16/7] w-full object-cover" />
+        )}
         <div className="p-6 sm:p-10">
           <h2 id="case-title" className="font-display type-semicondensed text-[30px] sm:text-[38px] leading-[1.05] font-semibold text-balance">
             {project.title}
           </h2>
           <p className="mt-4 text-[17px] leading-relaxed text-ink-soft max-w-[64ch]">{project.description}</p>
+          {getYouTubeId(project.videoUrl) && (
+            <section aria-label="Video walkthrough" className="mt-8">
+              <h3 className="text-[15px] font-semibold">Video walkthrough</h3>
+              <YouTubeEmbed url={project.videoUrl} title={`${project.title}, video walkthrough`} className="mt-3" />
+            </section>
+          )}
           <dl className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-ink/10 pt-8">
             {[
               ["The problem", project.problemStatement],
