@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import { Wordmark } from "./PublicNavbar";
 
 const columns = [
   {
@@ -46,34 +45,35 @@ const columns = [
 
 export function PublicFooter() {
   return (
-    <footer id="contact" className="relative z-10 bg-ink text-field">
-      <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12 pt-20 pb-10">
-        <div data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-14">
-          <div className="lg:col-span-4">
-            <Link href="/" aria-label="DokkhoNagorik home">
-              <Wordmark tone="field" />
+    <footer id="contact" className="relative z-10 overflow-hidden bg-ink text-field">
+      <div aria-hidden className="footer-aurora" />
+      <div className="relative mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12 pt-20 pb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14">
+          <div data-reveal className="lg:col-span-4">
+            <Link href="/" aria-label="DokkhoNagorik home" className="inline-flex items-center gap-2.5">
+              <StitchMark />
+              <span className="font-display type-semicondensed text-[22px] font-semibold tracking-[-0.01em]">
+                DokkhoNagorik
+              </span>
             </Link>
             <p className="mt-5 text-[15.5px] leading-relaxed text-field/70 max-w-[38ch]">
               Skill checks, roadmaps and escrow-funded projects for designers and engineers in
               Bangladesh.
             </p>
-            <a
-              href="mailto:support@dokkhonagorik.io"
-              className="mt-6 inline-block text-[15px] font-medium text-field underline decoration-field/30 underline-offset-4 hover:decoration-field"
-            >
+            <a href="mailto:support@dokkhonagorik.io" className="footer-link mt-6 inline-block text-[15px] font-medium text-field">
               support@dokkhonagorik.io
             </a>
             <p className="mt-2 text-[14px] text-field/55">Dhaka, Bangladesh</p>
           </div>
 
           <nav aria-label="Footer" className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-10">
-            {columns.map((col) => (
-              <div key={col.title}>
+            {columns.map((col, n) => (
+              <div key={col.title} data-reveal style={{ "--i": n + 1 } as React.CSSProperties}>
                 <h2 className="text-[14px] font-semibold text-haldi">{col.title}</h2>
                 <ul className="mt-4 space-y-3">
                   {col.links.map(([label, href]) => (
                     <li key={href}>
-                      <Link href={href} className="text-[15px] text-field/75 hover:text-field transition-colors">
+                      <Link href={href} className="footer-link text-[15px] text-field/75 hover:text-field">
                         {label}
                       </Link>
                     </li>
@@ -84,15 +84,52 @@ export function PublicFooter() {
           </nav>
         </div>
 
-        <div aria-hidden className="mt-20 stitch-x text-shapla/60" />
+        {/* Giant Bangla wordmark: letters rise in, then a light passes across it once */}
+        <p
+          lang="bn"
+          aria-label="দক্ষ নাগরিক"
+          data-reveal
+          className="footer-word mt-12 select-none font-display type-condensed font-semibold text-[clamp(84px,17vw,248px)]"
+        >
+          {Array.from(WORD).map((ch, i) => (
+            <span key={i} aria-hidden className="ch" style={{ "--i": i } as React.CSSProperties}>
+              {ch}
+            </span>
+          ))}
+        </p>
+
+        <div data-reveal>
+          <div aria-hidden className="footer-stitch mt-6 stitch-x text-shapla/60" />
+        </div>
 
         <div className="mt-8 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[13.5px] text-field/55">
           <p>© 2026 DokkhoNagorik. Escrow payouts via bKash, Nagad, BEFTN and NPSB.</p>
-          <Link href="/admin" className="hover:text-field transition-colors w-fit">
+          <Link href="/admin" className="footer-link hover:text-field w-fit">
             Admin console
           </Link>
         </div>
       </div>
     </footer>
+  );
+}
+
+// Split by grapheme so Bangla conjuncts (ক্ষ) stay whole while each piece animates.
+const WORD_TEXT = "দক্ষ নাগরিক";
+const WORD: string[] = (() => {
+  const Seg = (Intl as unknown as { Segmenter?: new (l: string, o: { granularity: string }) => { segment: (t: string) => Iterable<{ segment: string }> } }).Segmenter;
+  return Seg ? Array.from(new Seg("bn", { granularity: "grapheme" }).segment(WORD_TEXT), (x) => x.segment) : Array.from(WORD_TEXT);
+})();
+
+/** The Stitched D with each stitch as its own path, so the stitches can sew in one after another. */
+function StitchMark() {
+  return (
+    <svg viewBox="0 0 256 256" aria-hidden data-reveal className="stitch-mark h-7 w-7 shrink-0 text-field">
+      <g fill="currentColor" transform="translate(4 0)">
+        <path d="M40 40H128V76H76V180H128V216H40Z" />
+        <path className="st" d="M128 40A88 88 0 0 1 199.89 77.25L168.5 95.38A52 52 0 0 0 128 76Z" />
+        <path className="st" d="M209.63 90.11A90 90 0 0 1 209.63 165.89L176.5 146.76A52 52 0 0 0 176.5 109.24Z" />
+        <path className="st" d="M199.89 178.75A88 88 0 0 1 128 216L128 180A52 52 0 0 0 168.5 160.62Z" />
+      </g>
+    </svg>
   );
 }

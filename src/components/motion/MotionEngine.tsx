@@ -73,6 +73,7 @@ export function MotionEngine() {
     const update = () => {
       ticking = false;
       const vh = window.innerHeight;
+      if (!reduce) root.style.setProperty("--scroll", String(Math.round(window.scrollY)));
       for (const el of spineEls) {
         const host = el.parentElement;
         if (!host) continue;
@@ -94,10 +95,35 @@ export function MotionEngine() {
 
     scan();
     mo.observe(document.body, { childList: true, subtree: true });
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    let tx = window.innerWidth * 0.7;
+    let ty = window.innerHeight * 0.3;
+    let lx = tx;
+    let ly = ty;
+    let lightRaf = 0;
+    const lightStep = () => {
+      lx += (tx - lx) * 0.06;
+      ly += (ty - ly) * 0.06;
+      root.style.setProperty("--lx", `${lx.toFixed(1)}px`);
+      root.style.setProperty("--ly", `${ly.toFixed(1)}px`);
+      lightRaf = Math.abs(tx - lx) + Math.abs(ty - ly) > 0.5 ? requestAnimationFrame(lightStep) : 0;
+    };
+    const onPointer = (e: PointerEvent) => {
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!lightRaf) lightRaf = requestAnimationFrame(lightStep);
+    };
+    if (fine && !reduce) {
+      root.classList.add("has-light");
+      window.addEventListener("pointermove", onPointer, { passive: true });
+    }
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
     return () => {
+      window.removeEventListener("pointermove", onPointer);
+      if (lightRaf) cancelAnimationFrame(lightRaf);
       io.disconnect();
       mo.disconnect();
       window.removeEventListener("scroll", onScroll);
@@ -109,11 +135,25 @@ export function MotionEngine() {
 }
 
 /** Two still light fields behind every page, so the glass has colour to refract. */
+/**
+ * Background behind every public page: a slow aurora of paddy, haldi and teal light,
+ * faint kantha threads being sewn across the page, and a soft light that follows the pointer.
+ * Transform/opacity only; frozen for prefers-reduced-motion; hidden for reduced transparency.
+ */
 export function AmbientBackdrop() {
   return (
     <div className="ambient" aria-hidden>
-      <div className="ambient-orb a" />
-      <div className="ambient-orb b" />
+      <div className="ambient-parallax">
+        <div className="ambient-orb a" />
+        <div className="ambient-orb b" />
+        <div className="ambient-orb c" />
+      </div>
+      <svg className="ambient-threads" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <path className="thread t1" d="M-40 640 C 260 520, 420 760, 720 610 S 1180 420, 1490 560" />
+        <path className="thread t2" d="M-40 250 C 220 330, 520 150, 820 260 S 1240 380, 1490 220" />
+        <path className="thread t3" d="M-40 830 C 360 760, 640 880, 980 790 S 1300 700, 1490 760" />
+      </svg>
+      <div className="ambient-light" />
     </div>
   );
 }
