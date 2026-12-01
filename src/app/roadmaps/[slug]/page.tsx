@@ -65,7 +65,10 @@ async function RoadmapContent({ params }: { params: Promise<{ slug: string }> })
             {[
               [`${studyHours(roadmap.sections)} hours`, `of study, about ${weeksAt(studyHours(roadmap.sections))} weeks at 10 a week`],
               [`${countTopics(roadmap.sections)} topics`, `in ${roadmap.sections.length} stages`],
-              ["1 practice brief", "reviewed before it goes on your profile"],
+              [
+                `${roadmap.sections.filter((x) => x.project).length || 1} projects`,
+                "one per stage, the last reviewed before it goes on your profile",
+              ],
             ].map(([v, l]) => (
               <div key={l}>
                 <dt className="sr-only">{l}</dt>
@@ -75,6 +78,44 @@ async function RoadmapContent({ params }: { params: Promise<{ slug: string }> })
             ))}
           </dl>
         </div>
+
+        {(roadmap.prerequisites || roadmap.outcomes?.length || roadmap.tools?.length) && (
+          <div data-reveal className="glass-strong mb-10 grid grid-cols-1 gap-8 rounded-[28px] p-6 sm:p-8 lg:grid-cols-3">
+            {roadmap.outcomes && roadmap.outcomes.length > 0 && (
+              <div className="relative z-[2] lg:col-span-2">
+                <h2 className="text-[15px] font-semibold">By the end you can</h2>
+                <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {roadmap.outcomes.map((o) => (
+                    <li key={o} className="flex gap-2.5 text-[15.5px] leading-relaxed text-ink-soft">
+                      <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-paddy" />
+                      {o}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="relative z-[2] space-y-6">
+              {roadmap.prerequisites && (
+                <div>
+                  <h2 className="text-[15px] font-semibold">Before you start</h2>
+                  <p className="mt-2 text-[15.5px] leading-relaxed text-ink-soft">{roadmap.prerequisites}</p>
+                </div>
+              )}
+              {roadmap.tools && roadmap.tools.length > 0 && (
+                <div>
+                  <h2 className="text-[15px] font-semibold">Tools you&apos;ll use</h2>
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {roadmap.tools.map((t) => (
+                      <li key={t} className="rounded-full bg-white/70 px-3 py-1.5 text-[14px] text-ink">
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         <PublicRoadmapView roadmap={roadmap} />
     </>

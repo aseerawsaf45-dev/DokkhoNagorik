@@ -1,19 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { RoadmapSection, RoadmapTopic, TopicStatus } from "@/lib/roadmaps";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import {
+  topicLevel,
+  type RoadmapResource,
+  type RoadmapSection,
+  type RoadmapTopic,
+  type StageProject,
+  type TopicLevel,
+  type TopicStatus,
+} from "@/lib/roadmaps";
 
-type Props = {
-  topic: RoadmapTopic;
+type Shared = {
   section: RoadmapSection;
-  status: TopicStatus;
-  onSetStatus: (s: TopicStatus) => void;
-  onSaveNote?: (note: string) => void;
   onClose: () => void;
   onPrev?: () => void;
   onNext?: () => void;
 };
+
+type TopicProps = Shared & {
+  topic: RoadmapTopic;
+  status: TopicStatus;
+  onSetStatus: (s: TopicStatus) => void;
+  onSaveNote?: (note: string) => void;
+};
+
+type ProjectProps = Shared & { project: StageProject };
 
 const options: { value: TopicStatus; label: string }[] = [
   { value: "todo", label: "Not started" },
@@ -22,7 +35,26 @@ const options: { value: TopicStatus; label: string }[] = [
   { value: "skipped", label: "Skip" },
 ];
 
-export function TopicDrawer({ topic, section, status, onSetStatus, onSaveNote, onClose, onPrev, onNext }: Props) {
+export const LEVEL_TEXT: Record<TopicLevel, string> = {
+  core: "Core topic",
+  recommended: "Recommended",
+  optional: "Optional",
+};
+
+/** Side panel shell: focus trap, Escape to close, focus restored to the opener. */
+function DrawerShell({
+  eyebrow,
+  children,
+  onClose,
+  onPrev,
+  onNext,
+}: {
+  eyebrow: string;
+  children: ReactNode;
+  onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+}) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
@@ -30,16 +62,13 @@ export function TopicDrawer({ topic, section, status, onSetStatus, onSaveNote, o
     onCloseRef.current = onClose;
   });
 
-  // Focus management and Escape to close; restore focus to the opener afterwards.
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCloseRef.current();
       if (e.key === "Tab" && panelRef.current) {
-        const f = panelRef.current.querySelectorAll<HTMLElement>(
-          'button, a[href], textarea, [tabindex]:not([tabindex="-1"])'
-        );
+        const f = panelRef.current.querySelectorAll<HTMLElement>('button, a[href], textarea, [tabindex]:not([tabindex="-1"])');
         if (!f.length) return;
         const first = f[0];
         const last = f[f.length - 1];
@@ -70,104 +99,165 @@ export function TopicDrawer({ topic, section, status, onSetStatus, onSaveNote, o
         role="dialog"
         aria-modal="true"
         aria-labelledby="topic-title"
-        className="glass-strong absolute inset-y-0 right-0 sm:inset-y-3 sm:right-3 w-full max-w-[520px] sm:rounded-[28px] flex flex-col drawer-in"
+        className="glass-strong absolute inset-y-0 right-0 sm:inset-y-3 sm:right-3 w-full max-w-[560px] sm:rounded-[28px] flex flex-col drawer-in"
       >
         <div className="relative z-[2] flex items-center justify-between gap-4 border-b border-ink/10 px-6 py-4">
-          <p className="text-[14px] text-ink-muted truncate">{section.title}</p>
+          <p className="text-[14px] text-ink-muted truncate">{eyebrow}</p>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label="Close topic"
+            aria-label="Close"
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-ink/5 cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="relative z-[2] flex-1 overflow-y-auto px-6 py-7">
-          <h2 id="topic-title" className="font-display type-semicondensed text-[34px] leading-[1.05] font-semibold text-balance">
-            {topic.title}
-          </h2>
-          <p className="mt-2 text-[14px] text-ink-muted">
-            {[topic.duration, topic.optional ? "Optional" : null].filter(Boolean).join(", ")}
-          </p>
+        <div className="relative z-[2] flex-1 overflow-y-auto px-6 py-7">{children}</div>
 
-          <div role="group" aria-label="Your progress on this topic" className="mt-6 grid grid-cols-4 gap-1 rounded-full bg-white/60 p-1 shadow-[inset_0_1px_2px_rgb(18_38_30/0.08)]">
-            {options.map((o) => {
-              const active = o.value === status;
-              return (
-                <button
-                  key={o.value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onSetStatus(o.value)}
-                  className={`press h-10 rounded-full text-[13.5px] font-semibold cursor-pointer ${
-                    active
-                      ? o.value === "done"
-                        ? "bg-paddy text-white"
-                        : o.value === "doing"
-                        ? "bg-haldi text-ink"
-                        : "bg-ink text-field"
-                      : "text-ink-soft hover:bg-white/70"
-                  }`}
-                >
-                  {o.label}
-                </button>
-              );
-            })}
+        {(onPrev || onNext) && (
+          <div className="relative z-[2] flex items-center justify-between border-t border-ink/10 px-6 py-4">
+            <button
+              type="button"
+              onClick={onPrev}
+              disabled={!onPrev}
+              className="inline-flex h-10 items-center gap-1 rounded-full px-3 text-[14px] font-medium text-ink-soft hover:bg-ink/5 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden /> Previous topic
+            </button>
+            <button
+              type="button"
+              onClick={onNext}
+              disabled={!onNext}
+              className="inline-flex h-10 items-center gap-1 rounded-full px-3 text-[14px] font-medium text-ink-soft hover:bg-ink/5 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+            >
+              Next topic <ChevronRight className="h-4 w-4" aria-hidden />
+            </button>
           </div>
-
-          <p className="mt-7 text-[17px] leading-[1.65] text-ink-soft">{topic.summary}</p>
-
-          {topic.resources && topic.resources.length > 0 && (
-            <div className="mt-8">
-              <h3 className="text-[15px] font-semibold">Free resources</h3>
-              <ul className="mt-3 divide-y divide-line border-y border-line">
-                {topic.resources.map((r) => (
-                  <li key={r.url}>
-                    <a
-                      href={r.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-center justify-between gap-4 py-3.5"
-                    >
-                      <span>
-                        <span className="block text-[15.5px] font-medium group-hover:text-paddy">{r.title}</span>
-                        <span className="block text-[13px] text-ink-muted mt-0.5">{r.kind}</span>
-                      </span>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted group-hover:text-paddy" aria-hidden />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {onSaveNote && <NoteEditor key={topic.id} initial={topic.notes ?? ""} onSave={onSaveNote} />}
-        </div>
-
-        <div className="relative z-[2] flex items-center justify-between border-t border-ink/10 px-6 py-4">
-          <button
-            type="button"
-            onClick={onPrev}
-            disabled={!onPrev}
-            className="inline-flex h-10 items-center gap-1 rounded-full px-3 text-[14px] font-medium text-ink-soft hover:bg-ink/5 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
-          >
-            <ChevronLeft className="h-4 w-4" aria-hidden /> Previous topic
-          </button>
-          <button
-            type="button"
-            onClick={onNext}
-            disabled={!onNext}
-            className="inline-flex h-10 items-center gap-1 rounded-full px-3 text-[14px] font-medium text-ink-soft hover:bg-ink/5 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
-          >
-            Next topic <ChevronRight className="h-4 w-4" aria-hidden />
-          </button>
-        </div>
+        )}
       </div>
     </div>
+  );
+}
+
+function Checklist({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div className="mt-8">
+      <h3 className="text-[15px] font-semibold">{title}</h3>
+      <ul className="mt-3 space-y-2.5">
+        {items.map((c) => (
+          <li key={c} className="flex gap-2.5 text-[15.5px] leading-relaxed text-ink-soft">
+            <Check className="mt-1 h-4 w-4 shrink-0 text-paddy" strokeWidth={2.25} aria-hidden />
+            {c}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Resources({ items }: { items: RoadmapResource[] }) {
+  return (
+    <div className="mt-8">
+      <h3 className="text-[15px] font-semibold">Free resources</h3>
+      <ul className="mt-3 divide-y divide-ink/10 border-y border-ink/10">
+        {items.map((r) => (
+          <li key={r.url + r.title}>
+            <a href={r.url} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 py-3.5">
+              <span>
+                <span className="block text-[15.5px] font-medium group-hover:text-paddy">{r.title}</span>
+                <span className="mt-0.5 block text-[13px] text-ink-muted">
+                  {r.kind}
+                  {r.bangla && ", in Bangla"}
+                </span>
+              </span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted group-hover:text-paddy" aria-hidden />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function TopicDrawer({ topic, section, status, onSetStatus, onSaveNote, onClose, onPrev, onNext }: TopicProps) {
+  const level = topicLevel(topic);
+  return (
+    <DrawerShell eyebrow={section.title} onClose={onClose} onPrev={onPrev} onNext={onNext}>
+      <h2 id="topic-title" className="font-display type-semicondensed text-[34px] leading-[1.05] font-semibold text-balance">
+        {topic.title}
+      </h2>
+      <p className="mt-2 text-[14px] text-ink-muted">{[LEVEL_TEXT[level], topic.duration].filter(Boolean).join(", ")}</p>
+
+      <div
+        role="group"
+        aria-label="Your progress on this topic"
+        className="mt-6 grid grid-cols-4 gap-1 rounded-full bg-white/60 p-1 shadow-[inset_0_1px_2px_rgb(18_38_30/0.08)]"
+      >
+        {options.map((o) => {
+          const active = o.value === status;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSetStatus(o.value)}
+              className={`press h-10 rounded-full text-[13.5px] font-semibold cursor-pointer ${
+                active
+                  ? o.value === "done"
+                    ? "bg-paddy text-white"
+                    : o.value === "doing"
+                    ? "bg-haldi text-ink"
+                    : "bg-ink text-field"
+                  : "text-ink-soft hover:bg-white/70"
+              }`}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="mt-7 text-[17px] leading-[1.65] text-ink-soft">{topic.summary}</p>
+
+      {topic.concepts && topic.concepts.length > 0 && (
+        <div className="mt-8">
+          <h3 className="text-[15px] font-semibold">Key concepts</h3>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {topic.concepts.map((c) => (
+              <li key={c} className="rounded-full bg-white/70 px-3 py-1.5 text-[14px] text-ink">
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {topic.checks && topic.checks.length > 0 && <Checklist title="You're ready when you can" items={topic.checks} />}
+
+      {topic.resources && topic.resources.length > 0 && <Resources items={topic.resources} />}
+
+      {onSaveNote && <NoteEditor key={topic.id} initial={topic.notes ?? ""} onSave={onSaveNote} />}
+    </DrawerShell>
+  );
+}
+
+export function ProjectDrawer({ project, section, onClose }: ProjectProps) {
+  return (
+    <DrawerShell eyebrow={`${section.title}, stage project`} onClose={onClose}>
+      <h2 id="topic-title" className="font-display type-semicondensed text-[34px] leading-[1.05] font-semibold text-balance">
+        {project.title}
+      </h2>
+      <p className="mt-2 text-[14px] text-ink-muted">Hands-on project, about {project.duration}</p>
+      <p className="mt-7 text-[17px] leading-[1.65] text-ink-soft">{project.brief}</p>
+      <Checklist title="What to hand in" items={project.deliverables} />
+      <p className="mt-8 rounded-2xl bg-white/60 px-4 py-3.5 text-[14.5px] leading-relaxed text-ink-soft">
+        Build it after the topics in this stage. Publish it as a case study from your portfolio when it&apos;s done, so
+        businesses can see the work.
+      </p>
+    </DrawerShell>
   );
 }
 
@@ -188,7 +278,7 @@ function NoteEditor({ initial, onSave }: { initial: string; onSave: (note: strin
           setDraft(e.target.value);
           setSaved(false);
         }}
-        className="mt-3 w-full rounded-xl bg-white px-4 py-3 text-[15px] ring-1 ring-inset ring-line focus:outline-none focus:ring-2 focus:ring-paddy"
+        className="mt-3 w-full rounded-xl bg-white px-4 py-3 text-[15px] ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy"
       />
       <div className="mt-3 flex items-center gap-3">
         <button

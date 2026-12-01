@@ -180,7 +180,7 @@ export default function LandingPage() {
             <SectionHeading
               id="how-title"
               title="From your first skill check to your first payout"
-              lede="Roadmaps run from about 60 to 120 hours of study depending on the field. At 10 hours a week that's roughly two to three months."
+              lede="Roadmaps run from about 160 to 260 hours of study depending on the field, plus a hands-on project at the end of each stage. At 10 hours a week that's roughly four to seven months."
             />
             <ol className="relative mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-14">
               <div aria-hidden className="hidden lg:block absolute top-[23px] left-6 right-[12%] stitch-x text-shapla/70" />

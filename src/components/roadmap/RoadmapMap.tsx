@@ -2,9 +2,9 @@
 
 import { useState, type MouseEvent } from "react";
 import Link from "next/link";
-import { Check, CircleDot } from "lucide-react";
-import type { RoadmapSection, RoadmapTopic, TopicStatus } from "@/lib/roadmaps";
-import { TopicDrawer } from "./TopicDrawer";
+import { Check, CircleDot, Hammer } from "lucide-react";
+import { topicLevel, type RoadmapSection, type RoadmapTopic, type TopicStatus } from "@/lib/roadmaps";
+import { LEVEL_TEXT, ProjectDrawer, TopicDrawer } from "./TopicDrawer";
 
 type Props = {
   sections: RoadmapSection[];
@@ -43,8 +43,17 @@ function StatusGlyph({ status }: { status: TopicStatus }) {
   return null;
 }
 
+function sectionHours(s: RoadmapSection) {
+  return s.topics.reduce((n, t) => {
+    const m = t.duration?.match(/^(\d+(?:\.\d+)?) hours?$/);
+    return n + (m ? parseFloat(m[1]) : 0);
+  }, 0);
+}
+
 export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish }: Props) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [projectFor, setProjectFor] = useState<string | null>(null);
+  const projectSection = sections.find((s) => s.id === projectFor && s.project);
   const flat = sections.flatMap((s) => s.topics.map((t) => ({ topic: t, section: s })));
   const openIndex = flat.findIndex((f) => f.topic.id === openId);
   const open = openIndex >= 0 ? flat[openIndex] : null;
@@ -65,6 +74,7 @@ export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish
 
   const renderTopic = (t: RoadmapTopic, compact = false) => {
     const st = statusOf(t);
+    const level = topicLevel(t);
     return (
       <button
         key={st}
@@ -72,18 +82,38 @@ export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish
         onClick={(e) => onTopicClick(e, t)}
         onContextMenu={(e) => onTopicContext(e, t)}
         aria-haspopup="dialog"
-        aria-label={`${t.title}${t.optional ? ", optional" : ""}, ${statusText[st]}`}
-        className={`press ${topicClasses(st, t.optional)} ${compact ? "min-h-[48px] py-2.5" : "h-[52px]"} ${st !== "todo" ? "pop" : ""}`}
+        aria-label={`${t.title}, ${LEVEL_TEXT[level].toLowerCase()}, ${statusText[st]}`}
+        className={`press ${topicClasses(st, level === "optional")} ${compact ? "min-h-[48px] py-2.5" : "h-[52px]"} ${st !== "todo" ? "pop" : ""}`}
       >
         <StatusGlyph status={st} />
+        {st === "todo" && level === "core" && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-paddy" />}
         <span className="line-clamp-2">{t.title}</span>
       </button>
     );
   };
 
-  const renderSection = (s: RoadmapSection) => {
+  const renderProject = (s: RoadmapSection, compact = false) =>
+    s.project ? (
+      <button
+        type="button"
+        onClick={() => setProjectFor(s.id)}
+        aria-haspopup="dialog"
+        className={`press relative z-10 flex w-full items-center gap-3 rounded-2xl border border-dashed border-shapla/50 bg-white/70 px-4 text-left transition-colors hover:bg-white cursor-pointer ${
+          compact ? "py-3" : "py-3.5"
+        }`}
+      >
+        <Hammer className="h-4 w-4 shrink-0 text-shapla" strokeWidth={1.75} aria-hidden />
+        <span className="min-w-0">
+          <span className="block text-[12.5px] text-ink-muted">Stage project, {s.project.duration}</span>
+          <span className="block truncate text-[14.5px] font-semibold text-ink">{s.project.title}</span>
+        </span>
+      </button>
+    ) : null;
+
+  const renderSection = (s: RoadmapSection, index: number) => {
     const done = s.topics.filter((t) => statusOf(t) === "done").length;
     const complete = done === s.topics.length;
+    const hours = sectionHours(s);
     return (
       <div
         className={`relative z-10 rounded-2xl px-5 py-4 transition-colors duration-500 ${
@@ -92,9 +122,10 @@ export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish
             : "bg-ink text-field"
         }`}
       >
+        <p className={`text-[12.5px] ${complete ? "text-white/75" : "text-field/60"}`}>Stage {index + 1}</p>
         <h2 className="font-display type-semicondensed text-[21px] leading-tight font-semibold">{s.title}</h2>
         <p className={`text-[13px] mt-1 tabular-nums ${complete ? "text-white/80" : "text-field/65"}`}>
-          {done} of {s.topics.length} done
+          {done} of {s.topics.length} done{hours > 0 && `, about ${Math.round(hours)} hours`}
         </p>
       </div>
     );
@@ -130,7 +161,10 @@ export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish
           return (
             <section key={s.id} aria-label={s.title} data-reveal className="grid grid-cols-[1fr_300px_1fr] items-center py-10">
               <div>{!right && list}</div>
-              {renderSection(s)}
+              <div className="flex flex-col gap-3">
+                {renderSection(s, i)}
+                {renderProject(s)}
+              </div>
               <div>{right && list}</div>
             </section>
           );
@@ -153,9 +187,9 @@ export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish
         <div className="glass-strong relative z-10 ml-0 w-fit rounded-full px-4 py-1.5 text-[14px] font-semibold text-paddy ring-1 ring-inset ring-paddy">
           Start here
         </div>
-        {sections.map((s) => (
+        {sections.map((s, i) => (
           <section key={s.id} aria-label={s.title} data-reveal className="relative pl-8 pt-8">
-            {renderSection(s)}
+            {renderSection(s, i)}
             <ul className="mt-3 space-y-2">
               {s.topics.map((t) => (
                 <li key={t.id} className="relative">
@@ -164,6 +198,7 @@ export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish
                 </li>
               ))}
             </ul>
+            {s.project && <div className="mt-3">{renderProject(s, true)}</div>}
           </section>
         ))}
         {finish && (
@@ -177,6 +212,10 @@ export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish
           </div>
         )}
       </div>
+
+      {projectSection?.project && (
+        <ProjectDrawer project={projectSection.project} section={projectSection} onClose={() => setProjectFor(null)} />
+      )}
 
       {open && (
         <TopicDrawer
@@ -197,13 +236,20 @@ export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish
 
 export function RoadmapLegend() {
   const items: { label: string; cls: string }[] = [
-    { label: "Not started", cls: "bg-white border border-line" },
+    { label: "Not started", cls: "bg-white border border-ink/15" },
     { label: "In progress", cls: "bg-[#fbecc4] border border-haldi" },
     { label: "Done", cls: "bg-paddy border border-paddy" },
     { label: "Optional", cls: "bg-white border border-dashed border-ink/40" },
+    { label: "Stage project", cls: "bg-white border border-dashed border-shapla/60" },
   ];
   return (
     <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] text-ink-soft">
+      <li className="flex items-center gap-2">
+        <span aria-hidden className="grid h-3.5 w-5 place-items-center rounded border border-ink/15 bg-white">
+          <span className="h-1.5 w-1.5 rounded-full bg-paddy" />
+        </span>
+        Core topic
+      </li>
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-2">
           <span aria-hidden className={`h-3.5 w-5 rounded ${i.cls}`} />

@@ -163,6 +163,48 @@ export default function AboutPage() {
               </dl>
             </div>
           </section>
+
+          <section aria-labelledby="founders-h" className="mt-24 lg:mt-32">
+            <h2
+              id="founders-h"
+              data-reveal
+              className="font-display type-semicondensed text-[clamp(28px,3.2vw,40px)] leading-[1.05] font-semibold"
+            >
+              The people building it
+            </h2>
+            <p data-reveal className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-ink-soft">
+              DokkhoNagorik is built by three founders.
+            </p>
+            <ul className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {[
+                { name: "Rohan", role: "Chief Executive Officer", short: "CEO" },
+                { name: "Aseer", role: "Chief Technology Officer", short: "CTO" },
+                { name: "Druto", role: "Chief Operating Officer", short: "COO" },
+              ].map((p, n) => (
+                <li
+                  key={p.name}
+                  data-reveal
+                  style={{ "--i": n } as React.CSSProperties}
+                  className="glass-strong rounded-[24px] p-6 sm:p-7"
+                >
+                  <div className="relative z-[2] flex items-center gap-4">
+                    <span
+                      aria-hidden
+                      className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-paddy-wash font-display text-[24px] font-semibold text-paddy-deep"
+                    >
+                      {p.name.charAt(0)}
+                    </span>
+                    <div>
+                      <p className="font-display type-semicondensed text-[24px] leading-tight font-semibold">{p.name}</p>
+                      <p className="mt-1 text-[15px] text-ink-soft">
+                        {p.role} <span className="text-ink-muted">({p.short})</span>
+                      </p>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </main>
       <PublicFooter />

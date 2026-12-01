@@ -28,7 +28,7 @@ export const steps = [
   {
     title: "Follow your roadmap",
     body: "Your results become a roadmap of the topics you're missing, each with free material to learn from and a time estimate.",
-    detail: "59 to 118 hours, depending on the field",
+    detail: "160 to 260 hours, depending on the field",
   },
   {
     title: "Ship a practice brief",
