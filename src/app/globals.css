@@ -734,3 +734,25 @@ html.motion .stitch-mark .st:nth-of-type(4) {
     display: none;
   }
 }
+
+/* Hero sea (MicroSlats): rises from the bottom and the right, stays quiet behind the text column */
+.hero-slats {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 22%, rgb(0 0 0 / 0.55) 60%, #000 100%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.18) 0%, rgb(0 0 0 / 0.3) 40%, #000 62%, #000 94%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, transparent 0%, transparent 22%, rgb(0 0 0 / 0.55) 60%, #000 100%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.18) 0%, rgb(0 0 0 / 0.3) 40%, #000 62%, #000 94%, transparent 100%);
+  mask-composite: intersect;
+}
+@media (max-width: 1023px) {
+  /* Stacked layout on smaller screens: keep the sea to the bottom band only */
+  .hero-slats {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 55%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, transparent 55%, #000 100%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .hero-slats {
+    opacity: 0.35;
+  }
+}

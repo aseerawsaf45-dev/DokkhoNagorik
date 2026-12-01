@@ -4,6 +4,7 @@ import { Check, Minus } from "lucide-react";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import { HeroLedger } from "@/components/landing/HeroLedger";
+import { HeroSlats } from "@/components/landing/HeroSlats";
 import { ProjectsLedger } from "@/components/landing/ProjectsLedger";
 import { EarningsEstimator } from "@/components/landing/EarningsEstimator";
 import { comparison, faqs, personas, steps } from "@/components/landing/data";
@@ -60,8 +61,9 @@ export default function LandingPage() {
 
       <main id="main">
         {/* Hero */}
-        <section aria-labelledby="hero-title" className="pt-32 sm:pt-36 lg:pt-40 pb-20 lg:pb-28">
-          <div className={`${shell} grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center`}>
+        <section aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-32 sm:pt-36 lg:pt-40 pb-20 lg:pb-28">
+          <HeroSlats />
+          <div className={`${shell} relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center`}>
             <div className="lg:col-span-7">
               <p lang="bn" className="mask-line font-display text-[20px] sm:text-[22px] text-paddy font-medium">
                 <span style={i(0)}>দক্ষতা থেকে আয়</span>
