@@ -1,0 +1,7 @@
+{
+  "title": "World population",
+  "subtitle": "People alive on Earth",
+  "data": [["1927", 2000000000], ["1974", 4000000000], ["2022", 8000000000]],
+  "source": "United Nations",
+  "theme": "night"
+}

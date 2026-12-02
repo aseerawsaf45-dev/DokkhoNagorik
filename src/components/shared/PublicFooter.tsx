@@ -104,9 +104,6 @@ export function PublicFooter() {
 
         <div className="mt-8 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[13.5px] text-field/55">
           <p>© 2026 DokkhoNagorik. Escrow payouts via bKash, Nagad, BEFTN and NPSB.</p>
-          <Link href="/admin" className="footer-link hover:text-field w-fit">
-            Admin console
-          </Link>
         </div>
       </div>
     </footer>

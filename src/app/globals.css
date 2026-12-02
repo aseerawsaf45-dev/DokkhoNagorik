@@ -608,14 +608,17 @@ html.has-light .ambient-light {
   display: flex;
   justify-content: center;
   overflow: hidden;
-  line-height: 1;
+  line-height: 1.35;
   /* Bangla vowel signs (ি, ী) rise well above the headline; leave room inside the reveal mask */
-  padding-top: 0.22em;
-  padding-bottom: 0.08em;
+  padding-top: 0.15em;
+  padding-bottom: 0.15em;
 }
 .footer-word .ch {
   display: inline-block;
   white-space: pre;
+  line-height: 1.35;
+  padding-top: 0.1em;
+  padding-bottom: 0.05em;
   background: linear-gradient(180deg, rgb(238 242 236 / 0.92), rgb(238 242 236 / 0.18) 92%);
   -webkit-background-clip: text;
   background-clip: text;
