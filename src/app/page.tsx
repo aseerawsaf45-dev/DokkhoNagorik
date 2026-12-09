@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowUpRight, BadgeCheck, Flame, MapPin, Quote, Sparkles, Users } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Flame, MapPin, Quote, Sparkles } from "lucide-react";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import DotField from "@/components/landing/DotField";
@@ -15,8 +15,8 @@ import {
   stories,
   topSkills,
   topTalents,
-  trending,
 } from "@/components/landing/home";
+import { TrendingChallenges } from "@/components/landing/TrendingChallenges";
 
 const shell = "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12";
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
@@ -377,25 +377,23 @@ export default function LandingPage() {
               title="Trending challenges and campaigns"
               lede="Join a challenge, ship something real, and let other learners vote and comment on it."
             />
-            <ul className="mt-12 divide-y divide-ink/10 border-y border-ink/10">
-              {trending.map((t, n) => (
-                <li key={t.title} data-reveal style={i(n)} className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 py-6 sm:items-center">
-                  <span className="sm:col-span-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-haldi/40 px-3 py-1 text-[13px] font-semibold">
-                      <Flame className="h-3.5 w-3.5" aria-hidden /> {t.kind}
-                    </span>
-                  </span>
-                  <div className="sm:col-span-6">
-                    <h3 className="font-display text-[22px] leading-snug font-semibold">{t.title}</h3>
-                    <p className="mt-1 text-[15px] text-ink-soft">{t.detail}</p>
-                  </div>
-                  <p className="sm:col-span-2 flex items-center gap-1.5 text-[14px] text-ink-muted">
-                    <Users className="h-4 w-4" aria-hidden /> {t.people} joined
-                  </p>
-                  <p className="sm:col-span-2 text-[14px] font-medium text-paddy sm:text-right">{t.ends}</p>
-                </li>
-              ))}
-            </ul>
+            <div data-reveal className="mt-12">
+              <TrendingChallenges />
+            </div>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/challenges"
+                className="press inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white hover:bg-paddy-deep"
+              >
+                All challenges <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link
+                href="/showcase"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold ring-1 ring-inset ring-ink/15 hover:ring-paddy"
+              >
+                Vote in the project showcase
+              </Link>
+            </div>
           </div>
         </section>
 

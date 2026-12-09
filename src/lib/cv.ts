@@ -3,6 +3,7 @@
 // dates and links written out. The same data renders the page and the plain-text download.
 
 import type { User } from "@/types";
+import { commentsFor, entriesBy, votesFor } from "./showcase";
 import { mockStore } from "./mockStore";
 import { TRACK_LABEL, getBadges, getCertificates, getLevel, getSocial, SOCIAL_LABEL, trackFor } from "./engagement";
 import { chosenCareerId, getCareer } from "./careers";
@@ -96,6 +97,14 @@ export function buildCv(user: User, origin: string): CvData {
       Boolean
     ) as string[],
   }));
+
+  for (const e of entriesBy(user.id).filter((x) => !x.id.startsWith("port:"))) {
+    projects.push({
+      title: e.title,
+      meta: [monthYear(e.createdAt), e.url].filter(Boolean).join(" · "),
+      lines: [e.summary, `Showcase: ${votesFor(e)} votes, ${commentsFor(e.id).length} comments`, e.tags.length ? `Tools: ${e.tags.join(", ")}` : ""].filter(Boolean),
+    });
+  }
 
   const certifications: CvEntry[] = getCertificates(user.id).map((c) => ({
     title: `${TRACK_LABEL[c.track]} certificate, DokkhoNagorik`,

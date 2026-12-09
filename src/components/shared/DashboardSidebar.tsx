@@ -31,6 +31,8 @@ import {
   Medal,
   CalendarDays,
   FileText,
+  Trophy,
+  ThumbsUp,
   type LucideIcon,
 } from "lucide-react";
 
@@ -85,6 +87,8 @@ const learnerNav: NavSection[] = [
       { label: "Assessments", href: "/learner/assessments", icon: ClipboardCheck },
       { label: "Ranking", href: "/learner/ranking", icon: Medal },
       { label: "Featured", href: "/learner/featured", icon: Star },
+      { label: "Showcase", href: "/showcase", icon: ThumbsUp },
+      { label: "Challenges", href: "/challenges", icon: Trophy },
     ],
   },
   { label: "Account", items: [{ label: "Settings", href: "/learner/settings", icon: Settings }] },
@@ -107,6 +111,13 @@ const earnerNav: NavSection[] = [
       { label: "Earnings", href: "/earner/earnings", icon: Wallet },
       { label: "Reviews", href: "/earner/reviews", icon: Star },
       { label: "Squads", href: "/earner/teams", icon: Users },
+    ],
+  },
+  {
+    label: "Get noticed",
+    items: [
+      { label: "Showcase", href: "/showcase", icon: ThumbsUp },
+      { label: "Challenges", href: "/challenges", icon: Trophy },
     ],
   },
   { label: "Account", items: [{ label: "Settings", href: "/earner/settings", icon: Settings }] },

@@ -82,12 +82,6 @@ export const stories = [
   },
 ];
 
-export const trending = [
-  { title: "30-day AI video challenge", kind: "Challenge", detail: "Post one AI-made short every day. Top 10 get featured.", ends: "Ends in 12 days", people: 412 },
-  { title: "Redesign a local shop's Facebook page", kind: "Campaign", detail: "A practice brief judged by senior designers.", ends: "Ends in 5 days", people: 186 },
-  { title: "Bangla data dashboard sprint", kind: "Challenge", detail: "Build a dashboard from open Bangladesh data in one weekend.", ends: "Starts Friday", people: 97 },
-];
-
 export const smeOpportunities = [
   { title: "Product reels for an online clothing shop", business: "Fashion shop, Mirpur", budget: 12000, skill: "AI video making" },
   { title: "Landing page for a tutoring centre", business: "Coaching centre, Khulna", budget: 18000, skill: "Frontend development" },

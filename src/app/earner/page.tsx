@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { ChevronRight, Search } from "lucide-react";
+import { MyShowcaseCard } from "@/components/showcase/MyShowcaseCard";
 
 const taka = (n: number) => `৳${n.toLocaleString("en-IN")}`;
 const sentence = (s: string) => {
@@ -179,7 +180,9 @@ export default function EarnerOverviewPage() {
           </section>
         </div>
 
-        <aside className="rounded-2xl bg-white border border-ink/10 p-6 self-start">
+        <div className="space-y-6 self-start">
+        <MyShowcaseCard userId={currentUser.id} />
+        <aside className="rounded-2xl bg-white border border-ink/10 p-6">
           <h2 className="font-display type-semicondensed text-[20px] font-semibold">Recommended projects</h2>
           <p className="mt-2 text-[14.5px] leading-relaxed text-ink-soft">
             Open projects scored against your verified skills, case studies, availability and target budget
@@ -191,6 +194,7 @@ export default function EarnerOverviewPage() {
             See recommendations
           </Link>
         </aside>
+        </div>
       </div>
     </div>
   );
