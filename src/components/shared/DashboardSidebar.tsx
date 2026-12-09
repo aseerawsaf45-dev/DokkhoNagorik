@@ -29,6 +29,7 @@ import {
   Route,
   ClipboardCheck,
   Medal,
+  CalendarDays,
   type LucideIcon,
 } from "lucide-react";
 
@@ -60,6 +61,8 @@ const learnerNav: NavSection[] = [
     items: [
       { label: "Overview", href: "/learner", icon: LayoutDashboard },
       { label: "Your plan", href: "/learner/plan", icon: Route },
+      { label: "Careers", href: "/learner/careers", icon: Target },
+      { label: "Timeline", href: "/learner/timeline", icon: CalendarDays },
       { label: "Roadmap", href: "/learner/roadmap", icon: Map },
       { label: "Domains", href: "/learner/domains", icon: Compass },
       { label: "Resources", href: "/learner/resources", icon: BookOpen },

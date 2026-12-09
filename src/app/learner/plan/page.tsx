@@ -232,7 +232,11 @@ export default function LearnerPlanPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-auto pt-4 text-[13px] text-ink-muted">Pay figures are typical ranges, not guarantees.</p>
+          <Link href="/learner/careers" className={`${link} mt-auto pt-4`}>
+            Compare careers and choose one
+            <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+          </Link>
+          <p className="pt-2 text-[13px] text-ink-muted">Pay figures are typical ranges, not guarantees.</p>
         </section>
       </div>
 

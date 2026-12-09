@@ -161,7 +161,7 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
     refreshData();
     confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
     setTimeout(() => {
-      router.push("/learner/plan");
+      router.push("/learner/careers");
     }, 1200);
   };
 
