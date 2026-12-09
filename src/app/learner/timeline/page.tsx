@@ -181,7 +181,7 @@ function Timeline({ userId, profile, now }: { userId: string; profile: LearnerPr
             {[
               { icon: Award, label: "Certificate with a validation link", href: "/learner/assessments" },
               { icon: FolderGit2, label: "Portfolio of your stage projects", href: "/learner/portfolio" },
-              { icon: FileText, label: "ATS-friendly CV to download", href: "/learner/settings" },
+              { icon: FileText, label: "ATS-friendly CV to download", href: "/learner/cv" },
             ].map((x) => (
               <li key={x.label}>
                 <Link href={x.href} className="flex h-full items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink/10 hover:ring-paddy">

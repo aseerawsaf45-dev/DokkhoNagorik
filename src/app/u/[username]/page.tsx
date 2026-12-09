@@ -8,6 +8,7 @@ import {
   Award,
   BadgeCheck,
   Check,
+  FileText,
   Globe,
   Heart,
   Link2,
@@ -21,7 +22,10 @@ import { PublicFooter } from "@/components/shared/PublicFooter";
 import { mockStore } from "@/lib/mockStore";
 import {
   SOCIAL_LABEL,
+  TRACK_LABEL,
   getBadges,
+  getCertificates,
+  getLevel,
   getProfileCompletion,
   getSocial,
   getVerification,
@@ -31,6 +35,21 @@ import {
 import { YouTubeEmbed, getYouTubeId } from "@/components/shared/YouTubeEmbed";
 import { Slideshow } from "@/components/shared/Slideshow";
 import type { PortfolioProject } from "@/types";
+import { HireDialog } from "@/components/profile/HireDialog";
+import { verifyPath } from "@/lib/certVerify";
+
+const PORTFOLIO_CATEGORIES = ["All", "Design", "Frontend", "Backend", "Data & AI", "Other"] as const;
+type PortfolioCategory = (typeof PORTFOLIO_CATEGORIES)[number];
+
+/** Category from what a case study used: design tools, frontend, backend or data work. */
+function categoryOf(p: PortfolioProject): Exclude<PortfolioCategory, "All"> {
+  const text = [p.title, ...p.skillsUsed, ...p.toolsUsed].join(" ").toLowerCase();
+  if (/python|pandas|data|sql|machine|\bml\b|\bai\b|analytics|dashboard/.test(text)) return "Data & AI";
+  if (/node|api|express|postgres|database|backend|server|laravel|redis/.test(text)) return "Backend";
+  if (/figma|\bux\b|\bui\b|design|wireframe|prototype|brand/.test(text)) return "Design";
+  if (/react|next|html|css|tailwind|javascript|typescript|frontend|web/.test(text)) return "Frontend";
+  return "Other";
+}
 
 const SOCIAL_ORDER: SocialKey[] = ["linkedin", "github", "behance", "youtube", "facebook", "website"];
 
@@ -81,6 +100,8 @@ function ProfileView() {
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [openCase, setOpenCase] = useState<PortfolioProject | null>(null);
+  const [hireOpen, setHireOpen] = useState(false);
+  const [category, setCategory] = useState<PortfolioCategory>("All");
   const localTime = useDhakaTime(isClient);
   useEngagementVersion();
 
@@ -119,6 +140,11 @@ function ProfileView() {
   const links = SOCIAL_ORDER.filter((k) => social[k]).map((k) => ({ key: k, href: social[k]! }));
   const completion = getProfileCompletion(user.id);
   const badges = getBadges(user.id).filter((b) => b.earned);
+  const level = getLevel(user.id);
+  const certificates = getCertificates(user.id);
+  const handle = user.email.split("@")[0].toLowerCase();
+  const categories = PORTFOLIO_CATEGORIES.filter((c) => c === "All" || portfolio.some((p) => categoryOf(p) === c));
+  const shownPortfolio = category === "All" ? portfolio : portfolio.filter((p) => categoryOf(p) === category);
   const firstName = user.name.split(" ")[0];
   const title = profile?.title ?? "Learner on DokkhoNagorik";
   const bio =
@@ -174,8 +200,11 @@ function ProfileView() {
                 </span>
                 {localTime && <span className="text-ink-muted">{localTime} local time</span>}
               </p>
-              {(isVerified || completion.percent === 100 || profile) && (
+              {(
                 <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-haldi">
+                    Level {level.level} · {level.name}
+                  </span>
                   {isVerified && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-paddy-wash px-3 py-1 text-[13px] font-semibold text-paddy-deep">
                       <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
@@ -237,18 +266,21 @@ function ProfileView() {
               {copied ? <Check className="h-4 w-4 text-paddy" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}
               <span role="status">{copied ? "Link copied" : "Copy link"}</span>
             </button>
-            <a
-              href={`mailto:${user.email}`}
-              className="inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold text-paddy ring-1 ring-inset ring-paddy hover:bg-paddy-wash"
-            >
-              Message
-            </a>
             <Link
-              href="/business/post-project"
-              className="inline-flex h-11 items-center rounded-full bg-paddy px-5 text-[14.5px] font-semibold text-white hover:bg-paddy-deep"
+              href={`/u/${handle}/cv`}
+              className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-semibold text-paddy ring-1 ring-inset ring-paddy hover:bg-paddy-wash"
             >
-              Invite to a project
+              <FileText className="h-4 w-4" aria-hidden />
+              CV
             </Link>
+            <button
+              type="button"
+              onClick={() => setHireOpen(true)}
+              aria-haspopup="dialog"
+              className="press inline-flex h-11 items-center rounded-full bg-paddy px-5 text-[14.5px] font-semibold text-white hover:bg-paddy-deep cursor-pointer"
+            >
+              Hire or contact
+            </button>
           </div>
         </header>
 
@@ -322,6 +354,24 @@ function ProfileView() {
               <Link href="/about#verification" className="mt-1.5 inline-block text-[13.5px] font-medium text-paddy underline-offset-4 hover:underline">
                 How verification works
               </Link>
+            </section>
+
+            <section aria-labelledby="level-h">
+              <div className="flex items-baseline justify-between">
+                <h2 id="level-h" className="text-[15px] font-semibold">
+                  Level {level.level} <span className="font-normal text-ink-muted">· {level.name}</span>
+                </h2>
+                <span lang="bn" className="font-display text-[14px] text-paddy">
+                  {level.bn}
+                </span>
+              </div>
+              <div className="mt-2 h-2 rounded-full bg-field overflow-hidden" aria-hidden>
+                <div className="h-full rounded-full bg-haldi" style={{ width: `${Math.round(level.progress * 100)}%` }} />
+              </div>
+              <p className="mt-1.5 text-[13px] text-ink-muted tabular-nums">
+                {level.points.toLocaleString("en-IN")} points
+                {level.nextAt ? ` · ${(level.nextAt - level.points).toLocaleString("en-IN")} to level ${level.level + 1}` : " · top level"}
+              </p>
             </section>
 
             {badges.length > 0 && (
@@ -466,8 +516,26 @@ function ProfileView() {
                 </h2>
                 <span className="text-[14px] text-ink-muted">Reviewed by a senior before publishing</span>
               </div>
+              {categories.length > 2 && (
+                <div role="group" aria-label="Filter case studies by category" className="mt-4 flex flex-wrap gap-2">
+                  {categories.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      aria-pressed={category === c}
+                      onClick={() => setCategory(c)}
+                      className={`h-9 rounded-full px-4 text-[13.5px] font-medium cursor-pointer ${
+                        category === c ? "bg-ink text-field" : "bg-field text-ink-soft hover:text-ink"
+                      }`}
+                    >
+                      {c}
+                      {c !== "All" && <span className="ml-1.5 tabular-nums opacity-70">{portfolio.filter((p) => categoryOf(p) === c).length}</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
               <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                {portfolio.map((p) => (
+                {shownPortfolio.map((p) => (
                   <li key={p.id} data-reveal>
                     <button
                       type="button"
@@ -484,7 +552,8 @@ function ProfileView() {
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                         />
                       </div>
-                      <p className="mt-3 text-[15.5px] font-semibold leading-snug text-paddy group-hover:underline underline-offset-4">
+                      <p className="mt-3 text-[12.5px] font-medium text-ink-muted">{categoryOf(p)}</p>
+                      <p className="mt-0.5 text-[15.5px] font-semibold leading-snug text-paddy group-hover:underline underline-offset-4">
                         {p.title}
                       </p>
                     </button>
@@ -492,6 +561,36 @@ function ProfileView() {
                 ))}
               </ul>
             </section>
+
+            {/* Certificates */}
+            {certificates.length > 0 && (
+              <section aria-labelledby="certs-h" className="p-6 sm:p-8 border-b border-ink/10">
+                <h2 id="certs-h" className="font-display text-[24px] font-semibold">
+                  Certificates
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {certificates.map((c) => (
+                    <li key={c.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-field px-5 py-4">
+                      <div className="flex items-start gap-3">
+                        <Award className="mt-0.5 h-5 w-5 shrink-0 text-paddy" aria-hidden />
+                        <div>
+                          <p className="text-[15.5px] font-semibold">{TRACK_LABEL[c.track]}</p>
+                          <p className="text-[13.5px] text-ink-muted">
+                            {monthYear(`${c.month}-15T00:00:00Z`)} · average {c.rating}/10
+                          </p>
+                        </div>
+                      </div>
+                      <Link
+                        href={verifyPath({ ...c, name: user.name })}
+                        className="inline-flex items-center gap-1 text-[14px] font-semibold text-paddy underline-offset-4 hover:underline"
+                      >
+                        <BadgeCheck className="h-4 w-4" aria-hidden /> Validate certificate
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {/* Skills */}
             {skills.length > 0 && (
@@ -517,6 +616,7 @@ function ProfileView() {
       </div>
 
       {openCase && <CaseStudyDialog project={openCase} onClose={() => setOpenCase(null)} />}
+      {hireOpen && <HireDialog talent={user} onClose={() => setHireOpen(false)} />}
     </>
   );
 }

@@ -288,7 +288,7 @@ export default function LandingPage() {
                       ))}
                     </ul>
                     <p className="relative z-[2] mt-auto pt-5 text-[13.5px] text-ink-muted">
-                      {t.projects} portfolio projects · <span className="font-medium text-paddy group-hover:underline">View profile</span>
+                      <span className="font-medium text-paddy group-hover:underline">View profile, certificates and CV</span>
                     </p>
                   </Link>
                 </li>

@@ -30,6 +30,7 @@ import {
   ClipboardCheck,
   Medal,
   CalendarDays,
+  FileText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -73,6 +74,7 @@ const learnerNav: NavSection[] = [
     items: [
       { label: "Practice projects", href: "/learner/practice", icon: FolderGit2 },
       { label: "Portfolio", href: "/learner/portfolio", icon: Briefcase },
+      { label: "My CV", href: "/learner/cv", icon: FileText },
       { label: "Skill check", href: "/learner/assessment", icon: Award },
       { label: "Become an earner", href: "/learner/become-earner", icon: TrendingUp, highlight: true },
     ],

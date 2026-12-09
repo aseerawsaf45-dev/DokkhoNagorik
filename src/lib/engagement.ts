@@ -310,9 +310,34 @@ export function submitAttempt(userId: string, a: AssessmentWindow, answers: numb
   return attempt;
 }
 
-export function getCertificates(userId: string) {
-  return read().certificates.filter((c) => c.userId === userId);
+export function getCertificates(userId: string): Certificate[] {
+  const demo = (DEMO_STANDING[userId]?.certs ?? []).map((c) => ({ ...c, userId }));
+  return [...demo, ...read().certificates.filter((c) => c.userId === userId)];
 }
+
+// ---------------------------------------------------------------------------
+// Demo standing: sample points, badges and certificates for the demo talents shown on the
+// front page, so their public profiles match. Prototype data, not real results.
+// ---------------------------------------------------------------------------
+
+const DEMO_STANDING: Record<string, { points: number; badges: string[]; certs: Omit<Certificate, "userId">[] }> = {
+  "user-earner-2": {
+    points: 1550,
+    badges: ["first-step", "rapid-learner", "streak-7", "streak-30", "certified", "beast"],
+    certs: [{ id: "cert-demo-maliha-frontend", track: "frontend", month: "2026-10", rating: 8.6, issuedAt: "2026-11-02T10:00:00.000Z" }],
+  },
+  "user-earner-1": {
+    points: 1120,
+    badges: ["first-step", "rapid-learner", "streak-7", "streak-30", "certified"],
+    certs: [{ id: "cert-demo-sabbir-ui-ux", track: "ui-ux", month: "2026-09", rating: 8.1, issuedAt: "2026-10-03T10:00:00.000Z" }],
+  },
+  "user-earner-3": {
+    points: 760,
+    badges: ["first-step", "streak-7", "certified"],
+    certs: [{ id: "cert-demo-arif-backend", track: "backend", month: "2026-10", rating: 7.4, issuedAt: "2026-11-04T10:00:00.000Z" }],
+  },
+  "user-learner-1": { points: 150, badges: ["first-step"], certs: [] },
+};
 
 // ---------------------------------------------------------------------------
 // Activity, streaks and badges
@@ -356,14 +381,71 @@ export function getBadges(userId: string): Badge[] {
   const quizzes = attempts.filter((a) => a.kind === "weekly-quiz");
   const certs = getCertificates(userId);
   const completion = getProfileCompletion(userId);
-  return [
+  const topics = topicsDone(userId);
+  const level = getLevel(userId).level;
+  const demo = new Set(DEMO_STANDING[userId]?.badges ?? []);
+  const list: Badge[] = [
+    { id: "first-step", label: "First step", description: "Finished a first roadmap topic", earned: topics >= 1 },
+    { id: "rapid-learner", label: "Rapid learner", description: "Finished 10 roadmap topics", earned: topics >= 10 },
     { id: "streak-7", label: "7-day streak", description: "Learned something 7 days in a row", earned: longest >= 7 },
     { id: "streak-30", label: "30-day streak", description: "Learned something 30 days in a row", earned: longest >= 30 },
     { id: "quiz-4", label: "Quiz regular", description: "Took 4 weekly quizzes", earned: quizzes.length >= 4 },
     { id: "perfect", label: "Perfect score", description: "Scored 10 out of 10 on any quiz or exam", earned: attempts.some((a) => a.rating === 10) },
     { id: "certified", label: "Certified", description: "Averaged 7 or more across a month's two exams", earned: certs.length > 0 },
     { id: "complete", label: "Complete profile", description: "Reached 100% profile completion, including ID verification", earned: completion.percent === 100 },
+    { id: "beast", label: "Beast", description: "Reached level 7", earned: level >= 7 },
   ];
+  return list.map((b) => (demo.has(b.id) ? { ...b, earned: true } : b));
+}
+
+// ---------------------------------------------------------------------------
+// Levels: points turn into a level from 1 to 10
+// ---------------------------------------------------------------------------
+
+export const LEVELS = [
+  { min: 0, name: "Newcomer", bn: "নবীন" },
+  { min: 100, name: "Explorer", bn: "অনুসন্ধানী" },
+  { min: 250, name: "Learner", bn: "শিক্ষার্থী" },
+  { min: 450, name: "Builder", bn: "নির্মাতা" },
+  { min: 700, name: "Skilled", bn: "দক্ষ" },
+  { min: 1000, name: "Pro", bn: "পেশাদার" },
+  { min: 1400, name: "Beast", bn: "অদম্য" },
+  { min: 1900, name: "Expert", bn: "বিশেষজ্ঞ" },
+  { min: 2500, name: "Master", bn: "ওস্তাদ" },
+  { min: 3200, name: "Legend", bn: "কিংবদন্তি" },
+];
+
+export type LevelInfo = { level: number; name: string; bn: string; points: number; nextAt: number | null; progress: number };
+
+export function levelFor(points: number): LevelInfo {
+  let i = 0;
+  while (i + 1 < LEVELS.length && points >= LEVELS[i + 1].min) i++;
+  const next = LEVELS[i + 1];
+  const progress = next ? (points - LEVELS[i].min) / (next.min - LEVELS[i].min) : 1;
+  return { level: i + 1, name: LEVELS[i].name, bn: LEVELS[i].bn, points, nextAt: next?.min ?? null, progress };
+}
+
+export function getLevel(userId: string): LevelInfo {
+  return levelFor(getPoints(userId));
+}
+
+/**
+ * Roadmap topics finished: the learner roadmap plus topics ticked on the timeline / public roadmap
+ * (that progress is saved per browser, so it only counts for the signed-in user).
+ */
+export function topicsDone(userId: string): number {
+  const roadmap = mockStore.getRoadmap(userId);
+  let n = roadmap ? roadmap.phases.reduce((c, p) => c + p.tasks.filter((t) => t.completed).length, 0) : 0;
+  if (typeof window !== "undefined" && mockStore.getCurrentUser()?.id === userId) {
+    const track = trackFor(mockStore.getLearnerProfile(userId)?.targetDomain);
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(`dn-roadmap:${track}`) ?? "{}") as Record<string, string>;
+      n += Object.values(saved).filter((v) => v === "done").length;
+    } catch {
+      /* unreadable progress: ignore */
+    }
+  }
+  return n;
 }
 
 // ---------------------------------------------------------------------------
@@ -386,14 +468,13 @@ const PEERS: Omit<RankRow, "isYou">[] = [
   { id: "p10", name: "Zubair T.", city: "Gazipur", track: "frontend", points: 760, streak: 3 },
 ];
 
-/** Points: rating x 10 per quiz, rating x 20 per exam, 5 per active day, 3 per finished roadmap topic. */
+/** Points: rating x 10 per quiz, rating x 20 per exam, 5 per active day, 3 per finished roadmap topic (+ demo standing). */
 export function getPoints(userId: string) {
   const attempts = getAttempts(userId);
   const fromAttempts = attempts.reduce((n, a) => n + Math.round(a.rating * (a.kind === "monthly-exam" ? 20 : 10)), 0);
   const days = (read().activity[userId] ?? []).length * 5;
-  const roadmap = mockStore.getRoadmap(userId);
-  const topics = roadmap ? roadmap.phases.reduce((n, p) => n + p.tasks.filter((t) => t.completed).length, 0) * 3 : 0;
-  return fromAttempts + days + topics;
+  const topics = topicsDone(userId) * 3;
+  return fromAttempts + days + topics + (DEMO_STANDING[userId]?.points ?? 0);
 }
 
 export function getLeaderboard(user: { id: string; name: string }, track?: TrackKey): RankRow[] {

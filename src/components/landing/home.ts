@@ -38,15 +38,14 @@ export type Talent = {
   skill: string;
   level: number;
   badges: string[];
-  projects: number;
 };
 
 /** Linked to the demo profiles at /u/[handle]. */
 export const topTalents: Talent[] = [
-  { name: "Maliha Chowdhury", handle: "maliha", city: "Chattogram", skill: "UI/UX design", level: 7, badges: ["Beast", "Verified skill"], projects: 9 },
-  { name: "Sabbir Hossain", handle: "sabbir-hossain", city: "Dhaka", skill: "Frontend development", level: 6, badges: ["Rapid learner", "30-day streak"], projects: 7 },
-  { name: "Arifur Rahman", handle: "arif", city: "Rajshahi", skill: "Backend development", level: 5, badges: ["Verified skill"], projects: 5 },
-  { name: "Tanvir Ahmed", handle: "tanvir-ahmed", city: "Khulna", skill: "AI video making", level: 3, badges: ["Rapid learner"], projects: 2 },
+  { name: "Maliha Chowdhury", handle: "maliha", city: "Dhaka", skill: "Frontend development", level: 7, badges: ["Beast", "Certified"] },
+  { name: "Sabbir Hossain", handle: "sabbir-hossain", city: "Dhaka", skill: "UI/UX design", level: 6, badges: ["Rapid learner", "30-day streak"] },
+  { name: "Arifur Rahman", handle: "arif", city: "Dhaka", skill: "Backend development", level: 5, badges: ["Certified"] },
+  { name: "Tanvir Ahmed", handle: "tanvir-ahmed", city: "Dhaka", skill: "AI video making", level: 3, badges: ["First step"] },
 ];
 
 export const journey = [
