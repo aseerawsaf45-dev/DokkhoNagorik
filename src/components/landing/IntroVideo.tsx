@@ -5,19 +5,40 @@ import { Play } from "lucide-react";
 import { getYouTubeId } from "@/components/shared/YouTubeEmbed";
 import { INTRO_VIDEO_URL } from "./home";
 
-/** Hero intro video. Loads YouTube only after a click; shows a branded poster until a link is set. */
+/** Google Drive share link (…/file/d/<id>/view) → file id, or null. */
+function getDriveId(raw: string): string | null {
+  try {
+    const url = new URL(raw.trim());
+    if (url.hostname !== "drive.google.com") return null;
+    const m = url.pathname.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/);
+    return m ? m[1] : url.searchParams.get("id");
+  } catch {
+    return null;
+  }
+}
+
+/** Embed URL for a YouTube or Google Drive link, or null when none is set. */
+function getEmbedSrc(raw: string): string | null {
+  const yt = getYouTubeId(raw);
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`;
+  const drive = getDriveId(raw);
+  if (drive) return `https://drive.google.com/file/d/${drive}/preview`;
+  return null;
+}
+
+/** Hero intro video. Loads the player only after a click; shows a branded poster until then. */
 export function IntroVideo() {
-  const id = getYouTubeId(INTRO_VIDEO_URL);
+  const src = getEmbedSrc(INTRO_VIDEO_URL);
   const [playing, setPlaying] = useState(false);
 
   return (
     <div className="glass-strong rounded-[32px] p-3">
       <div className="relative z-[2] aspect-video w-full overflow-hidden rounded-[24px] bg-ink">
-        {id && playing ? (
+        {src && playing ? (
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
+            src={src}
             title="DokkhoNagorik intro video"
-            allow="autoplay; encrypted-media; picture-in-picture"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
             className="absolute inset-0 h-full w-full border-0"
@@ -25,9 +46,9 @@ export function IntroVideo() {
         ) : (
           <button
             type="button"
-            disabled={!id}
+            disabled={!src}
             onClick={() => setPlaying(true)}
-            aria-label={id ? "Play the intro video" : "Intro video coming soon"}
+            aria-label={src ? "Play the intro video" : "Intro video coming soon"}
             className="group absolute inset-0 flex flex-col items-center justify-center text-field enabled:cursor-pointer"
           >
             <span
@@ -45,7 +66,7 @@ export function IntroVideo() {
               <Play className="h-8 w-8 translate-x-0.5" fill="currentColor" aria-hidden />
             </span>
             <span className="relative mt-5 text-[15px] font-medium">
-              {id ? "Watch the 90-second intro" : "Intro video coming soon"}
+              {src ? "Watch the intro" : "Intro video coming soon"}
             </span>
           </button>
         )}

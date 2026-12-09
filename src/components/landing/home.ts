@@ -1,8 +1,8 @@
 // Front page content (skills first). People, stories and numbers here are prototype samples,
 // not real users or results: the page labels them as such.
 
-/** Paste the intro video's YouTube link here when it's ready. Empty shows a placeholder. */
-export const INTRO_VIDEO_URL = "";
+/** Intro video: a YouTube link or a public Google Drive share link. Empty shows a placeholder. */
+export const INTRO_VIDEO_URL = "https://drive.google.com/file/d/1x3h7Kl5FcAcauJCTTg6H_8LdbMRUfVuH/view?usp=sharing";
 
 export const aboutStats = [
   { value: 50, suffix: "+", label: "digital skills to learn" },
