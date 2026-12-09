@@ -13,10 +13,9 @@ interface PublicNavbarProps {
 }
 
 const links = [
-  { label: "How it works", href: "/how-it-works" },
+  { label: "Skills", href: "/explore-skills" },
   { label: "Roadmaps", href: "/roadmaps" },
-  { label: "Explore skills", href: "/explore-skills" },
-  { label: "For businesses", href: "/for-businesses" },
+  { label: "How it works", href: "/how-it-works" },
   { label: "About", href: "/about" },
 ];
 

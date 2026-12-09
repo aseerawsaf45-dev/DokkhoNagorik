@@ -32,24 +32,24 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://dokkhonagorik.io"),
   title: {
-    default: "DokkhoNagorik | A Skill-to-Income Ecosystem",
+    default: "DokkhoNagorik | AI-guided digital career skills",
     template: "%s | DokkhoNagorik",
   },
   description:
-    "Learn a skill, prove it on real briefs, and get paid through milestone escrow by Bangladeshi businesses. Payouts to bKash, Nagad or your bank.",
+    "Bangladesh's AI-guided platform for digital career skills: a career that fits you, a step-by-step roadmap with free resources, badges, verified certificates and an ATS-friendly CV.",
   openGraph: {
     type: "website",
     locale: "en_US",
     siteName: "DokkhoNagorik",
-    title: "DokkhoNagorik | A Skill-to-Income Ecosystem",
+    title: "DokkhoNagorik | AI-guided digital career skills",
     description:
-      "Learn a skill, prove it on real briefs, and get paid through milestone escrow by Bangladeshi businesses. Payouts to bKash, Nagad or your bank.",
+      "Bangladesh's AI-guided platform for digital career skills: a career that fits you, a step-by-step roadmap with free resources, badges, verified certificates and an ATS-friendly CV.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "DokkhoNagorik | A Skill-to-Income Ecosystem",
+    title: "DokkhoNagorik | AI-guided digital career skills",
     description:
-      "Learn a skill, prove it on real briefs, and get paid through milestone escrow by Bangladeshi businesses. Payouts to bKash, Nagad or your bank.",
+      "Bangladesh's AI-guided platform for digital career skills: a career that fits you, a step-by-step roadmap with free resources, badges, verified certificates and an ATS-friendly CV.",
   },
 };
 
