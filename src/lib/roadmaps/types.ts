@@ -48,15 +48,44 @@ export type RoadmapSection = {
   project?: StageProject;
 };
 
-/** role: a full path to a job. skill: one skill you can add to any path (like roadmap.sh's skill-based roadmaps). */
+/** role: a full path to a job. skill: one skill you can add to any path. */
 export type RoadmapKind = "role" | "skill";
+
+/** start: learn it first. grow: once the basics are solid. pro: what studios and senior freelancers use. */
+export type SoftwareStage = "start" | "grow" | "pro";
+
+export type SkillSoftware = {
+  name: string;
+  stage: SoftwareStage;
+  /** Free to use (a free plan or free version counts). */
+  free?: boolean;
+  /** Works on a phone. */
+  phone?: boolean;
+  /** One short line: what you use it for. */
+  use: string;
+};
+
+/** Shelves on the roadmaps page, in display order. */
+export const ROADMAP_GROUPS = [
+  "Video and animation",
+  "Photo and audio",
+  "Design",
+  "Writing and language",
+  "Marketing and sales",
+  "Office and admin",
+  "Web and software",
+  "Data and AI",
+  "Engineering drawing",
+  "Career skills",
+] as const;
+export type RoadmapGroup = (typeof ROADMAP_GROUPS)[number];
 
 export type PublicRoadmap = {
   slug: string;
   /** Defaults to "role". */
   kind?: RoadmapKind;
-  /** Shelf on the roadmaps page, e.g. "Design and media". */
-  group?: string;
+  /** Shelf on the roadmaps page. */
+  group?: RoadmapGroup;
   /** Survey interests this roadmap serves, using the exact survey labels. */
   interests?: string[];
   title: string;
@@ -69,6 +98,8 @@ export type PublicRoadmap = {
   outcomes?: string[];
   /** Tools you'll install and use. */
   tools?: string[];
+  /** Software this skill teaches, from first tool to professional level. */
+  software?: SkillSoftware[];
   sections: RoadmapSection[];
 };
 

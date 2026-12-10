@@ -2,7 +2,7 @@
 // their main roadmap, short skill roadmaps, free courses, practice briefs and challenges.
 import type { LearnerProfile } from "@/types";
 import { publicRoadmaps, type PublicRoadmap, type RoadmapResource, type StageProject } from "@/lib/roadmaps";
-import { trackFor } from "@/lib/engagement";
+import { fieldOf } from "@/lib/field";
 
 /** Kinds of learning opportunity we can show. Every one maps to something that exists on the site. */
 export const WANTS = [
@@ -55,7 +55,7 @@ export type Opportunities = {
 export function opportunitiesFor(profile: LearnerProfile | null): Opportunities {
   const wants = wantsOf(profile);
   const interests = profile?.interests ?? [];
-  const main = profile ? publicRoadmaps.find((r) => r.slug === trackFor(profile.targetDomain)) ?? null : null;
+  const main = profile ? publicRoadmaps.find((r) => r.slug === fieldOf(profile).slug) ?? null : null;
 
   const wanted = new Set<string>();
   for (const i of interests) for (const slug of EXTRA[i] ?? []) wanted.add(slug);

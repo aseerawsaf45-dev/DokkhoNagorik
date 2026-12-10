@@ -17,7 +17,8 @@ import {
   removeUserSlices,
   type UserSlices,
 } from "@/lib/mockStore";
-import { exportEngagement, getPoints, importEngagement, topicsDone, trackFor, type EngagementSlice } from "@/lib/engagement";
+import { exportEngagement, getPoints, importEngagement, topicsDone, type EngagementSlice } from "@/lib/engagement";
+import { fieldOf } from "@/lib/field";
 import { exportShowcase, importShowcase, type ShowcaseSlice } from "@/lib/showcase";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -153,7 +154,7 @@ export async function pushNow(): Promise<boolean> {
     if (user.handle && (user.role === "learner" || user.role === "earner")) {
       const pub = buildPublic(user);
       if (pub) {
-        const track = trackFor(mockStore.getLearnerProfile(user.id)?.targetDomain);
+        const track = fieldOf(mockStore.getLearnerProfile(user.id)).slug;
         const { error: e2 } = await db.from("public_profiles").upsert({
           user_id: user.id,
           handle: user.handle,

@@ -4,7 +4,8 @@ import React, { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { trackFor, type TrackKey } from "@/lib/engagement";
+import { fieldOf } from "@/lib/field";
+import { ROADMAP_GROUPS, getPublicRoadmap, publicRoadmaps } from "@/lib/roadmaps";
 import { LearnerProfile } from "@/types";
 import { DEVICES, WANTS, type Device, type Want } from "@/lib/opportunities";
 import { ArrowLeft, X } from "lucide-react";
@@ -20,14 +21,6 @@ const inputClass =
 
 const stepNames = ["Background", "Interest", "Goals", "Opportunities", "Knowledge", "Review"];
 const TOTAL = stepNames.length;
-
-/** Stored `targetDomain` strings; each maps back to its track through `trackFor()`. */
-const TRACKS: { key: TrackKey; domain: string; label: string; hint: string }[] = [
-  { key: "frontend", domain: "Frontend", label: "Frontend", hint: "Build websites and web apps people use in the browser" },
-  { key: "ui-ux", domain: "UI/UX Design", label: "UI/UX and product design", hint: "Research, plan and design screens and flows" },
-  { key: "backend", domain: "Backend", label: "Backend", hint: "APIs, databases and the systems behind an app" },
-  { key: "data-ai", domain: "Data and AI", label: "Data and AI", hint: "Clean data, build reports and train simple models" },
-];
 
 const SCOPES: { value: Scope; label: string; goal: string }[] = [
   { value: "freelance", label: "Freelancing", goal: "Become a freelancer" },
@@ -47,33 +40,15 @@ const LEVELS: { value: Level; label: string; hint: string }[] = [
   { value: "built", label: "I've built things", hint: "I've finished projects on my own or for someone" },
 ];
 
-const availableInterests = [
-  "Programming",
-  "UI/UX Design",
-  "Graphic Design",
-  "Video Editing",
-  "Digital Marketing",
-  "Content Writing",
-  "Data Analytics",
-  "Office and Spreadsheets",
-  "AI Tools",
-  "English Communication",
-  "Freelancing",
-  "Business and Entrepreneurship",
-  "Engineering and Technical Skills",
-  "Finance",
-  "Research",
-];
+/** Every roadmap, grouped the way the roadmaps page groups them. Career roadmaps sit in their category too. */
+const FIELD_GROUPS = ROADMAP_GROUPS.map((g) => ({
+  group: g,
+  items: publicRoadmaps.filter((r) => r.group === g),
+})).filter((g) => g.items.length > 0);
 
-/** Common software, one tap to add. Typed skills still work for anything not listed. */
-const SOFTWARE: { group: string; items: string[] }[] = [
-  { group: "Office", items: ["Microsoft Word", "Microsoft Excel", "PowerPoint", "Google Docs", "Google Sheets"] },
-  { group: "Design", items: ["Canva", "Figma", "Photoshop", "Illustrator"] },
-  { group: "Video", items: ["CapCut", "Premiere Pro", "After Effects", "DaVinci Resolve"] },
-  { group: "Engineering and 3D", items: ["AutoCAD", "Revit", "SketchUp", "SolidWorks", "Blender"] },
-  { group: "Code and data", items: ["VS Code", "Python", "SQL", "Power BI", "WordPress"] },
-  { group: "Marketing", items: ["Meta Business Suite", "Google Analytics", "ChatGPT or other AI tools"] },
-];
+/** Interests are the label each roadmap answers to, so the opportunities page can match them. */
+const interestOf = (slug: string) => getPublicRoadmap(slug)?.interests?.[0] ?? getPublicRoadmap(slug)?.title ?? slug;
+const OTHER_INTERESTS = ["Business and Entrepreneurship", "Finance", "Research", "Engineering and Technical Skills"];
 
 const subscribeNoop = () => () => {};
 
@@ -112,7 +87,8 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
   const [educationLevel, setEducationLevel] = useState(initial?.educationLevel ?? "");
   const [occupation, setOccupation] = useState(initial?.occupation ?? "");
   const [interests, setInterests] = useState<string[]>(initial?.interests ?? []);
-  const [track, setTrack] = useState<TrackKey | null>(initial ? trackFor(initial.targetDomain) : null);
+  const initialField = initial ? fieldOf(initial).slug : null;
+  const [field, setField] = useState<string | null>(initialField);
   const savedWants = initialGoals.filter((g) => g.startsWith("Want: ")).map((g) => g.slice(6) as Want);
   // New learners get every kind of opportunity switched on; they can untick what they don't want.
   const [wants, setWants] = useState<Want[]>(initial && savedWants.length ? savedWants : WANTS.map((w) => w.value));
@@ -126,7 +102,8 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
   const [newSkill, setNewSkill] = useState("");
   const learningFormat = initial?.learningFormat ?? "Project-based & Hands-on";
 
-  const trackInfo = TRACKS.find((t) => t.key === track) ?? TRACKS[0];
+  const fieldRoadmap = field ? getPublicRoadmap(field) : null;
+  const fieldTitle = fieldRoadmap?.title ?? "your field";
   const scopeInfo = SCOPES.find((s) => s.value === scope)!;
   const clientsInfo = CLIENTS.find((c) => c.value === clients)!;
   const levelInfo = LEVELS.find((l) => l.value === level)!;
@@ -154,8 +131,8 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
       setError("Choose your age range and education.");
       return;
     }
-    if (step === 2 && !track) {
-      setError("Choose the track your main roadmap will follow.");
+    if (step === 2 && !field) {
+      setError("Choose the skill your main roadmap will follow.");
       return;
     }
     if (step === 4 && wants.length === 0) {
@@ -168,7 +145,15 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
 
   const handleFinish = () => {
     if (!currentUser) return;
-    const keep = initialGoals.filter((g) => !/^(Scope|Clients|Level|Want|Device): /.test(g) && !SCOPES.some((s) => s.goal === g));
+    if (!field || !fieldRoadmap) return;
+    // A new field means a new path: the old career choice and its start date no longer apply.
+    const changed = field !== initialField;
+    const keep = initialGoals.filter(
+      (g) =>
+        !/^(Scope|Clients|Level|Want|Device|Field): /.test(g) &&
+        !(changed && /^(Career|Started): /.test(g)) &&
+        !SCOPES.some((s) => s.goal === g)
+    );
     const profile: LearnerProfile = {
       userId: currentUser.id,
       ageRange,
@@ -182,13 +167,14 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
         `Clients: ${clients}`,
         `Level: ${level}`,
         `Device: ${device}`,
+        `Field: ${field}`,
         ...wants.map((w) => `Want: ${w}`),
         ...keep,
       ],
       hoursPerWeek,
       learningFormat,
       budgetPreference,
-      targetDomain: trackInfo.domain,
+      targetDomain: fieldRoadmap.title,
     };
     mockStore.saveLearnerProfile(profile);
     refreshData();
@@ -311,60 +297,78 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
           {step === 2 && (
             <div className="space-y-7">
               <div>
-                <h1 className={heading}>What interests you</h1>
+                <h1 className={heading}>What do you want to learn</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-                  Choose the track your roadmap will follow, then any other fields you&apos;re curious about.
+                  Pick one main skill for your roadmap. Most need no degree, and many can start on a phone. Then tick
+                  anything else you&apos;re curious about.
                 </p>
               </div>
 
-              <fieldset>
-                <legend className={legendClass}>Roadmap track</legend>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {TRACKS.map((t) => (
-                    <label key={t.key} className={radioCard(track === t.key)}>
-                      <input
-                        type="radio"
-                        name="track"
-                        value={t.key}
-                        checked={track === t.key}
-                        onChange={() => {
-                          setError("");
-                          setTrack(t.key);
-                        }}
-                        className="mt-1 h-4 w-4 shrink-0 accent-paddy"
-                      />
-                      <span>
-                        <span className="block text-[15px] font-semibold text-ink">{t.label}</span>
-                        <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-soft">{t.hint}</span>
-                      </span>
-                    </label>
+              <fieldset aria-describedby={error ? "ob-field-error" : undefined}>
+                <legend className={legendClass}>Your main skill</legend>
+                <div className="space-y-4">
+                  {FIELD_GROUPS.map((g) => (
+                    <div key={g.group}>
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-muted">{g.group}</p>
+                      <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                        {g.items.map((r) => (
+                          <label key={r.slug} className={radioCard(field === r.slug)}>
+                            <input
+                              type="radio"
+                              name="field"
+                              value={r.slug}
+                              checked={field === r.slug}
+                              onChange={() => {
+                                setError("");
+                                setField(r.slug);
+                              }}
+                              className="mt-1 h-4 w-4 shrink-0 accent-paddy"
+                            />
+                            <span>
+                              <span className="block text-[15px] font-semibold text-ink">{r.title}</span>
+                              <span lang="bn" className="block text-[13px] text-paddy">
+                                {r.bangla}
+                              </span>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
                   ))}
                 </div>
-              </fieldset>
-
-              <fieldset aria-describedby={error ? "ob-interests-error" : undefined}>
-                <legend className={legendClass}>Other fields that interest you</legend>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {availableInterests.map((item) => {
-                    const selected = interests.includes(item);
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => toggleInterest(item)}
-                        className={chipClass(selected)}
-                      >
-                        {item}
-                      </button>
-                    );
-                  })}
-                </div>
                 {error && (
-                  <p id="ob-interests-error" role="alert" className="mt-2 text-[13.5px] font-medium text-shapla">
+                  <p id="ob-field-error" role="alert" className="mt-2 text-[13.5px] font-medium text-shapla">
                     {error}
                   </p>
                 )}
+              </fieldset>
+
+              <fieldset>
+                <legend className={legendClass}>Also interested in (optional)</legend>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    ...publicRoadmaps.filter((r) => r.slug !== field).map((r) => ({ key: r.slug, value: interestOf(r.slug), label: r.title })),
+                    ...OTHER_INTERESTS.map((x) => ({ key: x, value: x, label: x })),
+                  ]
+                    .filter((x, i, all) => all.findIndex((y) => y.value === x.value) === i)
+                    .map((x) => {
+                      const selected = interests.includes(x.value);
+                      return (
+                        <button
+                          key={x.key}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => toggleInterest(x.value)}
+                          className={`rounded-full px-3 py-1.5 text-[13.5px] ring-1 ring-inset transition-colors ${
+                            selected ? "bg-paddy text-white ring-paddy" : "bg-white/70 text-ink-soft ring-ink/15 hover:bg-white"
+                          }`}
+                        >
+                          {selected ? "✓ " : "+ "}
+                          {x.label}
+                        </button>
+                      );
+                    })}
+                </div>
               </fieldset>
             </div>
           )}
@@ -531,7 +535,7 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
               </div>
 
               <fieldset>
-                <legend className={legendClass}>Your level in {trackInfo.label}</legend>
+                <legend className={legendClass}>Your level in {fieldTitle}</legend>
                 <div className="space-y-2">
                   {LEVELS.map((l) => (
                     <label key={l.value} className={radioCard(level === l.value)}>
@@ -591,18 +595,22 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
                 )}
 
                 <div className="mt-5">
-                  <p className="text-[14px] font-medium text-ink">Software you can use</p>
-                  <p className="mt-0.5 text-[13px] text-ink-muted">Tap to add or remove. Set your level in the list above.</p>
+                  <p className="text-[14px] font-medium text-ink">Skills you already have</p>
+                  <p className="mt-0.5 text-[13px] text-ink-muted">
+                    Tap to add or remove, then set your level in the list above. Each skill&apos;s roadmap shows the
+                    software it uses, from basic to professional.
+                  </p>
                   <div className="mt-3 space-y-3">
-                    {SOFTWARE.map((g) => (
+                    {FIELD_GROUPS.map((g) => (
                       <div key={g.group}>
                         <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-muted">{g.group}</p>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {g.items.map((name) => {
+                          {g.items.map((r) => {
+                            const name = r.title;
                             const has = skills.some((sk) => sk.name.toLowerCase() === name.toLowerCase());
                             return (
                               <button
-                                key={name}
+                                key={r.slug}
                                 type="button"
                                 aria-pressed={has}
                                 onClick={() =>
@@ -670,7 +678,7 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
 
               <dl className="divide-y divide-ink/10 rounded-xl bg-white/60 ring-1 ring-inset ring-ink/10 text-[15px]">
                 {[
-                  ["Track", trackInfo.label],
+                  ["Main skill", fieldTitle],
                   ["Also interested in", interests.join(", ") || "Nothing else"],
                   ["Goal", scopeInfo.label],
                   ["Clients", clientsInfo.label],

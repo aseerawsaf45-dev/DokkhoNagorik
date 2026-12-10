@@ -14,7 +14,7 @@ function freeResources() {
 
 /** Counted from what is actually on the platform. */
 export const aboutStats = [
-  { value: CAREERS.length, suffix: "", label: "career paths, each with a Bangladesh pay range" },
+  { value: CAREERS.length, suffix: "", label: "careers to choose from, with sourced pay" },
   { value: publicRoadmaps.length, suffix: "", label: "full step-by-step roadmaps" },
   { value: publicRoadmaps.reduce((n, r) => n + countTopics(r.sections), 0), suffix: "", label: "roadmap topics, each with a skill check" },
   { value: freeResources(), suffix: "", label: "free learning resources linked" },

@@ -76,7 +76,7 @@ export default function LearnerPlanPage() {
   const otherGoals = profile.goals.filter((g) => !/^(Scope|Clients|Level): /.test(g));
 
   const inputs: [string, string][] = [
-    ["Interest", `${TRACK_LABEL[plan.track]}${profile.interests.length ? `; also ${profile.interests.join(", ")}` : ""}`],
+    ["Interest", `${plan.fieldTitle}${profile.interests.length ? `; also ${profile.interests.join(", ")}` : ""}`],
     [
       "Scope",
       [scope ? SCOPE_LABEL[scope] : otherGoals[0], clients ? CLIENTS_LABEL[clients] : null, `${profile.hoursPerWeek} hours a week`]
@@ -129,7 +129,7 @@ export default function LearnerPlanPage() {
     <div className="max-w-5xl text-ink">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-[14px] font-medium text-paddy">{TRACK_LABEL[plan.track]}</p>
+          <p className="text-[14px] font-medium text-paddy">{plan.fieldTitle}</p>
           <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold">
             Your plan
           </h1>
@@ -206,7 +206,7 @@ export default function LearnerPlanPage() {
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
             </Link>
             <Link href={`/roadmaps/${plan.roadmapSlug}`} className={link}>
-              Public {TRACK_LABEL[plan.track]} roadmap
+              Public {plan.fieldTitle} roadmap
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
             </Link>
           </div>

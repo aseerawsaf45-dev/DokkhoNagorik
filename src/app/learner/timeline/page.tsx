@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Award, CalendarDays, Check, ClipboardCheck, FileText, FolderGit2, Hammer } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { logActivity, trackFor, TRACK_LABEL } from "@/lib/engagement";
+import { logActivity } from "@/lib/engagement";
+import { fieldOf } from "@/lib/field";
 import { publicRoadmaps } from "@/lib/roadmaps";
 import { buildTimeline, chosenCareerId, getCareer, startedOn } from "@/lib/careers";
 import { useRoadmapProgress } from "@/components/roadmap/useRoadmapProgress";
@@ -45,8 +46,7 @@ export default function TimelinePage() {
 
 function Timeline({ userId, profile, now }: { userId: string; profile: LearnerProfile; now: number }) {
   const career = getCareer(chosenCareerId(profile));
-  const track = career?.track ?? trackFor(profile.targetDomain);
-  const roadmap = publicRoadmaps.find((r) => r.slug === track)!;
+  const roadmap = publicRoadmaps.find((r) => r.slug === fieldOf(profile).slug)!;
   const { statuses, setStatus } = useRoadmapProgress(roadmap.slug);
   const { stages, totalWeeks } = buildTimeline(roadmap.sections, profile.hoursPerWeek);
 
@@ -71,7 +71,7 @@ function Timeline({ userId, profile, now }: { userId: string; profile: LearnerPr
     <div className="max-w-4xl text-ink">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-[14px] font-medium text-paddy">{career?.title ?? TRACK_LABEL[track]}</p>
+          <p className="text-[14px] font-medium text-paddy">{career?.title ?? roadmap.title}</p>
           <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,44px)] leading-[1.05] font-semibold">
             Your timeline
           </h1>

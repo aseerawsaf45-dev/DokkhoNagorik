@@ -3,7 +3,7 @@ import type { PublicRoadmap } from "../types";
 export const freelancingRoadmap: PublicRoadmap = {
   slug: "freelancing",
   kind: "skill",
-  group: "Marketing and business",
+  group: "Career skills",
   interests: ["Business and Entrepreneurship"],
   title: "Freelancing as a business",
   bangla: "ব্যবসা হিসেবে ফ্রিল্যান্সিং",
@@ -21,6 +21,15 @@ export const freelancingRoadmap: PublicRoadmap = {
     "Earn repeat work and referrals through reliable communication",
   ],
   tools: ["Google Docs", "Google Sheets", "A portfolio page or PDF", "Email", "A calendar"],
+  software: [
+    { name: "Upwork", stage: "start", free: true, phone: true, use: "Finding clients and sending proposals" },
+    { name: "Fiverr", stage: "start", free: true, phone: true, use: "Selling fixed-price services as gigs" },
+    { name: "LinkedIn", stage: "start", free: true, phone: true, use: "Profile, network and client messages" },
+    { name: "Google Docs and Sheets", stage: "start", free: true, phone: true, use: "Proposals, quotes and tracking work" },
+    { name: "Payoneer", stage: "grow", free: true, use: "Receiving payments from abroad" },
+    { name: "Trello or Notion", stage: "grow", free: true, phone: true, use: "Planning client projects" },
+    { name: "Zoom or Google Meet", stage: "grow", free: true, phone: true, use: "Client calls" },
+  ],
   sections: [
     {
       id: "fl-start",

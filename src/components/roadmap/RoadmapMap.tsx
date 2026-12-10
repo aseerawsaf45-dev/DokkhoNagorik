@@ -143,29 +143,36 @@ export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish
         </div>
 
         {sections.map((s, i) => {
-          const right = i % 2 === 1;
-          const list = (
-            <div className={`relative ${right ? "pl-14" : "pr-14"}`}>
-              <div aria-hidden className={`absolute top-1/2 w-8 stitch-x text-shapla/70 ${right ? "left-0" : "right-0"}`} />
-              <div aria-hidden className={`absolute top-[26px] bottom-[26px] stitch-y text-shapla/70 ${right ? "left-8" : "right-8"}`} />
-              <ul className={`space-y-2.5 max-w-[340px] w-full ${right ? "mr-auto" : "ml-auto"}`}>
-                {s.topics.map((t) => (
-                  <li key={t.id} className="relative">
-                    <span aria-hidden className={`absolute top-1/2 w-6 stitch-x text-shapla/70 ${right ? "-left-6" : "-right-6"}`} />
-                    {renderTopic(t)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
+          // Like a mind map: must-learn topics branch left, extras branch right.
+          // A stage with only one kind is split down the middle so both sides carry topics.
+          const core = s.topics.filter((t) => topicLevel(t) === "core");
+          const extra = s.topics.filter((t) => topicLevel(t) !== "core");
+          const half = Math.ceil(s.topics.length / 2);
+          const [leftTopics, rightTopics] =
+            core.length && extra.length ? [core, extra] : [s.topics.slice(0, half), s.topics.slice(half)];
+          const list = (topics: RoadmapTopic[], right: boolean) =>
+            topics.length === 0 ? null : (
+              <div className={`relative ${right ? "pl-14" : "pr-14"}`}>
+                <div aria-hidden className={`absolute top-1/2 w-8 stitch-x text-shapla/70 ${right ? "left-0" : "right-0"}`} />
+                <div aria-hidden className={`absolute top-[26px] bottom-[26px] stitch-y text-shapla/70 ${right ? "left-8" : "right-8"}`} />
+                <ul className={`space-y-2.5 max-w-[340px] w-full ${right ? "mr-auto" : "ml-auto"}`}>
+                  {topics.map((t) => (
+                    <li key={t.id} className="relative">
+                      <span aria-hidden className={`absolute top-1/2 w-6 stitch-x text-shapla/70 ${right ? "-left-6" : "-right-6"}`} />
+                      {renderTopic(t)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
           return (
             <section key={s.id} aria-label={s.title} data-reveal className="grid grid-cols-[1fr_300px_1fr] items-center py-10">
-              <div>{!right && list}</div>
+              <div>{list(leftTopics, false)}</div>
               <div className="flex flex-col gap-3">
                 {renderSection(s, i)}
                 {renderProject(s)}
               </div>
-              <div>{right && list}</div>
+              <div>{list(rightTopics, true)}</div>
             </section>
           );
         })}

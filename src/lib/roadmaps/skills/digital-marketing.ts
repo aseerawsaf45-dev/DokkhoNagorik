@@ -3,7 +3,7 @@ import type { PublicRoadmap } from "../types";
 export const digitalMarketingRoadmap: PublicRoadmap = {
   slug: "digital-marketing",
   kind: "skill",
-  group: "Marketing and business",
+  group: "Marketing and sales",
   interests: ["Digital Marketing", "Business and Entrepreneurship"],
   title: "Digital marketing",
   bangla: "ডিজিটাল মার্কেটিং",
@@ -20,6 +20,15 @@ export const digitalMarketingRoadmap: PublicRoadmap = {
     "Track results with links and analytics and report them in plain words",
   ],
   tools: ["Meta Business Suite", "Google Business Profile", "Google Analytics", "Google Sheets", "Canva (free plan)"],
+  software: [
+    { name: "Meta Business Suite", stage: "start", free: true, phone: true, use: "Posting and insights for Facebook and Instagram" },
+    { name: "Canva", stage: "start", free: true, phone: true, use: "Ad and post designs" },
+    { name: "Google Business Profile", stage: "start", free: true, use: "Showing a shop on Google Maps and Search" },
+    { name: "Google Analytics", stage: "grow", free: true, use: "Measuring website visits and sales" },
+    { name: "Meta Ads Manager", stage: "grow", use: "Running and tracking paid ads" },
+    { name: "Google Ads", stage: "grow", use: "Search and YouTube ads" },
+    { name: "Semrush or Ahrefs", stage: "pro", use: "Keyword and competitor research" },
+  ],
   sections: [
     {
       id: "dm-start",

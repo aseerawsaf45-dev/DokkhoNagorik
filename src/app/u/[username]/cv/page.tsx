@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { ChevronLeft, FileText, Printer } from "lucide-react";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { useEngagementVersion } from "@/lib/engagement";
+import { useApp } from "@/context/AppContext";
 import { buildCv, cvToText, findUserByHandle, type CvEntry } from "@/lib/cv";
 
 const noopSubscribe = () => () => {};
@@ -72,6 +73,7 @@ function Entries({ list }: { list: CvEntry[] }) {
 function CvView() {
   const params = useParams<{ username: string }>();
   const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const { currentUser } = useApp();
   useEngagementVersion();
   const remote = useRemoteProfile((params.username ?? "").toLowerCase(), isClient);
   if (!isClient || remote === "loading") return <div className="h-[900px] rounded-[20px] bg-ink/5" aria-busy="true" />;
@@ -86,7 +88,8 @@ function CvView() {
     );
   }
 
-  const cv = buildCv(user, window.location.origin);
+  const own = currentUser?.id === user.id;
+  const cv = buildCv(user, window.location.origin, own ? "owner" : "public");
   const fileBase = `${user.name.replace(/\s+/g, "-")}-CV`;
 
   const downloadText = () => {
@@ -109,6 +112,14 @@ function CvView() {
           <ChevronLeft className="h-4 w-4" aria-hidden /> Profile
         </Link>
         <div className="flex flex-wrap gap-2">
+          {own && (
+            <Link
+              href={currentUser?.role === "earner" ? "/earner/profile" : "/learner/profile"}
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-paddy px-5 text-[14.5px] font-semibold text-white hover:bg-paddy-deep"
+            >
+              Edit details
+            </Link>
+          )}
           <button
             type="button"
             onClick={downloadText}
@@ -172,6 +183,11 @@ function CvView() {
         {cv.education.length > 0 && (
           <Section title="Education">
             <Entries list={cv.education} />
+          </Section>
+        )}
+        {cv.languages.length > 0 && (
+          <Section title="Languages">
+            <p className="text-[13.5px] leading-[1.5]">{cv.languages.join(", ")}</p>
           </Section>
         )}
         {cv.achievements.length > 0 && (

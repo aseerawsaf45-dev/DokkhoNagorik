@@ -3,7 +3,7 @@ import type { PublicRoadmap } from "../types";
 export const aiAtWorkRoadmap: PublicRoadmap = {
   slug: "ai-at-work",
   kind: "skill",
-  group: "Work skills",
+  group: "Data and AI",
   interests: ["Research", "Programming", "Content Writing", "Digital Marketing"],
   title: "Using AI tools at work",
   bangla: "কাজে এআই টুল",
@@ -20,6 +20,14 @@ export const aiAtWorkRoadmap: PublicRoadmap = {
     "Use AI for drafting, summarising and spreadsheet work while staying responsible for the result",
   ],
   tools: ["An AI chat assistant (for example ChatGPT, Gemini, Copilot or Claude)", "Google Docs or Word", "Google Sheets or Excel"],
+  software: [
+    { name: "ChatGPT", stage: "start", free: true, phone: true, use: "Drafting, summarising and brainstorming" },
+    { name: "Google Gemini", stage: "start", free: true, phone: true, use: "Help inside Google Docs and Gmail" },
+    { name: "Microsoft Copilot", stage: "start", free: true, phone: true, use: "Help inside Word, Excel and PowerPoint" },
+    { name: "Canva Magic Studio", stage: "grow", free: true, phone: true, use: "AI images and quick designs" },
+    { name: "NotebookLM", stage: "grow", free: true, use: "Asking questions about your own documents" },
+    { name: "Claude", stage: "grow", free: true, phone: true, use: "Long documents and careful writing" },
+  ],
   sections: [
     {
       id: "aw-start",

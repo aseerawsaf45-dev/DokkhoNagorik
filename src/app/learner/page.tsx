@@ -5,6 +5,7 @@ import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
+import { fieldOf } from "@/lib/field";
 import {
   getActivityDays,
   getBadges,
@@ -101,7 +102,8 @@ export default function LearnerOverviewPage() {
   const profile = mockStore.getLearnerProfile(currentUser.id);
   const portfolioCount = mockStore.getPortfolioProjects(currentUser.id).length;
   const resources = mockStore.getResources();
-  const track = trackFor(profile?.targetDomain ?? roadmap?.domain);
+  const field = fieldOf(profile);
+  const track = field.track;
 
   const totalTasks = roadmap?.phases.reduce((acc, p) => acc + p.tasks.length, 0) || 1;
   const completedTasks = roadmap?.phases.reduce((acc, p) => acc + p.tasks.filter((t) => t.completed).length, 0) || 0;
@@ -117,7 +119,7 @@ export default function LearnerOverviewPage() {
   const handle = handleFor(currentUser);
   const earnedCount = badges.filter((b) => b.earned).length;
 
-  const schedule = getSchedule(track);
+  const schedule = track ? getSchedule(track) : [];
   const nextAssessment =
     schedule.find((a) => a.status === "open") ??
     schedule.filter((a) => a.status === "upcoming").sort((a, b) => a.opensAt.localeCompare(b.opensAt))[0];
@@ -133,7 +135,7 @@ export default function LearnerOverviewPage() {
     <div className="max-w-5xl text-ink">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-[14px] font-medium text-paddy">{TRACK_LABEL[track]}</p>
+          <p className="text-[14px] font-medium text-paddy">{track ? TRACK_LABEL[track] : field.title}</p>
           <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold">
             Overview
           </h1>
@@ -205,7 +207,9 @@ export default function LearnerOverviewPage() {
           context={
             nextAssessment
               ? `${formatWhen(nextAssessment)}. ${nextAssessment.questionCount} questions, ${nextAssessment.minutes} minutes.`
-              : "The next quiz opens on Monday."
+              : track
+                ? "The next quiz opens on Monday."
+                : `Quizzes for ${field.title} are not written yet.`
           }
           href="/learner/assessments"
           cta="Assessments"

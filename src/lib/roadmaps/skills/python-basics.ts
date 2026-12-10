@@ -3,7 +3,7 @@ import type { PublicRoadmap } from "../types";
 export const pythonBasicsRoadmap: PublicRoadmap = {
   slug: "python-basics",
   kind: "skill",
-  group: "Coding basics",
+  group: "Web and software",
   interests: ["Programming", "Data Analytics", "Engineering and Technical Skills"],
   title: "Python basics",
   bangla: "পাইথনের শুরু",
@@ -19,6 +19,14 @@ export const pythonBasicsRoadmap: PublicRoadmap = {
     "Read and write CSV and JSON files and install packages in a virtual environment",
   ],
   tools: ["Python 3", "VS Code with the Python extension", "Terminal or Command Prompt", "pip"],
+  software: [
+    { name: "Python", stage: "start", free: true, use: "The language itself" },
+    { name: "Visual Studio Code", stage: "start", free: true, use: "Writing and running code" },
+    { name: "Google Colab", stage: "start", free: true, use: "Python in the browser, no install" },
+    { name: "Jupyter Notebook", stage: "grow", free: true, use: "Mixing code, notes and charts" },
+    { name: "pandas", stage: "grow", free: true, use: "Working with tables of data" },
+    { name: "PyCharm", stage: "pro", free: true, use: "Full Python editor for bigger projects" },
+  ],
   sections: [
     {
       id: "py-start",

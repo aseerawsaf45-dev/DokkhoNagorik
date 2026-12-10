@@ -3,7 +3,7 @@ import type { PublicRoadmap } from "../types";
 export const contentWritingRoadmap: PublicRoadmap = {
   slug: "content-writing",
   kind: "skill",
-  group: "Marketing and business",
+  group: "Writing and language",
   interests: ["Content Writing", "Digital Marketing"],
   title: "Content writing",
   bangla: "কনটেন্ট রাইটিং",
@@ -21,6 +21,14 @@ export const contentWritingRoadmap: PublicRoadmap = {
     "Edit your own work and handle client revisions",
   ],
   tools: ["Google Docs", "A grammar checker", "Google Search", "A simple style guide document"],
+  software: [
+    { name: "Google Docs", stage: "start", free: true, phone: true, use: "Writing, comments and sharing drafts" },
+    { name: "Grammarly", stage: "start", free: true, phone: true, use: "Catching grammar and spelling mistakes" },
+    { name: "Hemingway Editor", stage: "start", free: true, use: "Making sentences shorter and clearer" },
+    { name: "ChatGPT or Gemini", stage: "grow", free: true, phone: true, use: "Outlines and research help, never the final draft" },
+    { name: "WordPress", stage: "grow", free: true, use: "Publishing posts on a client's site" },
+    { name: "Google Search Console", stage: "pro", free: true, use: "Seeing which searches bring readers" },
+  ],
   sections: [
     {
       id: "cw-start",

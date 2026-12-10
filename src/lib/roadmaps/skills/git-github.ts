@@ -3,7 +3,7 @@ import type { PublicRoadmap } from "../types";
 export const gitGithubRoadmap: PublicRoadmap = {
   slug: "git-github",
   kind: "skill",
-  group: "Coding basics",
+  group: "Web and software",
   interests: ["Programming", "Engineering and Technical Skills"],
   title: "Git and GitHub",
   bangla: "গিট ও গিটহাব",
@@ -20,6 +20,13 @@ export const gitGithubRoadmap: PublicRoadmap = {
     "Push to GitHub, open pull requests and review others' changes",
   ],
   tools: ["Git", "A terminal", "VS Code", "GitHub account"],
+  software: [
+    { name: "Git", stage: "start", free: true, use: "Saving versions of your work" },
+    { name: "GitHub", stage: "start", free: true, use: "Hosting code and portfolios" },
+    { name: "GitHub Desktop", stage: "start", free: true, use: "Git with buttons instead of commands" },
+    { name: "VS Code source control", stage: "grow", free: true, use: "Committing from your editor" },
+    { name: "GitHub Actions", stage: "pro", free: true, use: "Running tests and deploys automatically" },
+  ],
   sections: [
     {
       id: "gh-local",

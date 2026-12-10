@@ -21,6 +21,7 @@ import {
   Star,
   Users,
   Settings,
+  UserRound,
   PlusCircle,
   FileCheck2,
   ShieldCheck,
@@ -72,7 +73,7 @@ const learnerNav: NavSection[] = [
       { label: "Careers", href: "/learner/careers", icon: Target },
       { label: "Timeline", href: "/learner/timeline", icon: CalendarDays },
       { label: "Roadmap", href: "/learner/roadmap", icon: Map },
-      { label: "Domains", href: "/learner/domains", icon: Compass },
+      { label: "Skills to add", href: "/learner/domains", icon: Compass },
       { label: "Resources", href: "/learner/resources", icon: BookOpen },
     ],
   },
@@ -96,7 +97,13 @@ const learnerNav: NavSection[] = [
       { label: "Challenges", href: "/challenges", icon: Trophy },
     ],
   },
-  { label: "Account", items: [{ label: "Settings", href: "/learner/settings", icon: Settings }] },
+  {
+    label: "Account",
+    items: [
+      { label: "Profile and CV", href: "/learner/profile", icon: UserRound },
+      { label: "Settings", href: "/learner/settings", icon: Settings },
+    ],
+  },
 ];
 
 const earnerNav: NavSection[] = [
@@ -125,7 +132,13 @@ const earnerNav: NavSection[] = [
       { label: "Challenges", href: "/challenges", icon: Trophy },
     ],
   },
-  { label: "Account", items: [{ label: "Settings", href: "/earner/settings", icon: Settings }] },
+  {
+    label: "Account",
+    items: [
+      { label: "Profile and CV", href: "/earner/profile", icon: UserRound },
+      { label: "Settings", href: "/earner/settings", icon: Settings },
+    ],
+  },
 ];
 
 const businessNav: NavSection[] = [

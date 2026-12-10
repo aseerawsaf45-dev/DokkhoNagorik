@@ -15,7 +15,7 @@ export default function HowItWorksPage() {
     },
     {
       title: "Choose a career",
-      desc: "Careers are ranked by a scoring method that shows its reasons, with typical Bangladeshi pay ranges. The AI career adviser explains your top matches and suggests your first steps.",
+      desc: "Careers are ranked by a scoring method that shows its reasons, with pay figures from public rate guides and their sources. The AI career adviser explains your top matches and suggests your first steps.",
     },
     {
       title: "Follow your roadmap",

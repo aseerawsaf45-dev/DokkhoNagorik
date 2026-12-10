@@ -3,7 +3,7 @@ import type { PublicRoadmap } from "../types";
 export const spreadsheetsRoadmap: PublicRoadmap = {
   slug: "spreadsheets",
   kind: "skill",
-  group: "Data and numbers",
+  group: "Office and admin",
   interests: ["Data Analytics", "Finance", "Business and Entrepreneurship"],
   title: "Excel and Google Sheets",
   bangla: "এক্সেল ও গুগল শিট",
@@ -19,6 +19,14 @@ export const spreadsheetsRoadmap: PublicRoadmap = {
     "Share a sheet safely so others can enter data without breaking it",
   ],
   tools: ["Google Sheets", "Microsoft Excel (or Excel for the web)", "Google Forms"],
+  software: [
+    { name: "Google Sheets", stage: "start", free: true, phone: true, use: "Shared sheets that work on a phone" },
+    { name: "Microsoft Excel", stage: "start", phone: true, use: "The spreadsheet most offices use" },
+    { name: "Excel PivotTables", stage: "grow", use: "Summaries and reports from big lists" },
+    { name: "Power Query", stage: "pro", use: "Cleaning and combining data automatically" },
+    { name: "Power BI", stage: "pro", free: true, use: "Dashboards for managers" },
+    { name: "Looker Studio", stage: "pro", free: true, use: "Free dashboards from Google Sheets" },
+  ],
   sections: [
     {
       id: "ss-start",

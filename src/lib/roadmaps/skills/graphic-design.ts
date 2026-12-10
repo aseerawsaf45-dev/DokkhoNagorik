@@ -3,7 +3,7 @@ import type { PublicRoadmap } from "../types";
 export const graphicDesignRoadmap: PublicRoadmap = {
   slug: "graphic-design",
   kind: "skill",
-  group: "Design and media",
+  group: "Design",
   interests: ["Graphic Design"],
   title: "Graphic design",
   bangla: "গ্রাফিক ডিজাইন",
@@ -21,6 +21,15 @@ export const graphicDesignRoadmap: PublicRoadmap = {
     "Take a client brief, handle feedback and deliver a tidy set of files",
   ],
   tools: ["Canva (free plan)", "GIMP", "Inkscape", "Google Fonts", "WebAIM Contrast Checker"],
+  software: [
+    { name: "Canva", stage: "start", free: true, phone: true, use: "Social posts, flyers and quick layouts" },
+    { name: "GIMP", stage: "start", free: true, use: "Photo editing on a computer" },
+    { name: "Inkscape", stage: "start", free: true, use: "Logos and vector shapes" },
+    { name: "Figma", stage: "grow", free: true, use: "Layouts, brand kits and design systems" },
+    { name: "Adobe Photoshop", stage: "pro", use: "Photo editing and composites" },
+    { name: "Adobe Illustrator", stage: "pro", use: "Logos, icons and print-ready vector art" },
+    { name: "Adobe InDesign", stage: "pro", use: "Brochures, menus and multi-page print" },
+  ],
   sections: [
     {
       id: "gd-start",

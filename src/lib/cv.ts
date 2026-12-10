@@ -6,7 +6,8 @@ import { handleFor } from "@/lib/handle";
 import type { User } from "@/types";
 import { entriesBy } from "./showcase";
 import { mockStore } from "./mockStore";
-import { TRACK_LABEL, getBadges, getCertificates, getSocial, SOCIAL_LABEL, trackFor } from "./engagement";
+import { TRACK_LABEL, getBadges, getCertificates, getDetails, getSocial, SOCIAL_LABEL } from "./engagement";
+import { fieldOf } from "./field";
 import { chosenCareerId, getCareer } from "./careers";
 import { verifyPath } from "./certVerify";
 
@@ -22,6 +23,7 @@ export type CvData = {
   projects: CvEntry[];
   certifications: CvEntry[];
   education: CvEntry[];
+  languages: string[];
   achievements: string[];
 };
 
@@ -56,17 +58,25 @@ const LEVEL_ORDER: Record<string, number> = { Expert: 0, Advanced: 1, Intermedia
 // not achievements for a CV, so they stay off it.
 const CV_BADGES = new Set(["rapid-learner", "perfect", "certified"]);
 
-export function buildCv(user: User, origin: string): CvData {
+const ym = (v: string) => {
+  const [y, m] = v.split("-").map(Number);
+  return y && m ? new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : "";
+};
+
+/** `viewer` is "owner" on the person's own device; anyone else sees the phone number only if it is shared. */
+export function buildCv(user: User, origin: string, viewer: "owner" | "public" = "public"): CvData {
   const earner = mockStore.getEarnerProfile(user.id);
   const learner = mockStore.getLearnerProfile(user.id);
   const career = getCareer(chosenCareerId(learner));
-  const track = trackFor(learner?.targetDomain);
+  const field = fieldOf(learner);
   const social = getSocial(user.id);
+  const details = getDetails(user.id);
 
-  const headline = earner?.title ?? career?.title ?? `${TRACK_LABEL[track]} learner`;
+  const headline = details.headline || earner?.title || career?.title || `${field.title} learner`;
   const contact = [
     user.email,
-    user.country,
+    details.phone && (details.showPhone || viewer === "owner") ? details.phone : "",
+    [details.city, user.country].filter(Boolean).join(", "),
     `${origin}/u/${handleFor(user)}`,
     ...Object.entries(social)
       .filter(([, url]) => isLink(url))
@@ -74,8 +84,9 @@ export function buildCv(user: User, origin: string): CvData {
   ];
 
   const summary =
+    details.about ||
     earner?.bio?.trim() ||
-    `${learner?.occupation?.trim() || "Learner"} building practical skills in ${TRACK_LABEL[track].replace(/^[A-Z][a-z]/, (m) => m.toLowerCase())}` +
+    `${learner?.occupation?.trim() || "Learner"} building practical skills in ${field.title.replace(/^[A-Z][a-z]/, (m) => m.toLowerCase())}` +
       `${career ? `, working towards a role as ${/^[aeiou]/i.test(career.title) ? "an" : "a"} ${career.title.toLowerCase()}` : ""}.`;
 
   // Strongest skills first, names only: a level word such as "Beginner" reads poorly on a CV.
@@ -84,6 +95,14 @@ export function buildCv(user: User, origin: string): CvData {
   );
   const skills = unique(skillList.map((s) => s.name));
 
+  // Work the person added themselves comes first, newest first.
+  const typed: CvEntry[] = [...details.experience]
+    .sort((a, b) => (b.end || "9999").localeCompare(a.end || "9999") || b.start.localeCompare(a.start))
+    .map((e) => ({
+      title: [e.title, e.organisation].filter(Boolean).join(", "),
+      meta: [e.kind, [ym(e.start), e.end ? ym(e.end) : e.start ? "Present" : ""].filter(Boolean).join(" to ")].filter(Boolean).join(" · "),
+      lines: e.details.split("\n").map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean),
+    }));
   const experience: CvEntry[] = mockStore
     .getActiveProjects()
     .filter((p) => p.earnerId === user.id)
@@ -95,6 +114,7 @@ export function buildCv(user: User, origin: string): CvData {
         ...(p.clientFeedback ? [`Client feedback: "${p.clientFeedback}"`] : []),
       ],
     }));
+  experience.unshift(...typed);
   for (const r of mockStore.getReviews(user.id).filter((r) => r.toUserId === user.id)) {
     if (experience.some((e) => e.lines.join(" ").includes(r.projectTitle))) continue;
     experience.push({
@@ -137,13 +157,31 @@ export function buildCv(user: User, origin: string): CvData {
     "Master's / Postgraduate": "Master's degree",
   };
   const degree = EDUCATION[learner?.educationLevel?.trim() ?? ""];
-  const education: CvEntry[] = degree ? [{ title: degree, meta: learner?.occupation?.trim() || undefined, lines: [] }] : [];
+  // What the person typed wins; the survey answer is only a fallback.
+  const education: CvEntry[] = details.education.length
+    ? [...details.education]
+        .sort((a, b) => (b.end || "9999").localeCompare(a.end || "9999"))
+        .map((e) => ({
+          title: [e.degree, e.field].filter(Boolean).join(", ") || e.institution,
+          meta: [
+            e.degree || e.field ? e.institution : "",
+            e.start || e.end ? `${e.start || "?"} to ${e.end || "present"}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ") || undefined,
+          lines: e.result ? [`Result: ${e.result}`] : [],
+        }))
+    : degree
+      ? [{ title: degree, meta: learner?.occupation?.trim() || undefined, lines: [] }]
+      : [];
+
+  const languages = details.languages.map((l) => `${l.name} (${l.level.toLowerCase()})`);
 
   const achievements = getBadges(user.id)
     .filter((b) => b.earned && CV_BADGES.has(b.id))
     .map((b) => `${b.description} on DokkhoNagorik`);
 
-  return { name: user.name, headline, contact, summary, skills, experience, projects, certifications, education, achievements };
+  return { name: user.name, headline, contact: contact.filter(Boolean), summary, skills, experience, projects, certifications, education, languages, achievements };
 }
 
 /** Plain-text CV: the most ATS-safe format there is. */
@@ -161,6 +199,7 @@ export function cvToText(cv: CvData): string {
   section("Projects", entries(cv.projects));
   section("Certifications", entries(cv.certifications));
   section("Education", entries(cv.education));
+  section("Languages", [cv.languages.join(", ")].filter(Boolean));
   section("Achievements", cv.achievements.map((a) => `- ${a}`));
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }

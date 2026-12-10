@@ -3,7 +3,7 @@ import type { PublicRoadmap } from "../types";
 export const webBasicsRoadmap: PublicRoadmap = {
   slug: "web-basics",
   kind: "skill",
-  group: "Coding basics",
+  group: "Web and software",
   interests: ["Programming"],
   title: "HTML, CSS and JavaScript basics",
   bangla: "HTML, CSS ও জাভাস্ক্রিপ্টের শুরু",
@@ -19,6 +19,14 @@ export const webBasicsRoadmap: PublicRoadmap = {
     "Publish a site online for free",
   ],
   tools: ["VS Code", "A web browser with DevTools", "GitHub account (for publishing)"],
+  software: [
+    { name: "Visual Studio Code", stage: "start", free: true, use: "Writing HTML, CSS and JavaScript" },
+    { name: "Chrome DevTools", stage: "start", free: true, use: "Inspecting and fixing pages" },
+    { name: "CodePen", stage: "start", free: true, use: "Practising in the browser" },
+    { name: "GitHub Pages", stage: "grow", free: true, use: "Putting a site online for free" },
+    { name: "Figma", stage: "grow", free: true, use: "Reading a designer's layout" },
+    { name: "Netlify or Vercel", stage: "pro", free: true, use: "Fast hosting with automatic deploys" },
+  ],
   sections: [
     {
       id: "wb-html-section",

@@ -2,6 +2,7 @@ import type { PublicRoadmap } from "./types";
 
 export const uiUxRoadmap: PublicRoadmap = {
   slug: "ui-ux",
+  group: "Design",
   kind: "role",
   interests: ["UI/UX Design", "Graphic Design"],
   title: "UI/UX and product designer",
@@ -27,6 +28,15 @@ export const uiUxRoadmap: PublicRoadmap = {
     "WebAIM contrast checker",
     "Google Fonts",
     "Google Meet or Zoom for remote interviews",
+  ],
+  software: [
+    { name: "Figma", stage: "start", free: true, use: "Wireframes, designs and prototypes" },
+    { name: "FigJam or Miro", stage: "start", free: true, use: "Mapping user flows" },
+    { name: "Google Forms", stage: "start", free: true, phone: true, use: "Quick user surveys" },
+    { name: "Maze or Useberry", stage: "grow", free: true, use: "Testing designs with users" },
+    { name: "Adobe Illustrator", stage: "grow", use: "Icons and illustrations" },
+    { name: "Framer", stage: "pro", free: true, use: "Interactive prototypes and sites" },
+    { name: "ProtoPie", stage: "pro", use: "Advanced prototypes" },
   ],
   sections: [
     {

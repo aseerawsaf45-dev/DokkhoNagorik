@@ -5,6 +5,8 @@
 // profile completion and the personalised plan. Demo data lives in localStorage like mockStore.
 
 import { useSyncExternalStore } from "react";
+import { fieldOf } from "./field";
+import { CAREERS as CAREER_LIST, payLine } from "./careers";
 import { questionBank, type BankQuestion, type TrackKey } from "./questionBank";
 import { publicRoadmaps } from "./roadmaps";
 import { mockStore } from "./mockStore";
@@ -71,6 +73,51 @@ type State = {
   social: Record<string, Partial<Record<SocialKey, string>>>;
   verification: Record<string, Verification>;
   featuredComments: Record<string, FeaturedComment[]>;
+  /** CV details the person types in: education, experience, languages, contact. Missing in older saves. */
+  details?: Record<string, ProfileDetails>;
+};
+
+export type EducationEntry = {
+  id: string;
+  institution: string;
+  degree: string;
+  field: string;
+  start: string; // YYYY
+  end: string; // YYYY, or "" while studying
+  result: string;
+};
+export type ExperienceKind = "Job" | "Part-time" | "Freelance" | "Internship" | "Volunteer";
+export type ExperienceEntry = {
+  id: string;
+  title: string;
+  organisation: string;
+  kind: ExperienceKind;
+  start: string; // YYYY-MM
+  end: string; // YYYY-MM, or "" if current
+  details: string; // one achievement per line
+};
+export type LanguageLevel = "Native" | "Fluent" | "Professional" | "Basic";
+export type ProfileDetails = {
+  headline: string;
+  about: string;
+  phone: string;
+  /** Show the phone number on the public CV. Off unless the person turns it on. */
+  showPhone: boolean;
+  city: string;
+  education: EducationEntry[];
+  experience: ExperienceEntry[];
+  languages: { name: string; level: LanguageLevel }[];
+};
+
+export const EMPTY_DETAILS: ProfileDetails = {
+  headline: "",
+  about: "",
+  phone: "",
+  showPhone: false,
+  city: "",
+  education: [],
+  experience: [],
+  languages: [],
 };
 
 const memory: { state: State | null } = { state: null };
@@ -435,9 +482,9 @@ export function topicsDone(userId: string): number {
   const roadmap = mockStore.getRoadmap(userId);
   let n = roadmap ? roadmap.phases.reduce((c, p) => c + p.tasks.filter((t) => t.completed).length, 0) : 0;
   if (typeof window !== "undefined" && mockStore.getCurrentUser()?.id === userId) {
-    const track = trackFor(mockStore.getLearnerProfile(userId)?.targetDomain);
+    const slug = fieldOf(mockStore.getLearnerProfile(userId)).slug;
     try {
-      const saved = JSON.parse(window.localStorage.getItem(`dn-roadmap:${track}`) ?? "{}") as Record<string, string>;
+      const saved = JSON.parse(window.localStorage.getItem(`dn-roadmap:${slug}`) ?? "{}") as Record<string, string>;
       n += Object.values(saved).filter((v) => v === "done").length;
     } catch {
       /* unreadable progress: ignore */
@@ -453,10 +500,10 @@ export function topicsDone(userId: string): number {
 // Ranking
 // ---------------------------------------------------------------------------
 
-export type RankRow = { id: string; name: string; city: string; track: TrackKey; points: number; streak: number; isYou?: boolean };
+export type RankRow = { id: string; name: string; city: string; track: TrackKey | null; field: string; points: number; streak: number; isYou?: boolean };
 
 // Fictional demo peers so the ranking isn't empty in the demo.
-const PEERS: Omit<RankRow, "isYou">[] = [
+const PEERS: Omit<RankRow, "isYou" | "field">[] = [
   { id: "p1", name: "Nusrat J.", city: "Sylhet", track: "ui-ux", points: 1840, streak: 21 },
   { id: "p2", name: "Arif H.", city: "Chattogram", track: "frontend", points: 1695, streak: 14 },
   { id: "p3", name: "Mahiya R.", city: "Dhaka", track: "data-ai", points: 1610, streak: 30 },
@@ -480,16 +527,18 @@ export function getPoints(userId: string) {
 
 export function getLeaderboard(user: { id: string; name: string }, track?: TrackKey): RankRow[] {
   const profile = mockStore.getLearnerProfile(user.id);
+  const field = fieldOf(profile);
   const you: RankRow = {
     id: user.id,
     name: `${user.name.split(" ")[0]} ${user.name.split(" ")[1]?.[0] ?? ""}.`.trim(),
-    city: "Dhaka",
-    track: trackFor(profile?.targetDomain),
+    city: getDetails(user.id).city,
+    track: field.track,
+    field: field.track ? TRACK_LABEL[field.track] : field.title,
     points: getPoints(user.id),
     streak: getStreak(user.id).current,
     isYou: true,
   };
-  return [...PEERS, you]
+  return [...PEERS.map((p) => ({ ...p, field: p.track ? TRACK_LABEL[p.track] : "" })), you]
     .filter((r) => !track || r.track === track)
     .sort((a, b) => b.points - a.points);
 }
@@ -595,6 +644,30 @@ export function saveSocial(userId: string, links: Partial<Record<SocialKey, stri
   write({ ...s, social: { ...s.social, [userId]: cleaned } });
 }
 
+export function getDetails(userId: string): ProfileDetails {
+  return { ...EMPTY_DETAILS, ...(read().details?.[userId] ?? {}) };
+}
+
+export function saveDetails(userId: string, d: ProfileDetails) {
+  const t = (x: string) => x.trim();
+  const cleaned: ProfileDetails = {
+    headline: t(d.headline),
+    about: t(d.about),
+    phone: t(d.phone),
+    showPhone: d.showPhone && Boolean(t(d.phone)),
+    city: t(d.city),
+    education: d.education
+      .map((e) => ({ ...e, institution: t(e.institution), degree: t(e.degree), field: t(e.field), result: t(e.result) }))
+      .filter((e) => e.institution || e.degree),
+    experience: d.experience
+      .map((e) => ({ ...e, title: t(e.title), organisation: t(e.organisation), details: e.details.trim() }))
+      .filter((e) => e.title || e.organisation),
+    languages: d.languages.map((l) => ({ ...l, name: t(l.name) })).filter((l) => l.name),
+  };
+  const s = read();
+  write({ ...s, details: { ...(s.details ?? {}), [userId]: cleaned } });
+}
+
 export function getVerification(userId: string): Verification | null {
   return read().verification[userId] ?? null;
 }
@@ -645,47 +718,28 @@ export function getProfileCompletion(userId: string): { percent: number; items: 
 // ---------------------------------------------------------------------------
 
 export type Plan = {
-  track: TrackKey;
+  track: TrackKey | null;
+  fieldTitle: string;
   roadmapSlug: string;
   roadmapTitle: string;
   careers: { title: string; why: string; typicalPay: string }[];
   opportunities: { id: string; title: string; client: string; budget: number }[];
 };
 
-const CAREERS: Record<TrackKey, Plan["careers"]> = {
-  frontend: [
-    { title: "Freelance frontend developer", why: "Small businesses need sites and dashboards built from designs", typicalPay: "৳800–1,500 an hour" },
-    { title: "Junior React developer at a Dhaka software firm", why: "The most common entry-level web role in Bangladesh", typicalPay: "৳25,000–45,000 a month" },
-  ],
-  "ui-ux": [
-    { title: "Freelance UI/UX designer", why: "Startups and agencies hire per screen or per flow", typicalPay: "৳800–1,300 an hour" },
-    { title: "Product designer at a startup", why: "Fintech, e-commerce and logistics teams are hiring designers", typicalPay: "৳30,000–60,000 a month" },
-  ],
-  backend: [
-    { title: "Freelance API and backend developer", why: "Businesses need booking, payment and inventory systems", typicalPay: "৳1,000–1,800 an hour" },
-    { title: "Junior backend engineer", why: "Software exporters in Dhaka hire for Node.js and Laravel", typicalPay: "৳30,000–50,000 a month" },
-  ],
-  "data-ai": [
-    { title: "Freelance data analyst", why: "Shops and NGOs need reports and dashboards from messy data", typicalPay: "৳900–1,600 an hour" },
-    { title: "Junior data or ML engineer", why: "Telecom, fintech and health startups are building data teams", typicalPay: "৳35,000–60,000 a month" },
-  ],
-};
-
 export function getPlan(profile: LearnerProfile | null): Plan {
-  const track = trackFor(profile?.targetDomain);
-  const roadmap = publicRoadmaps.find((r) => r.slug === track)!;
-  const keywords: Record<TrackKey, RegExp> = {
-    frontend: /front|react|next|web|ui dev/i,
-    "ui-ux": /ui|ux|design|figma/i,
-    backend: /back|api|node|server|database/i,
-    "data-ai": /data|ai|ml|python|analytics/i,
-  };
+  const field = fieldOf(profile);
+  const roadmap = publicRoadmaps.find((r) => r.slug === field.slug)!;
+  const careers = CAREER_LIST.filter((c) => c.roadmap === field.slug)
+    .slice(0, 3)
+    .map((c) => ({ title: c.title, why: c.why, typicalPay: payLine(c.pay) ?? "No reliable public figure yet" }));
+  // Open projects whose category or title mentions the field, e.g. "video" for Video editing.
+  const words = field.title.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3);
   const opportunities = mockStore
     .getMarketplaceProjects()
-    .filter((p) => p.status === "open" && (keywords[track].test(p.category) || keywords[track].test(p.title)))
+    .filter((p) => p.status === "open" && words.some((w) => `${p.category} ${p.title}`.toLowerCase().includes(w)))
     .slice(0, 3)
     .map((p) => ({ id: p.id, title: p.title, client: p.businessName, budget: p.budgetBDT }));
-  return { track, roadmapSlug: roadmap.slug, roadmapTitle: roadmap.title, careers: CAREERS[track], opportunities };
+  return { track: field.track, fieldTitle: field.title, roadmapSlug: roadmap.slug, roadmapTitle: roadmap.title, careers, opportunities };
 }
 
 // ---------------------------------------------------------------------------
@@ -698,6 +752,7 @@ export type EngagementSlice = {
   activity: string[];
   social: Partial<Record<SocialKey, string>>;
   verification: Verification | null;
+  details?: ProfileDetails | null;
 };
 
 export function exportEngagement(userId: string, scope: "private" | "public"): EngagementSlice {
@@ -710,7 +765,14 @@ export function exportEngagement(userId: string, scope: "private" | "public"): E
     social: s.social[userId] ?? {},
     // The public copy says only whether the person is verified: never the document.
     verification: v ? (scope === "public" ? { ...v, fileName: "" } : v) : null,
+    details: detailsFor(s.details?.[userId], scope),
   };
+}
+
+/** The public copy keeps the phone number only if the person chose to show it. */
+function detailsFor(d: ProfileDetails | undefined, scope: "private" | "public"): ProfileDetails | null {
+  if (!d) return null;
+  return scope === "public" && !d.showPhone ? { ...d, phone: "" } : d;
 }
 
 export function importEngagement(userId: string, e: EngagementSlice | null) {
@@ -720,6 +782,9 @@ export function importEngagement(userId: string, e: EngagementSlice | null) {
   else delete verification[userId];
   const activity = { ...s.activity };
   const social = { ...s.social };
+  const details = { ...(s.details ?? {}) };
+  if (e?.details) details[userId] = { ...EMPTY_DETAILS, ...e.details };
+  else delete details[userId];
   if (e) {
     activity[userId] = e.activity;
     social[userId] = e.social;
@@ -734,6 +799,7 @@ export function importEngagement(userId: string, e: EngagementSlice | null) {
     activity,
     social,
     verification,
+    details,
   });
 }
 

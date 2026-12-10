@@ -3,7 +3,7 @@ import type { PublicRoadmap } from "../types";
 export const videoEditingRoadmap: PublicRoadmap = {
   slug: "video-editing",
   kind: "skill",
-  group: "Design and media",
+  group: "Video and animation",
   interests: ["Video Editing"],
   title: "Video editing",
   bangla: "ভিডিও এডিটিং",
@@ -21,6 +21,15 @@ export const videoEditingRoadmap: PublicRoadmap = {
     "Use only music and footage you have the rights to",
   ],
   tools: ["DaVinci Resolve (free version) or Kdenlive or Shotcut", "Audacity", "A phone for filming practice clips"],
+  software: [
+    { name: "CapCut", stage: "start", free: true, phone: true, use: "Quick edits, captions and reels" },
+    { name: "DaVinci Resolve", stage: "start", free: true, use: "Full editing, colour and sound on a computer" },
+    { name: "Adobe Premiere Rush", stage: "start", free: true, phone: true, use: "Simple edits that sync between phone and computer" },
+    { name: "Adobe Premiere Pro", stage: "grow", use: "The editor most agencies and clients expect" },
+    { name: "Audacity", stage: "grow", free: true, use: "Cleaning up voice recordings" },
+    { name: "Adobe After Effects", stage: "pro", use: "Titles, motion graphics and effects" },
+    { name: "DaVinci Resolve Studio", stage: "pro", use: "Paid version with advanced noise reduction and effects" },
+  ],
   sections: [
     {
       id: "ve-start",

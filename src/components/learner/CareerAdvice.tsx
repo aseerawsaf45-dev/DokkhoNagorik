@@ -65,7 +65,7 @@ export function CareerAdvice({ profile, matches }: { profile: LearnerProfile; ma
           matches: top.map((m) => ({
             id: m.career.id,
             title: m.career.title,
-            track: m.career.track,
+            field: m.career.category,
             kind: m.career.kind,
             why: m.career.why,
             reasons: m.reasons,

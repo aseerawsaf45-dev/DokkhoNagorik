@@ -7,7 +7,7 @@ import { GEMINI_MODEL, geminiClient, makeRateLimiter } from "@/lib/gemini";
 
 const limited = makeRateLimiter(10 * 60 * 1000, 12);
 
-type MatchIn = { id: string; title: string; track: string; kind: string; why: string; reasons: string[]; weeks: number };
+type MatchIn = { id: string; title: string; field: string; kind: string; why: string; reasons: string[]; weeks: number };
 type Body = {
   profile?: {
     ageRange?: string;
@@ -48,7 +48,7 @@ const SCHEMA = {
 const SYSTEM = `You are a career adviser on DokkhoNagorik, a learning platform for young people in Bangladesh who want digital careers.
 You get a learner's survey answers and their top career matches, which were ranked by a simple scoring formula.
 Write advice for this learner only, in plain English a Bangladeshi student understands. Be specific and practical, honest about difficulty, and never promise income or jobs.
-Do not invent platform features. The platform offers: step-by-step roadmaps of free resources, a weekly quiz and two monthly exams per track, badges and level points, a verifiable certificate when both monthly exams average 7 or more out of 10, a portfolio, a project showcase with challenges, and an ATS-friendly CV.
+Do not invent platform features. The platform offers: step-by-step roadmaps of free resources, a weekly quiz and two monthly exams for the Frontend, UI/UX, Backend, and Data and AI tracks, badges and level points, a verifiable certificate when both monthly exams average 7 or more out of 10, a portfolio, a project showcase with challenges, and an ATS-friendly CV.
 First steps should be small and doable in two weeks at the learner's hours. No exclamation marks, no hype.`;
 
 function json(status: number, body: unknown) {
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
   const matches = (Array.isArray(body.matches) ? body.matches : []).slice(0, 3).map((m) => ({
     id: str(m?.id, 60),
     title: str(m?.title),
-    track: str(m?.track, 40),
+    field: str(m?.field, 40),
     kind: str(m?.kind, 20),
     why: str(m?.why, 300),
     reasons: list(m?.reasons, 5),

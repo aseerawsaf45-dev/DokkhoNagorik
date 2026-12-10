@@ -9,6 +9,10 @@ import { logActivity } from "@/lib/engagement";
 import type { RoadmapSection, TopicStatus } from "@/lib/roadmaps";
 import { RoadmapLegend, RoadmapMap, RoadmapProgress } from "@/components/roadmap/RoadmapMap";
 import { useRoadmapProgress } from "@/components/roadmap/useRoadmapProgress";
+import { PublicRoadmapView } from "@/components/roadmap/PublicRoadmapView";
+import { SoftwareLadder } from "@/components/roadmap/SoftwareLadder";
+import { fieldOf } from "@/lib/field";
+import { getPublicRoadmap } from "@/lib/roadmaps";
 
 export default function MyRoadmapPage() {
   const { currentUser, refreshData } = useApp();
@@ -53,7 +57,9 @@ export default function MyRoadmapPage() {
     return s;
   }, [roadmap, local.statuses]);
 
-  if (!currentUser || !roadmap) return null;
+  if (!currentUser) return null;
+  // Real accounts follow the public roadmap for the skill they chose.
+  if (!roadmap) return <FieldRoadmap userId={currentUser.id} />;
 
   const bump = () => {
     setVersion((v) => v + 1);
@@ -136,6 +142,34 @@ export default function MyRoadmapPage() {
           onSaveNote={saveNote}
           finish={{ label: "Check if you're ready to earn", href: "/learner/become-earner" }}
         />
+      </div>
+    </div>
+  );
+}
+
+function FieldRoadmap({ userId }: { userId: string }) {
+  const profile = mockStore.getLearnerProfile(userId);
+  const roadmap = getPublicRoadmap(fieldOf(profile).slug)!;
+  return (
+    <div className="max-w-6xl text-ink">
+      <p className="text-[14px] font-medium text-paddy">My roadmap</p>
+      <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,44px)] leading-[1.05] font-semibold">
+        {roadmap.title}
+      </h1>
+      <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-ink-soft">{roadmap.summary}</p>
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
+        {!profile && (
+          <Link href="/onboarding/learner" className="font-semibold text-paddy underline underline-offset-4">
+            Take the survey to choose your skill
+          </Link>
+        )}
+        <Link href="/roadmaps" className="font-semibold text-paddy underline underline-offset-4">
+          Browse other roadmaps
+        </Link>
+      </p>
+      <div className="mt-8">
+        {roadmap.software && roadmap.software.length > 0 && <SoftwareLadder software={roadmap.software} />}
+        <PublicRoadmapView roadmap={roadmap} />
       </div>
     </div>
   );

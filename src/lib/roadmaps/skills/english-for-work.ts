@@ -3,7 +3,7 @@ import type { PublicRoadmap } from "../types";
 export const englishForWorkRoadmap: PublicRoadmap = {
   slug: "english-for-work",
   kind: "skill",
-  group: "Work skills",
+  group: "Writing and language",
   interests: ["Content Writing", "Business and Entrepreneurship", "Research"],
   title: "English for work",
   bangla: "কাজের ইংরেজি",
@@ -20,6 +20,14 @@ export const englishForWorkRoadmap: PublicRoadmap = {
     "Introduce yourself and your work confidently in an interview or client call",
   ],
   tools: ["Email", "A grammar checker", "A phone or computer for recording yourself", "A notebook or document for vocabulary"],
+  software: [
+    { name: "Grammarly", stage: "start", free: true, phone: true, use: "Checking emails and messages" },
+    { name: "Google Docs voice typing", stage: "start", free: true, phone: true, use: "Practising speaking into text" },
+    { name: "Duolingo", stage: "start", free: true, phone: true, use: "Daily vocabulary practice" },
+    { name: "BBC Learning English", stage: "grow", free: true, phone: true, use: "Listening and speaking lessons" },
+    { name: "Zoom or Google Meet", stage: "grow", free: true, phone: true, use: "Practising client calls" },
+    { name: "LinkedIn", stage: "pro", free: true, phone: true, use: "Writing a professional profile and posts" },
+  ],
   sections: [
     {
       id: "ew-start",

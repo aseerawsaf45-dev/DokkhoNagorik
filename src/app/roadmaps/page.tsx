@@ -4,19 +4,17 @@ import Link from "next/link";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import { RoadmapCardProgress } from "@/components/roadmap/PublicRoadmapView";
-import { countTopics, publicRoadmaps, studyHours, weeksAt } from "@/lib/roadmaps";
-import { ExternalLink } from "lucide-react";
-import { ROADMAP_SH, externalRoadmapCount, externalRoadmapGroups } from "@/lib/roadmaps/external";
+import { ROADMAP_GROUPS, countTopics, publicRoadmaps, studyHours, weeksAt } from "@/lib/roadmaps";
 
 export const metadata: Metadata = {
   title: "Roadmaps",
   description:
-    "Free, interactive roadmaps: full career paths for frontend, UI/UX, backend and data, plus short skill roadmaps for design, video, marketing, writing, spreadsheets, coding basics, English and AI tools.",
+    "Free, step-by-step roadmaps: career paths for web, design and data, plus skill roadmaps for video, motion graphics, photography, voice-over, design, writing, marketing, office work, CAD and AI tools.",
 };
 
 const roles = publicRoadmaps.filter((r) => (r.kind ?? "role") === "role");
 const skills = publicRoadmaps.filter((r) => r.kind === "skill");
-const groups = [...new Set(skills.map((r) => r.group ?? "More skills"))];
+const groups = ROADMAP_GROUPS.filter((g) => skills.some((r) => r.group === g));
 
 export default function RoadmapsIndexPage() {
   return (
@@ -109,7 +107,7 @@ export default function RoadmapsIndexPage() {
                 <h3 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{g}</h3>
                 <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {skills
-                    .filter((r) => (r.group ?? "More skills") === g)
+                    .filter((r) => r.group === g)
                     .map((r) => {
                       const total = countTopics(r.sections);
                       return (
@@ -125,6 +123,18 @@ export default function RoadmapsIndexPage() {
                               </span>
                             </span>
                             <span className="mt-1.5 line-clamp-2 text-[13.5px] leading-relaxed text-ink-soft">{r.summary}</span>
+                            {r.software && r.software.length > 0 && (
+                              <span className="mt-3 flex flex-wrap gap-1.5">
+                                {r.software.slice(0, 4).map((x) => (
+                                  <span key={x.name} className="rounded-full bg-field px-2.5 py-1 text-[12.5px] text-ink-soft ring-1 ring-inset ring-ink/10">
+                                    {x.name}
+                                  </span>
+                                ))}
+                                {r.software.length > 4 && (
+                                  <span className="px-1 py-1 text-[12.5px] text-ink-muted">+{r.software.length - 4} more</span>
+                                )}
+                              </span>
+                            )}
                             <span className="mt-auto flex items-center gap-2 pt-3 text-[13px] text-ink-muted tabular-nums">
                               <span>about {studyHours(r.sections)} hours</span>
                               <span aria-hidden>·</span>
@@ -140,40 +150,6 @@ export default function RoadmapsIndexPage() {
           </>
         )}
 
-        <section aria-labelledby="more-h" className="mt-24 rounded-[28px] bg-white/70 p-6 ring-1 ring-ink/10 sm:p-10">
-          <h2 id="more-h" className="font-display type-semicondensed text-[28px] font-semibold">
-            {externalRoadmapCount} more roadmaps on roadmap.sh
-          </h2>
-          <p className="mt-2 max-w-[66ch] text-[16px] text-ink-soft">
-            For tech skills we don&apos;t cover yet, these free community roadmaps from roadmap.sh are a good next stop.
-            They open on roadmap.sh in a new tab. Progress you make there is saved there, not here.
-          </p>
-          {externalRoadmapGroups.map((g) => (
-            <div key={g.group} className="mt-8">
-              <h3 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{g.group}</h3>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {g.items.map((r) => (
-                  <li key={r.slug}>
-                    <a
-                      href={`${ROADMAP_SH}/${r.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      referrerPolicy="no-referrer"
-                      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[14.5px] font-medium text-ink ring-1 ring-ink/10 transition-colors hover:text-paddy hover:ring-paddy/40"
-                    >
-                      {r.title}
-                      <ExternalLink className="h-3.5 w-3.5 text-ink-muted" aria-hidden />
-                      <span className="sr-only">(opens roadmap.sh in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <p className="mt-8 text-[13.5px] text-ink-muted">
-            roadmap.sh is an independent project and not part of DokkhoNagorik.
-          </p>
-        </section>
       </main>
       <PublicFooter />
     </div>
