@@ -24,7 +24,7 @@ export default function MyApplicationsPage() {
   useEffect(() => {
     if (!currentUser) return;
     const all = mockStore.getApplications();
-    setApplications(all.filter((a) => a.earnerId === currentUser.id || a.earnerId === "user-earner-1"));
+    setApplications(all.filter((a) => a.earnerId === currentUser.id));
   }, [currentUser]);
 
   if (!currentUser) return null;

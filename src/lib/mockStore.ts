@@ -209,6 +209,23 @@ export function initializeMockStore(): void {
     setItem(STORAGE_KEYS.NOTIFICATIONS, initialNotifications);
     localStorage.setItem(STORAGE_KEYS.DEMO_SEEDED, "true");
   }
+  scrubDeadLinks();
+}
+
+// Older demo data pointed at made-up addresses (they never existed). Browsers that saved that data
+// before 2026-12-10 get those links blanked once, so no page or CV shows a link that goes nowhere.
+const DEAD_LINK =
+  /https?:\/\/(?:www\.)?(?:dokkhonagorik\.(?:app|io)[^"]*|bengalstore-demo\.vercel\.app[^"]*|github\.com\/(?:bengalstore|tamir-demo)[^"]*|figma\.com\/(?:file\/(?:sample|dispatch)[^"]*|sample-file[^"]*)|linkedin\.com\/in\/tamir-ahmed-demo[^"]*)/g;
+function scrubDeadLinks() {
+  if (localStorage.getItem("dokkhonagorik_links_checked") === "2026-12-10") return;
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key || !key.startsWith("dokkhonagorik_")) continue;
+    const raw = localStorage.getItem(key);
+    if (raw && DEAD_LINK.test(raw)) localStorage.setItem(key, raw.replace(DEAD_LINK, ""));
+    DEAD_LINK.lastIndex = 0;
+  }
+  localStorage.setItem("dokkhonagorik_links_checked", "2026-12-10");
 }
 
 export const mockStore = {

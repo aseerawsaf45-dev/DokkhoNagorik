@@ -139,3 +139,13 @@ Restart the dev server after changing it.
 - 2026-12-10 Founder asked: speed, better survey, roadmap.sh ideas, Upwork-style account switching. Built: AccountMenu + RoleGate + business profiles (one account, three roles), visitors start signed out, honest earner/business setup (no invented ratings or sample text), survey opportunities step + `/learner/opportunities`, role/skill roadmap shelves + related roadmaps, `npm run fast`.
 - 2026-12-10 11 skill roadmaps added (`src/lib/roadmaps/skills/`, 106 topics, every link checked live; British Council, facebook.com/business, Upwork/Fiverr/Adobe pages failed checks and were left out). Survey: one-tap software skills (Office, Canva, CapCut, After Effects, AutoCAD, Revit…). Tested on the production build: visitor signed out, dashboards redirect to sign-in and back, roadmaps/topic panel/opportunities work; production pages load in under 0.04 s.
 - 2026-12-10 Founders and About pages show the real team (KUET, titles, posts, responsibilities). Scroll-reveal now marks elements with `data-in` instead of the `is-in` class (fixes the hydration warning on every page). Added `dokkho-fast` preview config (production build on 3010).
+- 2026-12-10 Quality pass:
+  - Checked all 445 external links: 424 live. The rest were made-up demo links, now removed, and old saved copies are scrubbed once per browser (`scrubDeadLinks` in mockStore).
+  - Added 64 roadmap.sh roadmaps as outbound links only (`src/lib/roadmaps/external.ts`; each checked to return 200, with rel=noopener noreferrer and no referrer); their content is copyrighted, so nothing is copied.
+  - Dashboards no longer mix demo data into other accounts (removed `|| id === "user-business-1"` style fallbacks).
+  - `/admin` is gated: real accounts need the admin role.
+  - CV is ATS-clean: no streaks, levels, points or votes; no dead links; skills de-duplicated; real education wording.
+  - Anek Bangla is self-hosted in 3 parts (`src/app/fonts`, OFL): homepage download went from 1,169 KB to 690 KB.
+  - Nav button reads "Dashboard".
+  - Every page (60 routes, 4 roles) loads with no console errors in the production build.
+  - Lint still flags 20 `set-state-in-effect` patterns (extra render, not a bug).

@@ -18,7 +18,7 @@ export default function BrowseEarnersPage() {
     setUsers(earners);
     const profileMap: Record<string, EarnerProfile> = {};
     earners.forEach((u) => {
-      const p = mockStore.getEarnerProfile(u.id) || mockStore.getEarnerProfile("user-earner-1");
+      const p = mockStore.getEarnerProfile(u.id);
       if (p) profileMap[u.id] = p;
     });
     setProfiles(profileMap);
@@ -54,7 +54,7 @@ export default function BrowseEarnersPage() {
 
       <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {users.map((u) => {
-          const p = profiles[u.id] || profiles["user-earner-1"];
+          const p = profiles[u.id];
           if (!p) return null;
 
           return (

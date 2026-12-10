@@ -5,6 +5,8 @@ import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import { RoadmapCardProgress } from "@/components/roadmap/PublicRoadmapView";
 import { countTopics, publicRoadmaps, studyHours, weeksAt } from "@/lib/roadmaps";
+import { ExternalLink } from "lucide-react";
+import { ROADMAP_SH, externalRoadmapCount, externalRoadmapGroups } from "@/lib/roadmaps/external";
 
 export const metadata: Metadata = {
   title: "Roadmaps",
@@ -137,6 +139,41 @@ export default function RoadmapsIndexPage() {
             ))}
           </>
         )}
+
+        <section aria-labelledby="more-h" className="mt-24 rounded-[28px] bg-white/70 p-6 ring-1 ring-ink/10 sm:p-10">
+          <h2 id="more-h" className="font-display type-semicondensed text-[28px] font-semibold">
+            {externalRoadmapCount} more roadmaps on roadmap.sh
+          </h2>
+          <p className="mt-2 max-w-[66ch] text-[16px] text-ink-soft">
+            For tech skills we don&apos;t cover yet, these free community roadmaps from roadmap.sh are a good next stop.
+            They open on roadmap.sh in a new tab. Progress you make there is saved there, not here.
+          </p>
+          {externalRoadmapGroups.map((g) => (
+            <div key={g.group} className="mt-8">
+              <h3 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{g.group}</h3>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {g.items.map((r) => (
+                  <li key={r.slug}>
+                    <a
+                      href={`${ROADMAP_SH}/${r.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      referrerPolicy="no-referrer"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[14.5px] font-medium text-ink ring-1 ring-ink/10 transition-colors hover:text-paddy hover:ring-paddy/40"
+                    >
+                      {r.title}
+                      <ExternalLink className="h-3.5 w-3.5 text-ink-muted" aria-hidden />
+                      <span className="sr-only">(opens roadmap.sh in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <p className="mt-8 text-[13.5px] text-ink-muted">
+            roadmap.sh is an independent project and not part of DokkhoNagorik.
+          </p>
+        </section>
       </main>
       <PublicFooter />
     </div>

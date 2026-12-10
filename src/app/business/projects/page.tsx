@@ -25,9 +25,9 @@ export default function ManageProjectsPage() {
   useEffect(() => {
     if (!currentUser) return;
     const allProj = mockStore.getMarketplaceProjects();
-    setProjects(allProj.filter((p) => p.businessId === currentUser.id || p.businessId === "user-business-1"));
+    setProjects(allProj.filter((p) => p.businessId === currentUser.id));
     const allAct = mockStore.getActiveProjects();
-    setActiveProjects(allAct.filter((p) => p.businessId === currentUser.id || p.businessId === "user-business-1"));
+    setActiveProjects(allAct.filter((p) => p.businessId === currentUser.id));
   }, [currentUser]);
 
   if (!currentUser) return null;
@@ -37,7 +37,7 @@ export default function ManageProjectsPage() {
     refreshData();
     confetti({ particleCount: 70, spread: 60 });
     const allAct = mockStore.getActiveProjects();
-    setActiveProjects(allAct.filter((p) => p.businessId === currentUser.id || p.businessId === "user-business-1"));
+    setActiveProjects(allAct.filter((p) => p.businessId === currentUser.id));
   };
 
   return (

@@ -4,9 +4,9 @@
 
 import { handleFor } from "@/lib/handle";
 import type { User } from "@/types";
-import { commentsFor, entriesBy, votesFor } from "./showcase";
+import { entriesBy } from "./showcase";
 import { mockStore } from "./mockStore";
-import { TRACK_LABEL, getBadges, getCertificates, getLevel, getSocial, SOCIAL_LABEL, trackFor } from "./engagement";
+import { TRACK_LABEL, getBadges, getCertificates, getSocial, SOCIAL_LABEL, trackFor } from "./engagement";
 import { chosenCareerId, getCareer } from "./careers";
 import { verifyPath } from "./certVerify";
 
@@ -43,41 +43,55 @@ const monthLabel = (month: string) => {
   return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 };
 
+/** A link worth printing: a real web address. */
+const isLink = (u?: string) => Boolean(u && /^https?:\/\/[^\s/]+\.[^\s]+/.test(u));
+/** Case-insensitive de-duplication that keeps the first spelling. */
+const unique = (list: string[]) => {
+  const seen = new Set<string>();
+  return list.map((x) => x.trim()).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()));
+};
+const LEVEL_ORDER: Record<string, number> = { Expert: 0, Advanced: 1, Intermediate: 2, Beginner: 3 };
+
+// Badges an employer would care about. Streaks, levels and points are motivation inside the app,
+// not achievements for a CV, so they stay off it.
+const CV_BADGES = new Set(["rapid-learner", "perfect", "certified"]);
+
 export function buildCv(user: User, origin: string): CvData {
   const earner = mockStore.getEarnerProfile(user.id);
   const learner = mockStore.getLearnerProfile(user.id);
   const career = getCareer(chosenCareerId(learner));
   const track = trackFor(learner?.targetDomain);
   const social = getSocial(user.id);
-  const level = getLevel(user.id);
 
   const headline = earner?.title ?? career?.title ?? `${TRACK_LABEL[track]} learner`;
   const contact = [
     user.email,
-    `Dhaka, ${user.country}`,
+    user.country,
     `${origin}/u/${handleFor(user)}`,
     ...Object.entries(social)
-      .filter(([, url]) => url)
+      .filter(([, url]) => isLink(url))
       .map(([k, url]) => `${SOCIAL_LABEL[k as keyof typeof SOCIAL_LABEL]}: ${url}`),
   ];
 
   const summary =
-    earner?.bio ??
-    `${learner?.occupation ?? "Learner"} building skills in ${TRACK_LABEL[track].toLowerCase()} on a structured DokkhoNagorik roadmap` +
-      `${career ? `, working towards a role as a ${career.title.toLowerCase()}` : ""}. ` +
-      `Studies about ${learner?.hoursPerWeek ?? 10} hours a week and turns each stage into a reviewed project.`;
+    earner?.bio?.trim() ||
+    `${learner?.occupation?.trim() || "Learner"} building practical skills in ${TRACK_LABEL[track].replace(/^[A-Z][a-z]/, (m) => m.toLowerCase())}` +
+      `${career ? `, working towards a role as ${/^[aeiou]/i.test(career.title) ? "an" : "a"} ${career.title.toLowerCase()}` : ""}.`;
 
-  const skillList = earner?.skills ?? learner?.skills ?? [];
-  const skills = skillList.map((s) => `${s.name} (${s.level})`);
+  // Strongest skills first, names only: a level word such as "Beginner" reads poorly on a CV.
+  const skillList = [...(earner?.skills ?? learner?.skills ?? [])].sort(
+    (a, b) => (LEVEL_ORDER[a.level] ?? 9) - (LEVEL_ORDER[b.level] ?? 9)
+  );
+  const skills = unique(skillList.map((s) => s.name));
 
   const experience: CvEntry[] = mockStore
     .getActiveProjects()
     .filter((p) => p.earnerId === user.id)
     .map((p) => ({
       title: `${p.role}, ${p.businessName}`,
-      meta: `Freelance project · ${p.status === "completed" ? "Completed" : "In progress"} · due ${monthYear(p.deadline)}`,
+      meta: `Freelance · ${p.status === "completed" ? monthYear(p.deadline) : "In progress"}`,
       lines: [
-        `Delivered "${p.projectTitle}" in ${p.milestones.length} milestones paid through DokkhoNagorik escrow.`,
+        `${p.status === "completed" ? "Delivered" : "Delivering"} "${p.projectTitle}" across ${p.milestones.length} milestone${p.milestones.length === 1 ? "" : "s"}.`,
         ...(p.clientFeedback ? [`Client feedback: "${p.clientFeedback}"`] : []),
       ],
     }));
@@ -93,43 +107,48 @@ export function buildCv(user: User, origin: string): CvData {
   const own = mockStore.getPortfolioProjects(user.id);
   const projects: CvEntry[] = own.map((p) => ({
     title: p.title,
-    meta: [monthYear(p.completionDate), p.projectUrl, p.githubUrl].filter(Boolean).join(" · "),
-    lines: [p.description, p.keyOutcomes && `Outcome: ${p.keyOutcomes}`, `Tools: ${[...p.skillsUsed, ...p.toolsUsed].join(", ")}`].filter(
-      Boolean
-    ) as string[],
+    meta: [monthYear(p.completionDate), p.projectUrl, p.githubUrl].filter((x, i) => (i === 0 ? x : isLink(x))).join(" · "),
+    lines: [
+      p.description,
+      p.keyOutcomes && `Outcome: ${p.keyOutcomes}`,
+      unique([...p.toolsUsed, ...p.skillsUsed]).length > 0 && `Tools and skills: ${unique([...p.toolsUsed, ...p.skillsUsed]).join(", ")}`,
+    ].filter(Boolean) as string[],
   }));
 
   for (const e of entriesBy(user.id).filter((x) => !x.id.startsWith("port:"))) {
     projects.push({
       title: e.title,
-      meta: [monthYear(e.createdAt), e.url].filter(Boolean).join(" · "),
-      lines: [e.summary, `Showcase: ${votesFor(e)} votes, ${commentsFor(e.id).length} comments`, e.tags.length ? `Tools: ${e.tags.join(", ")}` : ""].filter(Boolean),
+      meta: [monthYear(e.createdAt), isLink(e.url) ? e.url : ""].filter(Boolean).join(" · "),
+      lines: [e.summary, e.tags.length ? `Tools and skills: ${unique(e.tags).join(", ")}` : ""].filter(Boolean),
     });
   }
 
   const certifications: CvEntry[] = getCertificates(user.id).map((c) => ({
     title: `${TRACK_LABEL[c.track]} certificate, DokkhoNagorik`,
-    meta: `${monthLabel(c.month)} · average ${c.rating}/10`,
+    meta: `${monthLabel(c.month)} · assessed score ${c.rating}/10`,
     lines: [`Verify: ${origin}${verifyPath({ ...c, name: user.name })}`],
   }));
 
-  const education: CvEntry[] = learner?.educationLevel
-    ? [{ title: learner.educationLevel, meta: learner.occupation, lines: [] }]
-    : [];
+  // Survey answers become CV wording. Self-taught has no formal entry, so it stays off.
+  const EDUCATION: Record<string, string> = {
+    "High School": "SSC / HSC",
+    "Bachelor's Student": "Bachelor's degree (in progress)",
+    "Fresh Graduate": "Bachelor's degree",
+    "Master's / Postgraduate": "Master's degree",
+  };
+  const degree = EDUCATION[learner?.educationLevel?.trim() ?? ""];
+  const education: CvEntry[] = degree ? [{ title: degree, meta: learner?.occupation?.trim() || undefined, lines: [] }] : [];
 
-  const achievements = [
-    `Level ${level.level} (${level.name}) on DokkhoNagorik, ${level.points.toLocaleString("en-IN")} points`,
-    ...getBadges(user.id)
-      .filter((b) => b.earned)
-      .map((b) => `${b.label}: ${b.description.toLowerCase()}`),
-  ];
+  const achievements = getBadges(user.id)
+    .filter((b) => b.earned && CV_BADGES.has(b.id))
+    .map((b) => `${b.description} on DokkhoNagorik`);
 
   return { name: user.name, headline, contact, summary, skills, experience, projects, certifications, education, achievements };
 }
 
 /** Plain-text CV: the most ATS-safe format there is. */
 export function cvToText(cv: CvData): string {
-  const out: string[] = [cv.name.toUpperCase(), cv.headline, cv.contact.join(" | "), ""];
+  const out: string[] = [cv.name.toUpperCase(), cv.headline, cv.contact.filter(Boolean).join(" | "), ""];
   const section = (title: string, body: string[]) => {
     if (!body.length) return;
     out.push(title.toUpperCase(), ...body, "");

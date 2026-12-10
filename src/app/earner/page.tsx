@@ -35,13 +35,13 @@ export default function EarnerOverviewPage() {
 
   useEffect(() => {
     if (!currentUser) return;
-    setProfile(mockStore.getEarnerProfile(currentUser.id) || mockStore.getEarnerProfile("user-earner-1"));
+    setProfile(mockStore.getEarnerProfile(currentUser.id));
     const allApps = mockStore.getApplications();
-    setApplications(allApps.filter((a) => a.earnerId === currentUser.id || a.earnerId === "user-earner-1"));
+    setApplications(allApps.filter((a) => a.earnerId === currentUser.id));
     const allActive = mockStore.getActiveProjects();
-    setActiveProjects(allActive.filter((p) => p.earnerId === currentUser.id || p.earnerId === "user-earner-1"));
+    setActiveProjects(allActive.filter((p) => p.earnerId === currentUser.id));
     const allTxs = mockStore.getTransactions();
-    setTransactions(allTxs.filter((t) => t.userId === currentUser.id || t.userId === "user-earner-1"));
+    setTransactions(allTxs.filter((t) => t.userId === currentUser.id));
   }, [currentUser]);
 
   if (!currentUser) return null;

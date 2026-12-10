@@ -7,7 +7,7 @@
  * is the one structural device: it traces money and progress through the page.
  */
 @theme inline {
-  --font-display: var(--font-anek), "Noto Sans Bengali", system-ui, sans-serif;
+  --font-display: var(--font-anek-bn), var(--font-anek-ext), var(--font-anek), "Noto Sans Bengali", system-ui, sans-serif;
   --font-sans: var(--font-instrument), system-ui, sans-serif;
   --font-raleway: var(--font-instrument), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;

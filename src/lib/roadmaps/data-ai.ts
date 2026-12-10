@@ -772,7 +772,7 @@ export const dataAiRoadmap: PublicRoadmap = {
             "Cluster a set of reviews and name each group by reading samples.",
           ],
           resources: [
-            { title: "Sentence Transformers documentation", url: "https://www.sbert.net/", kind: "Docs" },
+            { title: "Sentence Transformers documentation", url: "https://sbert.net/", kind: "Docs" },
             { title: "Hugging Face LLM course", url: "https://huggingface.co/learn/llm-course", kind: "Course" },
           ],
         },
@@ -867,7 +867,7 @@ export const dataAiRoadmap: PublicRoadmap = {
           ],
           resources: [
             { title: "Hugging Face LLM course", url: "https://huggingface.co/learn/llm-course", kind: "Course" },
-            { title: "Sentence Transformers documentation", url: "https://www.sbert.net/", kind: "Docs" },
+            { title: "Sentence Transformers documentation", url: "https://sbert.net/", kind: "Docs" },
           ],
         },
         {

@@ -92,9 +92,7 @@ function seedState(): State {
     attempts: [],
     certificates: [],
     activity: { [demo]: days },
-    social: {
-      [demo]: { linkedin: "https://www.linkedin.com/in/tamir-ahmed-demo", github: "https://github.com/tamir-demo" },
-    },
+    social: {},
     verification: {},
     featuredComments: {},
   };

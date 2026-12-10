@@ -562,12 +562,12 @@ function ProfileView() {
                     >
                       <div className="aspect-[4/3] overflow-hidden rounded-xl bg-field ring-1 ring-line">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        {p.imageUrl && <img
                           src={p.imageUrl}
                           alt=""
                           loading="lazy"
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
+                        />}
                       </div>
                       <p className="mt-3 text-[12.5px] font-medium text-ink-muted">{categoryOf(p)}</p>
                       <p className="mt-0.5 text-[15.5px] font-semibold leading-snug text-paddy group-hover:underline underline-offset-4">
@@ -678,11 +678,11 @@ function CaseStudyDialog({ project, onClose }: { project: PortfolioProject; onCl
         </button>
         {project.gallery?.length ? (
           <div className="px-4 pt-16 sm:px-6">
-            <Slideshow images={[project.imageUrl, ...project.gallery]} title={project.title} />
+            <Slideshow images={[project.imageUrl, ...project.gallery].filter(Boolean)} title={project.title} />
           </div>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={project.imageUrl} alt="" className="aspect-[16/7] w-full object-cover" />
+          project.imageUrl ? <img src={project.imageUrl} alt="" className="aspect-[16/7] w-full object-cover" /> : <div aria-hidden className="h-16" />
         )}
         <div className="p-6 sm:p-10">
           <h2 id="case-title" className="font-display type-semicondensed text-[30px] sm:text-[38px] leading-[1.05] font-semibold text-balance">

@@ -39,7 +39,7 @@ export default function PortfolioBuilderPage() {
   const [approach, setApproach] = useState("");
   const [skillsUsed, setSkillsUsed] = useState("Figma, UI/UX Design, Design Systems");
   const [toolsUsed, setToolsUsed] = useState("Figma, FigJam");
-  const [imageUrl, setImageUrl] = useState("https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80");
+  const [imageUrl, setImageUrl] = useState("");
   const [projectUrl, setProjectUrl] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
   const [keyOutcomes, setKeyOutcomes] = useState("");
@@ -54,12 +54,12 @@ export default function PortfolioBuilderPage() {
     setDescription("");
     setProblemStatement("");
     setApproach("");
-    setSkillsUsed("Figma, UI/UX Design, Design Systems");
-    setToolsUsed("Figma");
-    setImageUrl("https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80");
-    setProjectUrl("https://dokkhonagorik.app/preview/case-study");
+    setSkillsUsed("");
+    setToolsUsed("");
+    setImageUrl("");
+    setProjectUrl("");
     setGithubUrl("");
-    setKeyOutcomes("Tested with 8 participants in usability sessions, 92% task success rate");
+    setKeyOutcomes("");
     setVideoUrl("");
     setGalleryText("");
     setVideoError(null);
@@ -225,12 +225,12 @@ export default function PortfolioBuilderPage() {
               <div>
                 {proj.gallery?.length ? (
                   <div className="p-3 pb-0">
-                    <Slideshow images={[proj.imageUrl, ...proj.gallery]} title={proj.title} />
+                    <Slideshow images={[proj.imageUrl, ...proj.gallery].filter(Boolean)} title={proj.title} />
                   </div>
                 ) : (
                   <div className="relative h-44 w-full overflow-hidden bg-field">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={proj.imageUrl} alt={proj.title} className="h-full w-full object-cover" />
+                    {proj.imageUrl && <img src={proj.imageUrl} alt={proj.title} className="h-full w-full object-cover" />}
                   </div>
                 )}
 

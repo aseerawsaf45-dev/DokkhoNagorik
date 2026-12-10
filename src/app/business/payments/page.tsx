@@ -16,9 +16,9 @@ export default function BusinessPaymentsPage() {
   useEffect(() => {
     if (!currentUser) return;
     const all = mockStore.getTransactions();
-    setTransactions(all.filter((t) => t.userId === currentUser.id || t.userId === "user-business-1"));
+    setTransactions(all.filter((t) => t.userId === currentUser.id));
     const allAct = mockStore.getActiveProjects();
-    setActiveProjects(allAct.filter((p) => p.businessId === currentUser.id || p.businessId === "user-business-1"));
+    setActiveProjects(allAct.filter((p) => p.businessId === currentUser.id));
   }, [currentUser]);
 
   if (!currentUser) return null;

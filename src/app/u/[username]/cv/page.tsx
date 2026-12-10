@@ -143,7 +143,7 @@ function CvView() {
         <header>
           <h1 className="text-[26px] font-bold leading-tight">{cv.name}</h1>
           <p className="mt-0.5 text-[15px]">{cv.headline}</p>
-          <p className="mt-1.5 text-[12.5px] leading-[1.5] text-black/75 break-words">{cv.contact.join(" | ")}</p>
+          <p className="mt-1.5 text-[12.5px] leading-[1.5] text-black/75 break-words">{cv.contact.filter(Boolean).join(" | ")}</p>
         </header>
 
         <Section title="Summary">
@@ -174,13 +174,15 @@ function CvView() {
             <Entries list={cv.education} />
           </Section>
         )}
-        <Section title="Achievements">
-          <ul className="list-disc pl-5 text-[13.5px] leading-[1.5]">
-            {cv.achievements.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
-        </Section>
+        {cv.achievements.length > 0 && (
+          <Section title="Achievements">
+            <ul className="list-disc pl-5 text-[13.5px] leading-[1.5]">
+              {cv.achievements.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+            </ul>
+          </Section>
+        )}
       </article>
     </>
   );

@@ -119,7 +119,7 @@ function NavbarInner({ pathname }: { pathname: string }) {
                 href={workspaceHref}
                 className="press hidden sm:inline-flex whitespace-nowrap h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold text-field hover:bg-paddy-deep transition-colors"
               >
-                Go to dashboard
+                Dashboard
               </Link>
               <AccountMenu />
             </>
@@ -169,7 +169,7 @@ function NavbarInner({ pathname }: { pathname: string }) {
                 href={workspaceHref}
                 className="col-span-2 inline-flex h-12 items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-field"
               >
-                Go to dashboard
+                Dashboard
               </Link>
             ) : (
               <>

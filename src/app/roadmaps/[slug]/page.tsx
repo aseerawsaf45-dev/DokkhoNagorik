@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import { PublicRoadmapView } from "@/components/roadmap/PublicRoadmapView";
+import { ROADMAP_SH, deeperOnRoadmapSh } from "@/lib/roadmaps/external";
 import { countTopics, getPublicRoadmap, publicRoadmaps, relatedRoadmaps, studyHours, weeksAt } from "@/lib/roadmaps";
 
 export function generateStaticParams() {
@@ -37,6 +38,7 @@ async function RoadmapContent({ params }: { params: Promise<{ slug: string }> })
   const roadmap = getPublicRoadmap(slug);
   if (!roadmap) notFound();
   const related = relatedRoadmaps(roadmap);
+  const deeper = deeperOnRoadmapSh[roadmap.slug] ?? [];
 
   return (
     <>
@@ -138,6 +140,29 @@ async function RoadmapContent({ params }: { params: Promise<{ slug: string }> })
               ))}
             </ul>
           </section>
+        )}
+
+        {deeper.length > 0 && (
+          <p className="mt-10 text-[15px] text-ink-soft">
+            Want to go deeper after this? roadmap.sh has a longer community roadmap:{" "}
+            {deeper.map((d, i) => (
+              <span key={d.slug}>
+                {i > 0 && " and "}
+                <a
+                  href={`${ROADMAP_SH}/${d.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  referrerPolicy="no-referrer"
+                  className="font-semibold text-paddy underline underline-offset-4"
+                >
+                  {d.title}
+                  <span className="sr-only"> (opens roadmap.sh in a new tab)</span>
+                </a>
+              </span>
+            ))}
+            .{" "}
+            <Link href="/roadmaps#more-h" className="underline underline-offset-4">See all of them</Link>
+          </p>
         )}
     </>
   );
