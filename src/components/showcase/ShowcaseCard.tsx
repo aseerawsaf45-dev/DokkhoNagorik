@@ -73,7 +73,6 @@ export function ShowcaseCard({
         <p className="flex flex-wrap items-center gap-x-2 text-[12.5px] font-medium text-ink-muted">
           <span className="text-paddy">{item.category}</span>
           {challengeTitle && <span>· Entry for {challengeTitle}</span>}
-          {item.demo && <span>· Demo account</span>}
         </p>
         <h3 className="mt-1 font-display text-[20px] leading-snug font-semibold">{item.title}</h3>
         <p className="mt-2 line-clamp-3 text-[14.5px] leading-relaxed text-ink-soft">{item.summary}</p>

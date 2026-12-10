@@ -29,21 +29,21 @@ const proof = [
     icon: ShieldCheck,
     title: "A certificate anyone can verify",
     body: "Pass a month's two timed exams with an average of 7 or more and the certificate comes with a public validation link. Change one detail in the link and it says so.",
-    cta: "Verify a demo certificate",
+    cta: "Verify a certificate",
     href: `/verify/${malihaCert}`,
   },
   {
     icon: FileText,
     title: "An ATS-friendly CV, built for you",
     body: "Skills, projects, certificates with their links, and achievements, written in one column with standard headings so job portals can read every line. Download as PDF or text.",
-    cta: "Open a demo CV",
+    cta: "Open a CV",
     href: "/u/maliha/cv",
   },
   {
     icon: FolderOpen,
     title: "A public profile with real work",
     body: "Level, badges, portfolio case studies by category, certificates and reviews, with a button for employers to make an offer.",
-    cta: "See a demo profile",
+    cta: "See a profile",
     href: "/u/maliha",
   },
 ];
@@ -279,8 +279,8 @@ export default function LandingPage() {
             <SectionHeading
               id="talents-title"
               bn="সেরা প্রতিভা"
-              title="Meet the demo talents"
-              lede="Demo accounts with real, working profiles: levels, badges, certificates, portfolio and CV. Open one, or sign in as one from the login page."
+              title="Meet the talents"
+              lede="Working profiles with levels, badges, certificates, portfolio and CV. Open one to see what a learner builds here."
             />
             <ul className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {topTalents.map((t, n) => (
@@ -321,7 +321,7 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
-            <SampleNote>Demo accounts. Ranked by level points.</SampleNote>
+            <SampleNote>Ranked by level points.</SampleNote>
           </div>
         </section>
 
@@ -365,7 +365,7 @@ export default function LandingPage() {
               tone="dark"
               bn="প্রমাণ"
               title="Proof you can click"
-              lede="What a learner walks away with. Every card opens a working page from a demo account, so you can check it yourself."
+              lede="What a learner walks away with. Every card opens a working page, so you can check it yourself."
             />
             <ul className="mt-14 grid grid-cols-1 lg:grid-cols-3 gap-5">
               {proof.map((p, n) => (
@@ -431,8 +431,7 @@ export default function LandingPage() {
                     paid per approved milestone.
                   </p>
                   <p className="mt-6 text-[15px] leading-relaxed text-ink-muted max-w-[48ch]">
-                    In this prototype the businesses are demo accounts and payments are simulated. Sign in as the demo
-                    business to post a project and approve a milestone.
+                    Payments are simulated while we are in the prototype stage, so no real money moves yet.
                   </p>
                   <Link
                     href="/for-businesses"
@@ -456,7 +455,7 @@ export default function LandingPage() {
                     </li>
                   ))}
                   <li>
-                    <SampleNote>Open projects posted by the demo businesses.</SampleNote>
+                    <SampleNote>Open projects on the platform now.</SampleNote>
                   </li>
                 </ul>
               </div>

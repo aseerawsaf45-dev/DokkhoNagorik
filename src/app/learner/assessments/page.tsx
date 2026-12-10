@@ -402,7 +402,7 @@ function PracticeSection({ options, onStart }: { options: AssessmentWindow[]; on
         Practice mode
       </h2>
       <p className="mt-1 max-w-[640px] text-[14.5px] leading-relaxed text-ink-soft">
-        For the demo: try the questions from an assessment that isn&apos;t open right now. The timer runs as normal,
+        Practise: try the questions from an assessment that isn&apos;t open right now. The timer runs as normal,
         but nothing is recorded and no points are given.
       </p>
       <ul className="mt-4 flex flex-wrap gap-2">

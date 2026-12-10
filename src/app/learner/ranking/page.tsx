@@ -122,7 +122,7 @@ export default function RankingPage() {
       </div>
 
       <p className="mt-4 text-[13.5px] text-ink-muted">
-        Other names on this list are demo learners. Raise your points by taking this week&apos;s{" "}
+        Raise your points by taking this week&apos;s{" "}
         <Link href="/learner/assessments" className="font-semibold text-paddy underline-offset-4 hover:underline">
           quiz and exams
         </Link>

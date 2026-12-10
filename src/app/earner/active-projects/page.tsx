@@ -69,7 +69,7 @@ export default function ActiveProjectsPage() {
         </h1>
         <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
           Submit each milestone for the client to review. When they approve it, the escrow for that milestone is
-          released to your earnings (simulated in this demo).
+          released to your earnings (simulated in the prototype).
         </p>
       </div>
 

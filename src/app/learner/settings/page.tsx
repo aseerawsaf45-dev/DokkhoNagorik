@@ -350,7 +350,7 @@ function VerificationSection({ userId }: { userId: string }) {
               onClick={() => approveVerification(userId)}
               className="press mt-2 inline-flex h-10 items-center rounded-full bg-white px-4 text-[14px] font-semibold text-ink ring-1 ring-inset ring-ink/15 hover:ring-ink/30 cursor-pointer"
             >
-              Demo: approve as reviewer
+              Prototype: approve as reviewer
             </button>
           </div>
         </div>
@@ -479,7 +479,7 @@ function VerificationForm({ userId, onDone }: { userId: string; onDone: () => vo
       </div>
 
       <p className="rounded-xl bg-field p-4 text-[14px] leading-relaxed text-ink-soft">
-        For this demo only the file name is saved. In production the document is encrypted, seen only by a reviewer,
+        In this prototype only the file name is saved. In production the document is encrypted, seen only by a reviewer,
         and deleted 30 days after review.
       </p>
 

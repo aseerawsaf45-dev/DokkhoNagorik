@@ -178,6 +178,9 @@ export default function AboutPage() {
               <Link href="/founders" className="font-semibold text-paddy underline underline-offset-4">
                 Meet them
               </Link>
+              . It is a working prototype for the Little Hope AI competition: the roadmaps, accounts, CVs and
+              certificates all work, some learner profiles and business projects are samples, and payments are
+              simulated.
             </p>
             <ul className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
               {founders.map((p, n) => (

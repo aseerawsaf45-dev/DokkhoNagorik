@@ -95,5 +95,5 @@ export const homeFaqs = [
 
 export const faqPrototype = {
   q: "Is this a live service?",
-  a: "This is a working prototype for the Little Hope AI competition. Learning, career matching, roadmaps, badges, certificates, the CV and the showcase all work. Accounts and data are saved in your browser, payments are simulated, and the people you see are demo accounts you can sign in as.",
+  a: "This is a working prototype for the Little Hope AI competition. Learning, career matching, roadmaps, badges, certificates, the CV and the showcase all work. You can create a real account today. Payments are simulated, and some learner profiles and business projects are samples.",
 };

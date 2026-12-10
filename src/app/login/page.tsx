@@ -65,8 +65,8 @@ export default function LoginPage() {
       else
         setError(
           cloudEnabled
-            ? "No demo account uses this email. Pick one of the demo accounts below."
-            : "Real accounts aren't switched on for this server yet. Pick one of the demo accounts below."
+            ? "No sample account uses this email. Pick one of the sample accounts below."
+            : "Real accounts aren't switched on for this server yet. Pick one of the sample accounts below."
         );
       return;
     }
@@ -113,8 +113,8 @@ export default function LoginPage() {
             <h1 className="font-display type-semicondensed text-[36px] leading-[1.05] font-semibold">Sign in</h1>
             <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
               {cloudEnabled
-                ? "Sign in with your email and password, or try one of the demo accounts below."
-                : "This is a demo. Pick an account below or sign in with a demo email."}
+                ? "Sign in with your email and password, or try one of the sample accounts below."
+                : "Pick a sample account below to look around."}
             </p>
 
             {notice && (
@@ -183,9 +183,9 @@ export default function LoginPage() {
             </form>
 
             <fieldset className="mt-8 border-t border-ink/10 pt-6">
-              <legend className="sr-only">Demo accounts</legend>
+              <legend className="sr-only">Sample accounts</legend>
               <p className="text-[14px] text-ink-muted mb-3">
-                Demo accounts{cloudEnabled ? " (saved in this browser only)" : ""}, password demo1234
+                Sample accounts{cloudEnabled ? " (saved in this browser only)" : ""}, password demo1234
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {demoAccounts.map((acc) => {

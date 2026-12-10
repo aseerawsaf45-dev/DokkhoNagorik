@@ -153,7 +153,7 @@ export default function FindProjectsPage() {
           </h1>
           <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
             Open projects from local businesses, in taka. The client funds each milestone into escrow before work
-            starts. In this prototype the businesses are demo accounts and payments are simulated.
+            starts. In the prototype, payments are simulated.
           </p>
         </div>
 

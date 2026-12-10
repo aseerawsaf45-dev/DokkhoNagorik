@@ -227,7 +227,7 @@ function Showcase() {
         </ul>
       )}
       <p className="mt-8 text-[13.5px] text-ink-muted">
-        Entries marked Demo account come from the demo accounts, and so do their votes and comments. Yours are saved in this browser.
+        Your entries, votes and comments are saved in this browser.
       </p>
 
       {submitting && currentUser && (

@@ -165,7 +165,7 @@ export default function CareersPage() {
         })}
       </ol>
       <p className="mt-6 pb-10 text-[13px] text-ink-muted">
-        Income figures are typical ranges in Bangladesh for the demo, not guarantees. You can change your career any time.
+        Income figures are typical ranges in Bangladesh, not guarantees. You can change your career any time.
       </p>
     </div>
   );
