@@ -148,7 +148,7 @@ export default function AboutPage() {
                   },
                   {
                     q: "How long it takes",
-                    a: "[FILL IN: review time]. You get a notification when the review is done. If the photo is blurred or cut off, you can send a new one.",
+                    a: "In this prototype you can approve it yourself from Settings to see the result straight away. In the live service a reviewer does it and you get a notification when it is done. If the photo is blurred or cut off, you can send a new one.",
                   },
                   {
                     q: "In this prototype",

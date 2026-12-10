@@ -146,8 +146,9 @@ export default function HowItWorksPage() {
                 </ol>
 
                 <p className="mt-8 pt-5 border-t border-ink/10 text-[15px] leading-relaxed text-ink-muted">
-                  Earners are paid the same day a milestone is approved, to bKash, Nagad or a bank account
-                  through BEFTN or NPSB, with no withdrawal fee.
+                  In the live service, earners would be paid when a milestone is approved, to bKash, Nagad or a
+                  bank account. In this prototype the escrow and payouts are simulated, so you can try the whole
+                  flow without real money.
                 </p>
               </div>
             </section>

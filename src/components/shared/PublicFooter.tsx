@@ -104,7 +104,7 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-8 pb-14 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[13.5px] text-field/55">
-          <p>© 2026 DokkhoNagorik. Escrow payouts via bKash, Nagad, BEFTN and NPSB.</p>
+          <p>© 2026 DokkhoNagorik. A working prototype for the Little Hope AI competition. Payments are simulated.</p>
         </div>
       </div>
     </footer>

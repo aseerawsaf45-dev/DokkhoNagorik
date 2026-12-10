@@ -1,8 +1,8 @@
 "use client";
 
 // Project showcase (people vote and comment on work) and challenges / campaigns (time-boxed briefs
-// you join and enter). Saved in localStorage like the rest of the demo. Seed entries come from the
-// demo portfolios plus a few labelled sample entries.
+// you join and enter). Saved in localStorage like the rest of the demo. Every entry belongs to a demo
+// account, and every vote, comment and join is stored as an action by a demo account: no invented counts.
 
 import { useSyncExternalStore } from "react";
 import { mockStore } from "./mockStore";
@@ -25,10 +25,9 @@ export type ShowcaseItem = {
   url?: string;
   tags: string[];
   createdAt: string;
-  /** Votes from before this browser's demo started, so the board isn't empty. */
-  baseVotes: number;
   challengeId?: string;
-  sample?: boolean;
+  /** Made by a demo account (shown as "Demo"). */
+  demo?: boolean;
 };
 
 export type Challenge = {
@@ -41,10 +40,10 @@ export type Challenge = {
   prize: string;
   startsAt: string;
   endsAt: string;
-  baseJoined: number;
 };
 
 type State = {
+  seeded?: number;
   votes: Record<string, string[]>; // itemId -> userIds
   comments: Record<string, ShowcaseComment[]>;
   entries: ShowcaseItem[];
@@ -59,14 +58,72 @@ function empty(): State {
   return { votes: {}, comments: {}, entries: [], joined: {} };
 }
 
+// Activity by the demo accounts: who voted for, commented on and joined what.
+const SEED_VERSION = 1;
+const DEMO = {
+  tanvir: { id: "user-learner-1", name: "Tanvir Ahmed" },
+  nafisa: { id: "user-learner-2", name: "Nafisa Rahman" },
+  rifat: { id: "user-learner-3", name: "Rifat Karim" },
+  sabbir: { id: "user-earner-1", name: "Sabbir Hossain" },
+  maliha: { id: "user-earner-2", name: "Maliha Chowdhury" },
+  arif: { id: "user-earner-3", name: "Arifur Rahman" },
+  karnaphuli: { id: "user-business-1", name: "Karnaphuli Courier" },
+  barind: { id: "user-business-2", name: "Barind Organic Foods" },
+};
+const ids = (...people: { id: string }[]) => people.map((p) => p.id);
+const c = (id: string, who: { name: string }, text: string, at: string): ShowcaseComment => ({ id, author: who.name, text, at });
+function seed(): Pick<State, "votes" | "comments" | "joined"> {
+  const { tanvir, nafisa, rifat, sabbir, maliha, arif, karnaphuli, barind } = DEMO;
+  return {
+    votes: {
+      "demo-reels": ids(nafisa, rifat, sabbir, maliha, barind),
+      "demo-dashboard": ids(tanvir, rifat, maliha, arif),
+      "demo-fb-page": ids(tanvir, nafisa, maliha, barind),
+      "port:port-1": ids(nafisa, sabbir, maliha),
+      "port:port-2": ids(tanvir, maliha, arif, karnaphuli, barind),
+      "port:port-3": ids(nafisa, rifat, maliha),
+      "port:port-4": ids(tanvir, sabbir, arif, karnaphuli),
+    },
+    comments: {
+      "demo-reels": [
+        c("seed-c1", barind, "The second reel would work for our honey launch too. Clear hook in the first two seconds.", "2026-12-05T09:30:00.000Z"),
+        c("seed-c2", maliha, "Nice pacing. Try burned-in Bangla captions: most people watch these on mute.", "2026-12-05T14:10:00.000Z"),
+      ],
+      "demo-fb-page": [c("seed-c3", sabbir, "Using the tailor's own fabric photos was the right call. Increase contrast on the price tags.", "2026-12-07T11:00:00.000Z")],
+      "port:port-2": [c("seed-c4", karnaphuli, "The delivery-slot picker is exactly what our merchants keep asking for.", "2026-11-20T08:45:00.000Z")],
+    },
+    joined: {
+      "ai-video-30": ids(tanvir, nafisa, rifat),
+      "shop-page-redesign": ids(sabbir, nafisa),
+      "bd-data-sprint": ids(arif, rifat),
+      "landing-page-sprint": ids(maliha, rifat, tanvir),
+    },
+  };
+}
+function withSeed(st: State): State {
+  if ((st.seeded ?? 0) >= SEED_VERSION) return st;
+  const sd = seed();
+  const mergeLists = (a: Record<string, string[]>, b: Record<string, string[]>) => {
+    const out = { ...a };
+    for (const [k, v] of Object.entries(b)) out[k] = Array.from(new Set([...(out[k] ?? []), ...v]));
+    return out;
+  };
+  const comments = { ...st.comments };
+  for (const [k, v] of Object.entries(sd.comments)) {
+    const have = new Set((comments[k] ?? []).map((x) => x.id));
+    comments[k] = [...v.filter((x) => !have.has(x.id)), ...(comments[k] ?? [])];
+  }
+  return { ...st, seeded: SEED_VERSION, votes: mergeLists(st.votes, sd.votes), joined: mergeLists(st.joined, sd.joined), comments };
+}
+
 function read(): State {
   if (memory.state) return memory.state;
   if (typeof window === "undefined") return empty();
   try {
     const raw = window.localStorage.getItem(KEY);
-    memory.state = raw ? { ...empty(), ...(JSON.parse(raw) as State) } : empty();
+    memory.state = withSeed(raw ? { ...empty(), ...(JSON.parse(raw) as State) } : empty());
   } catch {
-    memory.state = empty();
+    memory.state = withSeed(empty());
   }
   return memory.state!;
 }
@@ -126,7 +183,6 @@ export function getChallenges(now: number): Challenge[] {
       prize: "Top 10 are featured on the front page",
       startsAt: iso(m),
       endsAt: iso(m + 31 * day),
-      baseJoined: 412,
     },
     {
       id: "shop-page-redesign",
@@ -138,7 +194,6 @@ export function getChallenges(now: number): Challenge[] {
       prize: "Written feedback from a senior designer",
       startsAt: iso(m + 3 * day),
       endsAt: iso(m + 24 * day),
-      baseJoined: 186,
     },
     {
       id: "bd-data-sprint",
@@ -150,7 +205,6 @@ export function getChallenges(now: number): Challenge[] {
       prize: "Fast-track review for the Data & AI certificate",
       startsAt: iso(nextFriday),
       endsAt: iso(nextFriday + 3 * day),
-      baseJoined: 97,
     },
     {
       id: "landing-page-sprint",
@@ -162,7 +216,6 @@ export function getChallenges(now: number): Challenge[] {
       prize: "Best three get a paid SME brief invite",
       startsAt: iso(m - 20 * day),
       endsAt: iso(m - 2 * day),
-      baseJoined: 233,
     },
   ];
 }
@@ -183,7 +236,7 @@ export function timeLabel(c: Challenge, now: number): string {
 }
 
 export function joinedCount(c: Challenge) {
-  return c.baseJoined + (read().joined[c.id]?.length ?? 0);
+  return read().joined[c.id]?.length ?? 0;
 }
 export function hasJoined(challengeId: string, userId: string) {
   return (read().joined[challengeId] ?? []).includes(userId);
@@ -207,52 +260,44 @@ function categoryOf(p: PortfolioProject): ShowcaseCategory {
   return "Frontend";
 }
 
-const SAMPLES: ShowcaseItem[] = [
+const DEMO_ENTRIES: ShowcaseItem[] = [
   {
-    id: "sample-reels",
-    ownerName: "Rakib H.",
+    id: "demo-reels",
+    ownerId: "user-learner-1",
+    ownerName: "Tanvir Ahmed",
+    handle: "tanvir-ahmed",
     title: "Product reels for a Bogura sweet shop",
-    summary: "Six 30-second reels made with AI voice-over and stock footage. The shop's page reach doubled in two weeks.",
+    summary: "Six 30-second reels made with AI voice-over and stock footage, written in Bangla for the shop's Facebook page.",
     category: "Video & content",
     tags: ["AI video", "CapCut", "Reels"],
     createdAt: "2026-12-04T10:00:00.000Z",
-    baseVotes: 38,
     challengeId: "ai-video-30",
-    sample: true,
+    demo: true,
   },
   {
-    id: "sample-dashboard",
-    ownerName: "Mahiya R.",
+    id: "demo-dashboard",
+    ownerId: "user-earner-3",
+    ownerName: "Arifur Rahman",
+    handle: "arif",
     title: "Dhaka rainfall and waterlogging dashboard",
     summary: "Ten years of BMD rainfall data next to news reports of waterlogging, by ward, with a Bangla summary.",
     category: "Data & AI",
     tags: ["Python", "Pandas", "Looker Studio"],
     createdAt: "2026-11-27T10:00:00.000Z",
-    baseVotes: 29,
-    sample: true,
+    demo: true,
   },
   {
-    id: "sample-fb-page",
-    ownerName: "Tasnim K.",
+    id: "demo-fb-page",
+    ownerId: "user-earner-1",
+    ownerName: "Sabbir Hossain",
+    handle: "sabbir-hossain",
     title: "Facebook page refresh for a Khulna tailor",
     summary: "New cover, profile and post templates built around the tailor's own fabric photos, in Bangla.",
     category: "Design",
     tags: ["Canva", "Figma", "Branding"],
     createdAt: "2026-12-06T10:00:00.000Z",
-    baseVotes: 21,
     challengeId: "shop-page-redesign",
-    sample: true,
-  },
-  {
-    id: "sample-seo",
-    ownerName: "Imran K.",
-    title: "Local SEO for two pharmacies",
-    summary: "Google Business profiles, Bangla keywords and review requests. Calls from Maps went from 3 to 19 a week.",
-    category: "Marketing",
-    tags: ["SEO", "Google Business", "Copywriting"],
-    createdAt: "2026-11-20T10:00:00.000Z",
-    baseVotes: 17,
-    sample: true,
+    demo: true,
   },
 ];
 
@@ -261,7 +306,7 @@ export function getShowcase(): ShowcaseItem[] {
   const fromPortfolios: ShowcaseItem[] = mockStore
     .getPortfolioProjects()
     .filter((p) => p.isPublished)
-    .map((p, n) => {
+    .map((p) => {
       const owner = users.find((u) => u.id === p.userId);
       return {
         id: `port:${p.id}`,
@@ -275,16 +320,16 @@ export function getShowcase(): ShowcaseItem[] {
         url: p.projectUrl || undefined,
         tags: p.skillsUsed.slice(0, 3),
         createdAt: `${p.completionDate}T10:00:00.000Z`,
-        baseVotes: [24, 31, 19, 12, 9][n % 5],
+        demo: true,
       };
     });
   const entries = read().entries;
   const taken = new Set(entries.map((e) => e.id));
-  return [...entries, ...fromPortfolios.filter((p) => !taken.has(p.id)), ...SAMPLES];
+  return [...entries, ...fromPortfolios.filter((p) => !taken.has(p.id)), ...DEMO_ENTRIES.filter((p) => !taken.has(p.id))];
 }
 
 export function votesFor(item: ShowcaseItem) {
-  return item.baseVotes + (read().votes[item.id]?.length ?? 0);
+  return read().votes[item.id]?.length ?? 0;
 }
 export function hasVoted(itemId: string, userId: string) {
   return (read().votes[itemId] ?? []).includes(userId);
@@ -312,11 +357,10 @@ export function trendingScore(item: ShowcaseItem, now: number) {
 }
 
 /** Pass portfolioId when the entry is a portfolio case study: it replaces that card and keeps its votes and comments. */
-export function submitEntry(entry: Omit<ShowcaseItem, "id" | "createdAt" | "baseVotes">, portfolioId?: string) {
+export function submitEntry(entry: Omit<ShowcaseItem, "id" | "createdAt">, portfolioId?: string) {
   const s = read();
   const id = portfolioId ? `port:${portfolioId}` : `entry-${Date.now()}`;
-  const existing = portfolioId ? getShowcase().find((i) => i.id === id) : undefined;
-  const item: ShowcaseItem = { ...entry, id, createdAt: new Date().toISOString(), baseVotes: existing?.baseVotes ?? 0 };
+  const item: ShowcaseItem = { ...entry, id, createdAt: new Date().toISOString() };
   const joined = entry.challengeId && entry.ownerId
     ? { ...s.joined, [entry.challengeId]: Array.from(new Set([...(s.joined[entry.challengeId] ?? []), entry.ownerId])) }
     : s.joined;

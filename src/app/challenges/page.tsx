@@ -69,7 +69,7 @@ export default function ChallengesPage() {
           </ol>
         )}
         <p className="mt-8 text-[13.5px] text-ink-muted">
-          Challenges, prizes and joined counts are prototype sample data. Dates move with the current month so there is always something live.
+          Challenges and prizes are examples for the prototype; joined counts are real joins by demo accounts and you. Dates move with the current month so there is always something live.
         </p>
       </main>
       <PublicFooter />

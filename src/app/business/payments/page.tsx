@@ -39,7 +39,8 @@ export default function BusinessPaymentsPage() {
           Payments
         </h1>
         <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
-          Money you put into escrow for each milestone, and what has been released to earners
+          Money you put into escrow for each milestone, and what has been released to earners. Simulated in
+          this prototype: no real money moves.
         </p>
       </div>
 

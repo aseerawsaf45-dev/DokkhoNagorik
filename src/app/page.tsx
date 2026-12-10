@@ -1,24 +1,52 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowUpRight, BadgeCheck, Flame, MapPin, Quote, Sparkles } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, FileText, FolderOpen, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import DotField from "@/components/landing/DotField";
 import { IntroVideo } from "@/components/landing/IntroVideo";
 import { taka } from "@/components/landing/data";
-import {
-  aboutStats,
-  homeFaqs,
-  journey,
-  smeOpportunities,
-  smeReviews,
-  stories,
-  topSkills,
-  topTalents,
-} from "@/components/landing/home";
+import { aboutStats, faqPrototype, homeFaqs, journey, roadmapWeeks, topSkills, topTalents } from "@/components/landing/home";
+import { initialMarketplaceProjects } from "@/lib/seedData";
+import { encodeCert } from "@/lib/certVerify";
 import { TrendingChallenges } from "@/components/landing/TrendingChallenges";
 
 const shell = "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12";
+
+const smeOpportunities = initialMarketplaceProjects.filter((p) => p.status === "open").slice(0, 3);
+
+// A real certificate of the demo account Maliha Chowdhury (see DEMO_STANDING in lib/engagement.ts).
+const malihaCert = encodeCert({
+  id: "cert-demo-maliha-frontend",
+  name: "Maliha Chowdhury",
+  track: "frontend",
+  month: "2026-10",
+  rating: 8.6,
+  issuedAt: "2026-11-02T10:00:00.000Z",
+});
+const proof = [
+  {
+    icon: ShieldCheck,
+    title: "A certificate anyone can verify",
+    body: "Pass a month's two timed exams with an average of 7 or more and the certificate comes with a public validation link. Change one detail in the link and it says so.",
+    cta: "Verify a demo certificate",
+    href: `/verify/${malihaCert}`,
+  },
+  {
+    icon: FileText,
+    title: "An ATS-friendly CV, built for you",
+    body: "Skills, projects, certificates with their links, and achievements, written in one column with standard headings so job portals can read every line. Download as PDF or text.",
+    cta: "Open a demo CV",
+    href: "/u/maliha/cv",
+  },
+  {
+    icon: FolderOpen,
+    title: "A public profile with real work",
+    body: "Level, badges, portfolio case studies by category, certificates and reviews, with a button for employers to make an offer.",
+    cta: "See a demo profile",
+    href: "/u/maliha",
+  },
+];
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
 
 function SectionHeading({
@@ -105,7 +133,7 @@ export default function LandingPage() {
                 className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-medium text-paddy-deep"
               >
                 <Sparkles className="relative z-[2] h-4 w-4" aria-hidden />
-                <span className="relative z-[2]">Bangladesh&apos;s first AI pioneer for digital career skills</span>
+                <span className="relative z-[2]">AI-guided digital career skills, built for Bangladesh</span>
               </p>
               <h1
                 id="hero-title"
@@ -131,9 +159,9 @@ export default function LandingPage() {
                 style={i(5)}
                 className="mt-4 text-[18px] sm:text-[19px] leading-[1.6] text-ink-soft max-w-[50ch] text-pretty"
               >
-                Tell us your interests and goal. Our AI suggests a career that fits you, builds a step-by-step
-                roadmap with free resources, and turns what you learn into badges, certificates, a portfolio and an
-                ATS-friendly CV.
+                Answer a short survey and get matched to careers that fit your interests and time. Follow a
+                week-by-week roadmap of free resources, with an AI assistant to answer your questions, and turn
+                what you learn into badges, verifiable certificates, a portfolio and an ATS-friendly CV.
               </p>
               <div data-reveal style={i(6)} className="mt-9 flex flex-wrap items-center gap-3">
                 <Link
@@ -177,10 +205,10 @@ export default function LandingPage() {
                       <dd
                         className="font-display type-condensed text-[clamp(48px,6vw,76px)] leading-none font-semibold text-paddy tabular-nums"
                         data-count={s.value}
-                        data-prefix={s.prefix ?? ""}
+                        data-prefix=""
                         data-suffix={s.suffix}
                       >
-                        {s.prefix ?? ""}
+                        
                         {s.value}
                         {s.suffix}
                       </dd>
@@ -189,7 +217,7 @@ export default function LandingPage() {
                   ))}
                 </dl>
               </div>
-              <SampleNote>Prototype figures for the competition demo.</SampleNote>
+              <SampleNote>Counted from the content on the platform today.</SampleNote>
             </div>
           </div>
         </section>
@@ -202,7 +230,7 @@ export default function LandingPage() {
                 id="skills-title"
                 bn="জনপ্রিয় দক্ষতা"
                 title="Top skills to learn now"
-                lede="Picked for what Bangladeshi businesses and online clients hire for today. Each one has a free roadmap."
+                lede="Picked for what Bangladeshi businesses and online clients hire for. Four have a full roadmap today; the rest are being written."
               />
               <Link href="/explore-skills" className="inline-flex items-center gap-1.5 text-[16px] font-semibold text-paddy hover:text-paddy-deep">
                 All skills <ArrowUpRight className="h-4 w-4" aria-hidden />
@@ -219,14 +247,13 @@ export default function LandingPage() {
                       <span lang="bn" className="font-display text-[15px] text-paddy">
                         {s.bn}
                       </span>
-                      {s.tag && (
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold ${
-                            s.tag === "Trending" ? "bg-haldi/40 text-ink" : "bg-shapla-wash text-shapla"
-                          }`}
-                        >
-                          {s.tag === "Trending" && <Flame className="h-3 w-3" aria-hidden />}
-                          {s.tag}
+                      {roadmapWeeks(s.href) ? (
+                        <span className="inline-flex items-center rounded-full bg-paddy-wash px-2.5 py-1 text-[12px] font-semibold text-paddy-deep">
+                          Full roadmap
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full bg-ink/5 px-2.5 py-1 text-[12px] font-semibold text-ink-muted">
+                          Roadmap coming
                         </span>
                       )}
                     </div>
@@ -235,7 +262,7 @@ export default function LandingPage() {
                     </h3>
                     <p className="relative z-[2] mt-3 flex-1 text-[15px] leading-relaxed text-ink-soft">{s.blurb}</p>
                     <p className="relative z-[2] mt-5 flex items-center justify-between text-[14px] font-medium text-ink-muted">
-                      {s.weeks}
+                      {roadmapWeeks(s.href) ? `About ${roadmapWeeks(s.href)} weeks at 10 h a week` : "Skill guide and resources"}
                       <ArrowUpRight className="h-4 w-4 text-paddy transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
                     </p>
                   </Link>
@@ -251,8 +278,8 @@ export default function LandingPage() {
             <SectionHeading
               id="talents-title"
               bn="সেরা প্রতিভা"
-              title="Top talents this month"
-              lede="Ranked by verified skills, badges and the projects in their portfolio. Open a profile to see the proof."
+              title="Meet the demo talents"
+              lede="Demo accounts with real, working profiles: levels, badges, certificates, portfolio and CV. Open one, or sign in as one from the login page."
             />
             <ul className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {topTalents.map((t, n) => (
@@ -293,7 +320,7 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
-            <SampleNote>Sample profiles from the demo.</SampleNote>
+            <SampleNote>Demo accounts. Ranked by level points.</SampleNote>
           </div>
         </section>
 
@@ -329,41 +356,30 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Success talent stories */}
+        {/* Proof you can click: real links into working demo accounts */}
         <section id="stories" aria-labelledby="stories-title" className="relative overflow-hidden bg-ink text-field py-20 lg:py-32">
           <div className={shell}>
             <SectionHeading
               id="stories-title"
               tone="dark"
-              bn="সফলতার গল্প"
-              title="Success talent stories"
-              lede="What learning with a direction looks like after a few weeks or months."
+              bn="প্রমাণ"
+              title="Proof you can click"
+              lede="What a learner walks away with. Every card opens a working page from a demo account, so you can check it yourself."
             />
             <ul className="mt-14 grid grid-cols-1 lg:grid-cols-3 gap-5">
-              {stories.map((s, n) => (
-                <li key={s.name} data-reveal style={i(n)} className="glass-dark flex flex-col rounded-[28px] p-7 sm:p-8">
-                  <Quote className="relative z-[2] h-8 w-8 text-shapla" aria-hidden />
-                  <blockquote className="relative z-[2] mt-5 flex-1 text-[18px] leading-[1.6] text-field/90">
-                    &ldquo;{s.quote}&rdquo;
-                  </blockquote>
-                  <p className="relative z-[2] mt-6 inline-flex w-fit rounded-full bg-haldi/20 px-3 py-1 text-[13px] font-medium text-haldi">
-                    {s.outcome}
-                  </p>
-                  <div className="relative z-[2] mt-6 flex items-center gap-3 border-t border-field/15 pt-5">
-                    <span className="grid h-11 w-11 place-items-center rounded-full bg-paddy font-display text-[16px] font-semibold">
-                      {initials(s.name)}
-                    </span>
-                    <div>
-                      <p className="font-semibold">{s.name}</p>
-                      <p className="text-[13.5px] text-field/60">
-                        {s.skill} · {s.city}
-                      </p>
-                    </div>
-                  </div>
+              {proof.map((p, n) => (
+                <li key={p.title} data-reveal style={i(n)}>
+                  <Link href={p.href} className="glass-dark group flex h-full flex-col rounded-[28px] p-7 sm:p-8">
+                    <p.icon className="relative z-[2] h-8 w-8 text-haldi" aria-hidden />
+                    <h3 className="relative z-[2] mt-5 font-display type-semicondensed text-[26px] leading-tight font-semibold">{p.title}</h3>
+                    <p className="relative z-[2] mt-3 flex-1 text-[16.5px] leading-[1.6] text-field/80">{p.body}</p>
+                    <p className="relative z-[2] mt-6 inline-flex items-center gap-1.5 border-t border-field/15 pt-5 text-[15px] font-semibold text-haldi">
+                      {p.cta} <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+                    </p>
+                  </Link>
                 </li>
               ))}
             </ul>
-            <SampleNote tone="dark">Sample stories for the prototype.</SampleNote>
           </div>
         </section>
 
@@ -413,14 +429,10 @@ export default function LandingPage() {
                     Small businesses post short paid projects. Once a skill is verified, you can apply, and get
                     paid per approved milestone.
                   </p>
-                  <ul className="mt-8 space-y-4">
-                    {smeReviews.map((r) => (
-                      <li key={r.who} className="border-l-2 border-shapla pl-4">
-                        <p className="text-[16px] leading-relaxed">&ldquo;{r.quote}&rdquo;</p>
-                        <p className="mt-1 text-[13.5px] text-ink-muted">{r.who}</p>
-                      </li>
-                    ))}
-                  </ul>
+                  <p className="mt-6 text-[15px] leading-relaxed text-ink-muted max-w-[48ch]">
+                    In this prototype the businesses are demo accounts and payments are simulated. Sign in as the demo
+                    business to post a project and approve a milestone.
+                  </p>
                   <Link
                     href="/for-businesses"
                     className="mt-8 inline-flex items-center gap-1.5 text-[15px] font-semibold text-paddy hover:text-paddy-deep"
@@ -435,15 +447,15 @@ export default function LandingPage() {
                         <div>
                           <h3 className="font-display text-[20px] leading-snug font-semibold">{o.title}</h3>
                           <p className="mt-1 text-[14px] text-ink-muted">
-                            {o.business} · needs {o.skill}
+                            {o.businessName} · {o.category}
                           </p>
                         </div>
-                        <p className="font-display text-[24px] font-semibold text-paddy tabular-nums">{taka(o.budget)}</p>
+                        <p className="font-display text-[24px] font-semibold text-paddy tabular-nums">{taka(o.budgetBDT)}</p>
                       </div>
                     </li>
                   ))}
                   <li>
-                    <SampleNote>Example projects and reviews.</SampleNote>
+                    <SampleNote>Open projects posted by the demo businesses.</SampleNote>
                   </li>
                 </ul>
               </div>
@@ -471,7 +483,7 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="lg:col-span-8 space-y-3">
-              {homeFaqs.map((f, n) => (
+              {[faqPrototype, ...homeFaqs].map((f, n) => (
                 <details
                   key={f.q}
                   data-reveal
