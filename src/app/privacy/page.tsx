@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
@@ -60,7 +61,17 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="identity-documents" className="space-y-3">
-                <h2 className={h2}>4. Identity documents</h2>
+                <h2 className={h2}>4. AI features</h2>
+                <p>
+                  When you use the AI assistant or ask for AI career advice, what you type, or your survey answers
+                  and top career matches, are sent to Google&apos;s Gemini API to write the reply. Your name, email
+                  and identity documents are never sent. Google processes this under its Gemini API terms. AI
+                  replies can be wrong, so check anything important.
+                </p>
+              </section>
+
+              <section className="space-y-3">
+                <h2 className={h2}>5. Identity documents</h2>
                 <p>
                   To get a Verified badge you send a photo or scan of a Bangladeshi student ID card or your national
                   ID (NID) card. We never ask you to type your NID number. One reviewer checks that the name and photo
@@ -77,16 +88,25 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section className="space-y-3">
-                <h2 className={h2}>5. Data security and contact</h2>
+                <h2 className={h2}>6. Data security and contact</h2>
                 <p>
-                  All traffic is sent over HTTPS, and access to personal data is restricted to the people
-                  who need it. If you have questions about your data or want it deleted, email{" "}
-                  <a
-                    href="mailto:support@dokkhonagorik.io"
-                    className="font-medium text-paddy underline-offset-4 hover:underline"
-                  >
-                    support@dokkhonagorik.io
-                  </a>
+                  All traffic is sent over HTTPS. In the prototype your data stays in your browser, so you can
+                  delete it at any time by clearing this site&apos;s data. If you have questions about your
+                  data, {CONTACT_EMAIL ? (
+                    <>
+                      email{" "}
+                      <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-paddy underline-offset-4 hover:underline">
+                        {CONTACT_EMAIL}
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      contact the{" "}
+                      <Link href="/founders" className="font-medium text-paddy underline-offset-4 hover:underline">
+                        founding team
+                      </Link>
+                    </>
+                  )}
                   .
                 </p>
               </section>

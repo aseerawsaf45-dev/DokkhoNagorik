@@ -1,4 +1,5 @@
-// Founder page content. Replace every [FILL IN] with the founders' own words before the demo.
+// Founder page content. Replace every [FILL IN] with the founders' own words. Anything still marked
+// [FILL IN] is hidden on the page, so it never shows a placeholder or an invented biography.
 // photo: put an image in /public/founders/ and set e.g. "/founders/rohan.jpg"; without it a monogram shows.
 
 export type Founder = {

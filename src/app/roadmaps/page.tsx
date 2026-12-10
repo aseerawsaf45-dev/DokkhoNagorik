@@ -28,8 +28,8 @@ export default function RoadmapsIndexPage() {
           </h1>
           <p data-reveal style={{ "--i": 3 } as CSSProperties} className="mt-7 text-[19px] leading-[1.6] text-ink-soft max-w-[58ch] text-pretty">
             Each roadmap covers the skills small businesses most often hire for in that field. Every topic
-            links to free material, you track progress topic by topic, and each one ends with a practice
-            brief reviewed by a working designer or engineer.
+            links to free material, you track progress topic by topic, and each stage ends with a practice
+            project for your portfolio.
           </p>
         </div>
 

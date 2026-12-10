@@ -10,24 +10,24 @@ const shell = "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12";
 export default function HowItWorksPage() {
   const learnerFlow = [
     {
-      title: "Take the skill check",
-      desc: "Tell us your education, the fields you're interested in and how many hours a week you can study. The check is free and takes about 40 minutes, and it sets your starting point.",
+      title: "Answer the career survey",
+      desc: "Tell us your education, the fields you're interested in, your goal and how many hours a week you can study. It takes a few minutes and it's free.",
+    },
+    {
+      title: "Choose a career",
+      desc: "Careers are ranked by a scoring method that shows its reasons, with typical Bangladeshi pay ranges. The AI career adviser explains your top matches and suggests your first steps.",
     },
     {
       title: "Follow your roadmap",
-      desc: "You get a roadmap in five phases: foundations, tools, practical skills, portfolio, then your first paid work. Topics you already know can be skipped.",
+      desc: "Your career becomes a week-by-week timeline at your pace. Every topic links to free learning resources, and the AI assistant answers your questions along the way.",
     },
     {
-      title: "Complete practice briefs",
-      desc: "Each brief is modelled on a real client request and comes with the criteria it will be judged on. A reviewer gives feedback within 72 hours.",
+      title: "Prove what you learned",
+      desc: "Take a weekly quiz and two monthly exams in your track. Average 7 or more in both monthly exams and you get a certificate with a public validation link. Badges and level points track your progress.",
     },
     {
-      title: "Publish case studies",
-      desc: "Approved briefs turn into case studies with the problem, your approach, the result and the files, ready for a business to look at.",
-    },
-    {
-      title: "Start earning",
-      desc: "Once your readiness score clears the bar, you switch your account to earner mode. Same login, and your roadmap and case studies come with you.",
+      title: "Show your work",
+      desc: "Add projects to your portfolio, enter challenges and the showcase, and get an ATS-friendly CV built from it all. As a bonus, you can apply to paid projects from small businesses.",
     },
   ];
 

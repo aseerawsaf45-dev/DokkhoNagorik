@@ -512,9 +512,9 @@ function ProfileView() {
             <section aria-labelledby="portfolio-h" className="p-6 sm:p-8 border-b border-ink/10">
               <div className="flex items-baseline justify-between gap-4">
                 <h2 id="portfolio-h" className="font-display text-[24px] font-semibold">
-                  Verified case studies
+                  Case studies
                 </h2>
-                <span className="text-[14px] text-ink-muted">Reviewed by a senior before publishing</span>
+                <span className="text-[14px] text-ink-muted">Problem, approach, result and links</span>
               </div>
               {categories.length > 2 && (
                 <div role="group" aria-label="Filter case studies by category" className="mt-4 flex flex-wrap gap-2">

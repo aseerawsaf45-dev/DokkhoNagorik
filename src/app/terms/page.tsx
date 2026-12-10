@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
@@ -52,20 +53,29 @@ export default function TermsOfServicePage() {
                 <p>
                   Businesses that post paid projects agree to set clear acceptance criteria and to fund
                   each milestone before work on it begins. When a milestone is approved, its funds are paid
-                  to the verified earner&apos;s chosen payout method.
+                  to the verified earner&apos;s chosen payout method. In the current prototype, escrow and
+                  payouts are simulated and no real money moves.
                 </p>
               </section>
 
               <section className="space-y-3">
                 <h2 className={h2}>4. Contact and disputes</h2>
                 <p>
-                  For support or to raise a milestone dispute, email{" "}
-                  <a
-                    href="mailto:support@dokkhonagorik.io"
-                    className="font-medium text-paddy underline-offset-4 hover:underline"
-                  >
-                    support@dokkhonagorik.io
-                  </a>
+                  For support or to raise a milestone dispute, {CONTACT_EMAIL ? (
+                    <>
+                      email{" "}
+                      <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-paddy underline-offset-4 hover:underline">
+                        {CONTACT_EMAIL}
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      contact the{" "}
+                      <Link href="/founders" className="font-medium text-paddy underline-offset-4 hover:underline">
+                        founding team
+                      </Link>
+                    </>
+                  )}
                   .
                 </p>
               </section>

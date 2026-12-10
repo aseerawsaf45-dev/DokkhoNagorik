@@ -13,7 +13,12 @@ export const metadata: Metadata = {
 };
 
 const shell = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
-const isPlaceholder = (s: string) => s.startsWith("[FILL IN");
+const filled = (s: string) => Boolean(s.trim()) && !s.startsWith("[FILL IN");
+// Until the founders write their own story, the page shows the mission (no invented biography).
+const story = filled(foundingStory)
+  ? foundingStory
+  : "We started DokkhoNagorik so that young people in Bangladesh can learn in-demand digital skills with a clear direction, prove them with work people can see, and turn them into a career.";
+const showLegend = founders.some((f) => filled(f.aura) || filled(f.fire));
 
 export default function FoundersPage() {
   return (
@@ -36,8 +41,8 @@ export default function FoundersPage() {
           <p data-reveal lang="bn" className="mt-4 font-display text-[22px] text-ink-soft">
             দক্ষ মানুষ, দক্ষ দেশ
           </p>
-          <p data-reveal className={`mx-auto mt-6 max-w-[62ch] text-[17px] leading-relaxed ${isPlaceholder(foundingStory) ? "text-shapla" : "text-ink-soft"}`}>
-            {foundingStory}
+          <p data-reveal className="mx-auto mt-6 max-w-[62ch] text-[17px] leading-relaxed text-ink-soft">
+            {story}
           </p>
         </header>
 
@@ -53,6 +58,7 @@ export default function FoundersPage() {
           <h2 id="legend-h" className="sr-only">
             What Aura and Fire mean
           </h2>
+          {showLegend && (
           <dl className="mx-auto grid max-w-[760px] gap-4 sm:grid-cols-2">
             <div className="glass rounded-2xl p-5">
               <dt className="relative z-[2] flex items-center gap-2 font-semibold">
@@ -67,6 +73,7 @@ export default function FoundersPage() {
               <dd className="relative z-[2] mt-1 text-[15px] text-ink-soft">What keeps them building DokkhoNagorik.</dd>
             </div>
           </dl>
+          )}
           <p className="mt-12 text-center">
             <Link
               href="/register"
@@ -105,22 +112,28 @@ function FounderCard({ f }: { f: Founder }) {
         {f.role} <span className="text-ink-muted">({f.short})</span>
       </p>
 
+      {(filled(f.aura) || filled(f.fire)) && (
       <dl className="relative z-[2] mt-6 grid w-full grid-cols-1 gap-3 text-left">
+        {filled(f.aura) && (
         <div className="rounded-2xl bg-haldi/15 px-4 py-3 ring-1 ring-inset ring-haldi/40">
           <dt className="flex items-center gap-1.5 text-[12.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">
             <Sparkles className="h-3.5 w-3.5 text-haldi" aria-hidden /> Aura
           </dt>
-          <dd className={`mt-0.5 font-display text-[22px] font-semibold ${isPlaceholder(f.aura) ? "text-[15px] text-shapla" : ""}`}>{f.aura}</dd>
+          <dd className="mt-0.5 font-display text-[22px] font-semibold">{f.aura}</dd>
         </div>
+        )}
+        {filled(f.fire) && (
         <div className="rounded-2xl bg-shapla/10 px-4 py-3 ring-1 ring-inset ring-shapla/30">
           <dt className="flex items-center gap-1.5 text-[12.5px] font-bold uppercase tracking-[0.12em] text-ink-muted">
             <Flame className="flame h-3.5 w-3.5 text-shapla" aria-hidden /> Fire
           </dt>
-          <dd className={`mt-0.5 text-[15.5px] leading-snug ${isPlaceholder(f.fire) ? "text-shapla" : "text-ink"}`}>{f.fire}</dd>
+          <dd className="mt-0.5 text-[15.5px] leading-snug text-ink">{f.fire}</dd>
         </div>
+        )}
       </dl>
+      )}
 
-      <p className={`relative z-[2] mt-5 text-left text-[15px] leading-relaxed ${isPlaceholder(f.bio) ? "text-shapla" : "text-ink-soft"}`}>{f.bio}</p>
+      {filled(f.bio) && <p className="relative z-[2] mt-5 text-left text-[15px] leading-relaxed text-ink-soft">{f.bio}</p>}
 
       <ul className="relative z-[2] mt-auto flex flex-wrap justify-center gap-1.5 pt-6">
         {f.focus.map((x) => (

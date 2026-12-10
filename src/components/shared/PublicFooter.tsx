@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/site";
 import React from "react";
 import Link from "next/link";
 
@@ -58,13 +59,15 @@ export function PublicFooter() {
               </span>
             </Link>
             <p className="mt-5 text-[15.5px] leading-relaxed text-field/70 max-w-[38ch]">
-              Skill checks, roadmaps and escrow-funded projects for designers and engineers in
-              Bangladesh.
+              AI-guided career matching, roadmaps, verifiable certificates and a CV that proves your
+              skills, built for Bangladesh.
             </p>
-            <a href="mailto:support@dokkhonagorik.io" className="footer-link mt-6 inline-block text-[15px] font-medium text-field">
-              support@dokkhonagorik.io
-            </a>
-            <p className="mt-2 text-[14px] text-field/55">Dhaka, Bangladesh</p>
+            {CONTACT_EMAIL && (
+              <a href={`mailto:${CONTACT_EMAIL}`} className="footer-link mt-6 inline-block text-[15px] font-medium text-field">
+                {CONTACT_EMAIL}
+              </a>
+            )}
+            <p className={`${CONTACT_EMAIL ? "mt-2" : "mt-6"} text-[14px] text-field/55`}>Dhaka, Bangladesh</p>
           </div>
 
           <nav aria-label="Footer" className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-10">
