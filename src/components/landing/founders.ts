@@ -4,44 +4,68 @@
 
 export type Founder = {
   name: string;
+  /** Founder or co-founder, as the team gave it. */
+  title: string;
+  /** Post in the company. */
   role: string;
-  short: string;
+  /** What they're responsible for. */
+  responsibilities: string[];
+  /** What they study. Empty if not given. */
+  field: string;
+  /** Year of study, as the team gave it. Empty if not given. */
+  year: string;
   /** "Aura": the one word the team would use for this person. */
   aura: string;
   /** "Fire": what drives them to build DokkhoNagorik. */
   fire: string;
   bio: string;
-  focus: string[];
   photo?: string;
 };
 
+// Titles from Rohan on 2026-12-10 (Rohan founder, the others co-founders). Posts and
+// responsibilities were proposed by Claude at Rohan's request: edit them freely. All three study at KUET
+// (Khulna University of Engineering & Technology).
+export const UNIVERSITY = "KUET";
+
+/** "Textile Engineering, final year, KUET" from whatever is filled in. */
+export function studyLine(f: Founder) {
+  const what = [f.field, f.year && (f.field ? f.year.toLowerCase() : f.year)].filter(Boolean).join(", ");
+  return what ? `${what}, ${UNIVERSITY}` : `${UNIVERSITY} student`;
+}
 export const founders: Founder[] = [
   {
-    name: "Rohan",
-    role: "Chief Executive Officer",
-    short: "CEO",
+    name: "K.I. Rohan",
+    title: "Founder",
+    role: "Chief Executive Officer (CEO)",
+    responsibilities: ["Vision and strategy", "Partnerships and funding", "Product direction", "Pitching and team lead"],
+    field: "",
+    year: "Third year",
     aura: "[FILL IN: one word]",
     fire: "[FILL IN: what drives Rohan, one sentence]",
-    bio: "[FILL IN: two or three sentences about Rohan's background and what they lead at DokkhoNagorik.]",
-    focus: ["Vision and partnerships", "Product direction", "Pitching"],
+    bio: "[FILL IN: two or three sentences about Rohan, in Rohan's own words.]",
   },
   {
-    name: "Aseer",
-    role: "Chief Technology Officer",
-    short: "CTO",
+    name: "Aseer Awsaf",
+    title: "Co-Founder",
+    role: "Chief Technology Officer (CTO)",
+    responsibilities: ["Platform and engineering", "AI features", "Data and security", "Roadmap content quality"],
+    field: "Textile Engineering",
+    year: "Final year",
     aura: "[FILL IN: one word]",
     fire: "[FILL IN: what drives Aseer, one sentence]",
-    bio: "[FILL IN: two or three sentences about Aseer's background and what they lead at DokkhoNagorik.]",
-    focus: ["Platform and AI", "Engineering", "Data and security"],
+    bio: "[FILL IN: two or three sentences about Aseer, in Aseer's own words.]",
   },
   {
-    name: "Druto",
-    role: "Chief Operating Officer",
-    short: "COO",
+    name: "A.K.M Rakin Rayeesh",
+    title: "Co-Founder",
+    role: "Chief Operating Officer (COO)",
+    responsibilities: ["Operations", "Learner and business community", "Outreach to universities and SMEs", "Research and impact"],
+    field: "Urban and Regional Planning",
+    // Year not confirmed yet (the team mentioned "Druto" in third year; check if that is Rakin).
+    year: "",
     aura: "[FILL IN: one word]",
-    fire: "[FILL IN: what drives Druto, one sentence]",
-    bio: "[FILL IN: two or three sentences about Druto's background and what they lead at DokkhoNagorik.]",
-    focus: ["Operations", "Learner and SME community", "Quality of reviews"],
+    fire: "[FILL IN: what drives Rakin, one sentence]",
+    bio: "[FILL IN: two or three sentences about Rakin, in Rakin's own words.]",
   },
 ];
 

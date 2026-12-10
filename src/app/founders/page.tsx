@@ -5,11 +5,11 @@ import { Flame, Sparkles } from "lucide-react";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import { LogoMark } from "@/components/shared/LogoMark";
-import { founders, foundingStory, type Founder } from "@/components/landing/founders";
+import { founders, foundingStory, studyLine, type Founder } from "@/components/landing/founders";
 
 export const metadata: Metadata = {
   title: "Founders",
-  description: "Meet the three founders building DokkhoNagorik, Bangladesh's AI-guided platform for digital career skills.",
+  description: "Meet the three KUET students building DokkhoNagorik, an AI-guided platform for digital career skills in Bangladesh.",
 };
 
 const shell = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
@@ -30,7 +30,7 @@ export default function FoundersPage() {
             <LogoMark animated className="mx-auto h-14 w-14 text-paddy" />
           </span>
           <p data-reveal className="mt-6 text-[14px] font-semibold uppercase tracking-[0.14em] text-paddy">
-            The founders
+            Founders
           </p>
           <h1
             data-reveal
@@ -108,9 +108,9 @@ function FounderCard({ f }: { f: Founder }) {
       </div>
 
       <h2 className="relative z-[2] mt-8 font-display type-semicondensed text-[34px] leading-none font-semibold">{f.name}</h2>
-      <p className="relative z-[2] mt-2 text-[15.5px] text-ink-soft">
-        {f.role} <span className="text-ink-muted">({f.short})</span>
-      </p>
+      <p className="relative z-[2] mt-3 inline-flex rounded-full bg-paddy px-3 py-1 text-[13px] font-semibold text-white">{f.title}</p>
+      <p className="relative z-[2] mt-3 text-[16px] font-semibold text-ink">{f.role}</p>
+      <p className="relative z-[2] mt-2 text-[15.5px] text-ink-soft">{studyLine(f)}</p>
 
       {(filled(f.aura) || filled(f.fire)) && (
       <dl className="relative z-[2] mt-6 grid w-full grid-cols-1 gap-3 text-left">
@@ -135,13 +135,17 @@ function FounderCard({ f }: { f: Founder }) {
 
       {filled(f.bio) && <p className="relative z-[2] mt-5 text-left text-[15px] leading-relaxed text-ink-soft">{f.bio}</p>}
 
-      <ul className="relative z-[2] mt-auto flex flex-wrap justify-center gap-1.5 pt-6">
-        {f.focus.map((x) => (
-          <li key={x} className="rounded-full bg-paddy-wash px-3 py-1 text-[13px] font-medium text-paddy-deep">
-            {x}
-          </li>
-        ))}
-      </ul>
+      <div className="relative z-[2] mt-auto w-full pt-6">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-muted">Responsible for</p>
+        <ul className="mt-2 flex flex-wrap justify-center gap-1.5">
+          {f.responsibilities.map((x) => (
+            <li key={x} className="rounded-full bg-paddy-wash px-3 py-1 text-[13px] font-medium text-paddy-deep">
+              {x}
+            </li>
+          ))}
+        </ul>
+      </div>
+
     </article>
   );
 }

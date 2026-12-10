@@ -8,6 +8,8 @@ import { useEffect } from "react";
  *   data-count="40"        count up when revealed (data-prefix, data-suffix, data-decimals)
  *   data-spine             roadmap progress line fills as its section scrolls past
  * New elements (route changes, filters) are picked up automatically.
+ * Revealed elements get a data-in attribute, not a class: React ignores extra attributes when it
+ * hydrates, but a changed className would be reported as a hydration mismatch.
  */
 export function MotionEngine() {
   useEffect(() => {
@@ -46,7 +48,7 @@ export function MotionEngine() {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
           const el = e.target as HTMLElement;
-          el.classList.add("is-in");
+          el.setAttribute("data-in", "");
           if (el.dataset.count !== undefined) runCount(el);
           el.querySelectorAll<HTMLElement>("[data-count]").forEach(runCount);
           io.unobserve(el);
@@ -57,8 +59,8 @@ export function MotionEngine() {
 
     let spineEls: HTMLElement[] = [];
     const scan = () => {
-      document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)").forEach((el) => {
-        if (reduce) el.classList.add("is-in");
+      document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in])").forEach((el) => {
+        if (reduce) el.setAttribute("data-in", "");
         else io.observe(el);
       });
       document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {

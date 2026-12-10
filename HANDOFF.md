@@ -12,7 +12,13 @@ Entered in the Little Hope AI competition (final stage, about 2 weeks left as of
 The founders want it to look like a national-level launch and be a **real prototype: nothing fake
 that doesn't work** (demo/test users are fine if clearly labelled).
 
-Founders: Rohan (CEO), Aseer (CTO), Druto (COO). Their bios are NOT written yet — never invent them.
+Team (all KUET, Khulna University of Engineering & Technology), as given by Rohan on 2026-12-10:
+- K.I. Rohan — Founder, CEO, third year (department not given)
+- Aseer Awsaf — Co-Founder, CTO, Textile Engineering, final year
+- A.K.M Rakin Rayeesh — Co-Founder, COO, Urban and Regional Planning (year not given; Rohan mentioned
+  "Druto" in third year — confirm whether Druto is Rakin)
+CEO/CTO/COO posts and responsibility lists were proposed by Claude at Rohan's request (edit in
+`src/components/landing/founders.ts`). Bios, "aura" and "fire" are NOT written yet — never invent them.
 
 ## Where things are
 
@@ -133,3 +139,4 @@ Restart the dev server after changing it.
 - 2026-12-10 Supabase org "Creative Academy" + project dokkhonagorik created, schema run, auth URLs set, URL in .env.local. Hosting: recommended staying on Vercel for the competition (Cloudflare needs the OpenNext adapter for Next.js server features).
 - 2026-12-10 Founder asked: speed, better survey, roadmap.sh ideas, Upwork-style account switching. Built: AccountMenu + RoleGate + business profiles (one account, three roles), visitors start signed out, honest earner/business setup (no invented ratings or sample text), survey opportunities step + `/learner/opportunities`, role/skill roadmap shelves + related roadmaps, `npm run fast`.
 - 2026-12-10 11 skill roadmaps added (`src/lib/roadmaps/skills/`, 106 topics, every link checked live; British Council, facebook.com/business, Upwork/Fiverr/Adobe pages failed checks and were left out). Survey: one-tap software skills (Office, Canva, CapCut, After Effects, AutoCAD, Revit…). Tested on the production build: visitor signed out, dashboards redirect to sign-in and back, roadmaps/topic panel/opportunities work; production pages load in under 0.04 s.
+- 2026-12-10 Founders and About pages show the real team (KUET, titles, posts, responsibilities). Scroll-reveal now marks elements with `data-in` instead of the `is-in` class (fixes the hydration warning on every page). Added `dokkho-fast` preview config (production build on 3010).
