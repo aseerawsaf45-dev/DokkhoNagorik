@@ -134,7 +134,7 @@ function CvView() {
       </p>
 
       <article
-        className="cv-sheet mt-6 bg-white px-8 py-10 sm:px-12 text-black shadow-sm ring-1 ring-ink/10"
+        className="cv-sheet theme-light mt-6 bg-white px-8 py-10 sm:px-12 text-black shadow-sm ring-1 ring-ink/10"
         style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
         aria-label={`CV of ${cv.name}`}
       >

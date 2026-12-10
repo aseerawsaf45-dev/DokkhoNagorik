@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { Menu, X } from "lucide-react";
 import { LogoMark } from "./LogoMark";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface PublicNavbarProps {
   /** Kept for backwards compatibility; no longer rendered. */
@@ -23,7 +24,7 @@ const links = [
 export function Wordmark({ tone = "ink" }: { tone?: "ink" | "field" }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <LogoMark className={`h-7 w-7 shrink-0 ${tone === "ink" ? "text-paddy" : "text-field"}`} />
+      <LogoMark animated={tone === "ink"} className={`h-7 w-7 shrink-0 ${tone === "ink" ? "text-paddy" : "text-field"}`} />
       <span
         className={`font-display type-semicondensed text-[22px] font-semibold tracking-[-0.01em] ${
           tone === "ink" ? "text-ink" : "text-field"
@@ -94,7 +95,7 @@ function NavbarInner({ pathname }: { pathname: string }) {
             : "mt-0 h-[72px] max-w-[1320px] px-2 sm:px-3 lg:px-7"
         }`}
       >
-        <Link href="/" aria-label="DokkhoNagorik home" className="relative z-[2] shrink-0 pl-2">
+        <Link href="/" aria-label="DokkhoNagorik home" className="logo-hover relative z-[2] shrink-0 pl-2">
           <Wordmark />
         </Link>
 
@@ -117,6 +118,7 @@ function NavbarInner({ pathname }: { pathname: string }) {
         </nav>
 
         <div className="relative z-[2] flex items-center gap-2">
+          <ThemeToggle />
           {workspaceHref ? (
             <Link
               href={workspaceHref}

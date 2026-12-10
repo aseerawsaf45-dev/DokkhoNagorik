@@ -37,6 +37,7 @@ const columns = [
       ["How it works", "/how-it-works"],
       ["Explore skills", "/explore-skills"],
       ["About", "/about"],
+      ["Founders", "/founders"],
       ["Privacy", "/privacy"],
       ["Terms", "/terms"],
     ],

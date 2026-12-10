@@ -7,6 +7,7 @@ import { CookieConsentBanner } from "@/components/shared/CookieConsentBanner";
 import { AmbientBackdrop, MotionEngine } from "@/components/motion/MotionEngine";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { Suspense } from "react";
+import { THEME_SCRIPT } from "@/lib/themeScript";
 
 const anek = Anek_Bangla({
   variable: "--font-anek",
@@ -67,6 +68,8 @@ export default function RootLayout({
       <head>
         {/* Arm reveal animations before first paint so content never flashes in, then hides. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('motion')" }} />
+        {/* Apply the saved or system colour theme before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body
         className={`${anek.variable} ${instrument.variable} ${jetbrainsMono.variable} antialiased min-h-screen text-ink`}

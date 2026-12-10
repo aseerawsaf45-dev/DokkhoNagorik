@@ -138,7 +138,7 @@ function CertificateView() {
 
       <article
         aria-label={`Certificate for ${currentUser.name}`}
-        className="certificate-print mt-6 rounded-[20px] bg-white p-3 ring-1 ring-ink/10 print:rounded-none print:ring-0"
+        className="certificate-print theme-light mt-6 rounded-[20px] bg-white p-3 ring-1 ring-ink/10 print:rounded-none print:ring-0"
       >
         <div className="rounded-[14px] border border-ink/15 px-6 py-10 sm:px-14 sm:py-14">
           <div className="flex items-center justify-between gap-4">

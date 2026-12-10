@@ -58,7 +58,7 @@ export function ShowcaseCard({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={item.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
-          <div className={`flex h-full w-full items-end bg-gradient-to-br ${GRADIENT[item.category] ?? GRADIENT.Frontend} p-5`}>
+          <div className={`theme-light flex h-full w-full items-end bg-gradient-to-br ${GRADIENT[item.category] ?? GRADIENT.Frontend} p-5`}>
             <span className="font-display type-condensed text-[34px] leading-none font-semibold text-white/90">{item.category}</span>
           </div>
         )}

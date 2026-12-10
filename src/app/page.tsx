@@ -465,7 +465,7 @@ export default function LandingPage() {
               </h2>
               <p data-reveal style={i(1)} className="mt-5 text-[16px] text-ink-soft leading-relaxed">
                 Want to know who&apos;s behind it?{" "}
-                <Link href="/about#founders-h" className="text-paddy font-medium underline underline-offset-4">
+                <Link href="/founders" className="text-paddy font-medium underline underline-offset-4">
                   Meet the founders
                 </Link>
                 .

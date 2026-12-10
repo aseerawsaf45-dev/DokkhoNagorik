@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { LogoMark } from "./LogoMark";
+import { ThemeToggle } from "./ThemeToggle";
 import {
   Compass,
   Map,
@@ -157,8 +158,8 @@ const navByRole: Record<SidebarProps["role"], NavSection[]> = {
 
 function Wordmark() {
   return (
-    <Link href="/" className="inline-flex items-center gap-2 font-display type-semicondensed text-[19px] font-semibold leading-none text-ink">
-      <LogoMark className="h-6 w-6 shrink-0 text-paddy" />
+    <Link href="/" className="logo-hover inline-flex items-center gap-2 font-display type-semicondensed text-[19px] font-semibold leading-none text-ink">
+      <LogoMark animated className="h-6 w-6 shrink-0 text-paddy" />
       DokkhoNagorik
     </Link>
   );
@@ -206,6 +207,7 @@ function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-40 flex h-14 items-center justify-between border-b border-ink/10 bg-white px-4">
         <Wordmark />
         <div className="flex items-center gap-1">
+          <ThemeToggle />
           <NotificationsLink unreadCount={unreadCount} />
           <button
             type="button"
@@ -283,6 +285,7 @@ function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
               <p className="truncate text-[14px] font-medium text-ink">{currentUser?.name}</p>
               <p className="truncate text-[12.5px] capitalize text-ink-muted">{currentUser?.role}</p>
             </div>
+            <ThemeToggle />
             <NotificationsLink unreadCount={unreadCount} />
           </div>
         </div>

@@ -173,7 +173,10 @@ export default function AboutPage() {
               The people building it
             </h2>
             <p data-reveal className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-ink-soft">
-              DokkhoNagorik is built by three founders.
+              DokkhoNagorik is built by three founders.{" "}
+              <Link href="/founders" className="font-semibold text-paddy underline underline-offset-4">
+                Meet them
+              </Link>
             </p>
             <ul className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
