@@ -47,6 +47,7 @@ const STORAGE_KEYS = {
   REVIEWS: "dokkhonagorik_reviews",
   TEAMS: "dokkhonagorik_teams",
   NOTIFICATIONS: "dokkhonagorik_notifications",
+  SAVED_PROJECTS: "dokkhonagorik_saved_projects",
   // Bump the version whenever seedData changes, so browsers holding older demo data reseed once.
   DEMO_SEEDED: "dokkhonagorik_seeded_v2"
 };
@@ -88,6 +89,7 @@ export type UserSlices = {
   applications?: ProjectApplication[];
   activeProjects?: ActiveProject[];
   transactions?: Transaction[];
+  savedProjects?: string[];
 };
 
 function upsertById<T extends { id: string }>(key: string, fallback: T[], incoming: T[] | undefined, owns: (x: T) => boolean) {
@@ -135,6 +137,7 @@ export function exportUserSlices(userId: string, scope: "private" | "public"): U
     applications: getItem<ProjectApplication[]>(STORAGE_KEYS.APPLICATIONS, initialApplications).filter((a) => a.earnerId === userId || a.businessId === userId),
     activeProjects: getItem<ActiveProject[]>(STORAGE_KEYS.ACTIVE_PROJECTS, initialActiveProjects).filter((a) => a.earnerId === userId || a.businessId === userId),
     transactions: getItem<Transaction[]>(STORAGE_KEYS.TRANSACTIONS, initialTransactions).filter((t) => t.userId === userId),
+    savedProjects: getItem<Record<string, string[]>>(STORAGE_KEYS.SAVED_PROJECTS, {})[userId] ?? [],
   };
 }
 
@@ -151,6 +154,12 @@ export function importUserSlices(s: UserSlices) {
   upsertById(STORAGE_KEYS.APPLICATIONS, initialApplications, s.applications, (a) => a.earnerId === id || a.businessId === id);
   upsertById(STORAGE_KEYS.ACTIVE_PROJECTS, initialActiveProjects, s.activeProjects, (a) => a.earnerId === id || a.businessId === id);
   upsertById(STORAGE_KEYS.TRANSACTIONS, initialTransactions, s.transactions, (t) => t.userId === id);
+  if (s.savedProjects) {
+    const saved = getItem<Record<string, string[]>>(STORAGE_KEYS.SAVED_PROJECTS, {});
+    if (s.savedProjects.length) saved[id] = s.savedProjects;
+    else delete saved[id];
+    setItem(STORAGE_KEYS.SAVED_PROJECTS, saved);
+  }
 }
 
 /** Forget a real account on this device (after signing out). */
@@ -167,6 +176,7 @@ export function removeUserSlices(userId: string) {
     applications: [],
     activeProjects: [],
     transactions: [],
+    savedProjects: [],
   });
   setItem(STORAGE_KEYS.USERS, getItem<User[]>(STORAGE_KEYS.USERS, initialUsers).filter((u) => u.id !== userId));
 }
@@ -443,6 +453,20 @@ export const mockStore = {
   // Project Applications
   getApplications(): ProjectApplication[] {
     return getItem<ProjectApplication[]>(STORAGE_KEYS.APPLICATIONS, initialApplications);
+  },
+
+  // Saved projects (like a job board's "save for later")
+  getSavedProjects(userId: string): string[] {
+    return getItem<Record<string, string[]>>(STORAGE_KEYS.SAVED_PROJECTS, {})[userId] ?? [];
+  },
+
+  toggleSavedProject(userId: string, projectId: string): boolean {
+    const saved = getItem<Record<string, string[]>>(STORAGE_KEYS.SAVED_PROJECTS, {});
+    const list = saved[userId] ?? [];
+    const on = !list.includes(projectId);
+    saved[userId] = on ? [...list, projectId] : list.filter((x) => x !== projectId);
+    setItem(STORAGE_KEYS.SAVED_PROJECTS, saved);
+    return on;
   },
 
   submitApplication(app: Omit<ProjectApplication, "id" | "status" | "appliedDate">): ProjectApplication {
