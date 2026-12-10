@@ -7,6 +7,8 @@ import { useApp } from "@/context/AppContext";
 import { Menu, X } from "lucide-react";
 import { LogoMark } from "./LogoMark";
 import { ThemeToggle } from "./ThemeToggle";
+import { AccountMenu } from "./AccountMenu";
+import { homeFor } from "@/lib/account";
 
 interface PublicNavbarProps {
   /** Kept for backwards compatibility; no longer rendered. */
@@ -69,15 +71,7 @@ function NavbarInner({ pathname }: { pathname: string }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const workspaceHref = currentUser
-    ? currentUser.role === "learner"
-      ? "/learner"
-      : currentUser.role === "earner"
-      ? "/earner"
-      : currentUser.role === "business"
-      ? "/business"
-      : "/admin"
-    : null;
+  const workspaceHref = currentUser ? homeFor(currentUser) : null;
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-3 sm:px-5 pointer-events-none">
@@ -120,12 +114,15 @@ function NavbarInner({ pathname }: { pathname: string }) {
         <div className="relative z-[2] flex items-center gap-2">
           <ThemeToggle />
           {workspaceHref ? (
-            <Link
-              href={workspaceHref}
-              className="press hidden sm:inline-flex whitespace-nowrap h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold text-field hover:bg-paddy-deep transition-colors"
-            >
-              Open {currentUser!.role} workspace
-            </Link>
+            <>
+              <Link
+                href={workspaceHref}
+                className="press hidden sm:inline-flex whitespace-nowrap h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold text-field hover:bg-paddy-deep transition-colors"
+              >
+                Go to dashboard
+              </Link>
+              <AccountMenu />
+            </>
           ) : (
             <div className="hidden sm:flex items-center gap-1">
               <Link href="/login" className="rounded-full px-4 py-2 text-[15px] font-medium text-ink-soft hover:text-ink">
@@ -172,7 +169,7 @@ function NavbarInner({ pathname }: { pathname: string }) {
                 href={workspaceHref}
                 className="col-span-2 inline-flex h-12 items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-field"
               >
-                Open workspace
+                Go to dashboard
               </Link>
             ) : (
               <>

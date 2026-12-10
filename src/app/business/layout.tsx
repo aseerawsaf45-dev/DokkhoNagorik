@@ -1,3 +1,4 @@
+import { RoleGate } from "@/components/shared/RoleGate";
 import { DashboardSidebar } from "@/components/shared/DashboardSidebar";
 
 export default function BusinessLayout({
@@ -6,6 +7,7 @@ export default function BusinessLayout({
   children: React.ReactNode;
 }) {
   return (
+    <RoleGate role="business">
     <div className="min-h-screen bg-field text-ink flex">
       <DashboardSidebar role="business" />
       <main className="flex-1 lg:pl-64 pt-14 lg:pt-0 flex flex-col min-h-screen">
@@ -14,5 +16,6 @@ export default function BusinessLayout({
         </div>
       </main>
     </div>
+    </RoleGate>
   );
 }

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import { PublicRoadmapView } from "@/components/roadmap/PublicRoadmapView";
-import { countTopics, getPublicRoadmap, publicRoadmaps, studyHours, weeksAt } from "@/lib/roadmaps";
+import { countTopics, getPublicRoadmap, publicRoadmaps, relatedRoadmaps, studyHours, weeksAt } from "@/lib/roadmaps";
 
 export function generateStaticParams() {
   return publicRoadmaps.map((r) => ({ slug: r.slug }));
@@ -36,6 +36,7 @@ async function RoadmapContent({ params }: { params: Promise<{ slug: string }> })
   const { slug } = await params;
   const roadmap = getPublicRoadmap(slug);
   if (!roadmap) notFound();
+  const related = relatedRoadmaps(roadmap);
 
   return (
     <>
@@ -66,8 +67,8 @@ async function RoadmapContent({ params }: { params: Promise<{ slug: string }> })
               [`${studyHours(roadmap.sections)} hours`, `of study, about ${weeksAt(studyHours(roadmap.sections))} weeks at 10 a week`],
               [`${countTopics(roadmap.sections)} topics`, `in ${roadmap.sections.length} stages`],
               [
-                `${roadmap.sections.filter((x) => x.project).length || 1} projects`,
-                "one per stage, the last reviewed before it goes on your profile",
+                `${roadmap.sections.filter((x) => x.project).length} project${roadmap.sections.filter((x) => x.project).length === 1 ? "" : "s"}`,
+                "to build for your portfolio",
               ],
             ].map(([v, l]) => (
               <div key={l}>
@@ -118,6 +119,26 @@ async function RoadmapContent({ params }: { params: Promise<{ slug: string }> })
         )}
 
         <PublicRoadmapView roadmap={roadmap} />
+
+        {related.length > 0 && (
+          <section className="mt-20">
+            <h2 className="font-display type-semicondensed text-[28px] font-semibold">Related roadmaps</h2>
+            <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((r) => (
+                <li key={r.slug}>
+                  <Link
+                    href={`/roadmaps/${r.slug}`}
+                    className="group flex h-full flex-col rounded-[18px] bg-white/80 p-5 ring-1 ring-ink/10 hover:bg-white hover:ring-paddy/40"
+                  >
+                    <span className="text-[12.5px] text-ink-muted">{r.kind === "skill" ? "Skill roadmap" : "Career roadmap"}</span>
+                    <span className="mt-1 text-[17px] font-semibold group-hover:text-paddy">{r.title}</span>
+                    <span className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-ink-soft">{r.summary}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
     </>
   );
 }

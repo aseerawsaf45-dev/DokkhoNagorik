@@ -9,6 +9,8 @@ export interface User {
   role: Role;
   hasEarnerProfile?: boolean;
   hasLearnerProfile?: boolean;
+  /** Set once the business profile is filled in. One account can hold all three roles, like Upwork. */
+  hasBusinessProfile?: boolean;
   createdAt: string;
   /** Real (Supabase) accounts: chosen public handle. Demo accounts use their email name. */
   handle?: string;
@@ -18,6 +20,16 @@ export interface User {
   remote?: boolean;
   /** Remote profiles: roadmap topics finished, counted on the owner's device. */
   remoteTopicsDone?: number;
+}
+
+export interface BusinessProfile {
+  userId: string;
+  companyName: string;
+  industry: string;
+  size: string;
+  location: string;
+  website?: string;
+  description: string;
 }
 
 export interface LearnerProfile {

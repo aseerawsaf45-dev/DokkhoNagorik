@@ -2,6 +2,7 @@ import {
   User,
   LearnerProfile,
   EarnerProfile,
+  BusinessProfile,
   Roadmap,
   LearningResource,
   PracticeProject,
@@ -48,6 +49,7 @@ const STORAGE_KEYS = {
   TEAMS: "dokkhonagorik_teams",
   NOTIFICATIONS: "dokkhonagorik_notifications",
   SAVED_PROJECTS: "dokkhonagorik_saved_projects",
+  BUSINESS_PROFILES: "dokkhonagorik_business_profiles",
   // Bump the version whenever seedData changes, so browsers holding older demo data reseed once.
   DEMO_SEEDED: "dokkhonagorik_seeded_v2"
 };
@@ -81,6 +83,7 @@ export type UserSlices = {
   user: User;
   learnerProfile?: LearnerProfile | null;
   earnerProfile?: EarnerProfile | null;
+  businessProfile?: BusinessProfile | null;
   roadmap?: Roadmap | null;
   portfolio?: PortfolioProject[];
   reviews?: Review[];
@@ -129,6 +132,7 @@ export function exportUserSlices(userId: string, scope: "private" | "public"): U
     user,
     learnerProfile: learner,
     earnerProfile: earner,
+    businessProfile: getItem<Record<string, BusinessProfile>>(STORAGE_KEYS.BUSINESS_PROFILES, {})[userId] ?? null,
     roadmap: getItem<Record<string, Roadmap>>(STORAGE_KEYS.ROADMAPS, initialRoadmaps)[userId] ?? null,
     portfolio,
     reviews,
@@ -146,6 +150,7 @@ export function importUserSlices(s: UserSlices) {
   upsertById<User>(STORAGE_KEYS.USERS, initialUsers, [s.user], (u) => u.id === id);
   setRecord(STORAGE_KEYS.LEARNER_PROFILES, initialLearnerProfiles, id, s.learnerProfile);
   setRecord(STORAGE_KEYS.EARNER_PROFILES, initialEarnerProfiles, id, s.earnerProfile);
+  setRecord(STORAGE_KEYS.BUSINESS_PROFILES, {}, id, s.businessProfile);
   setRecord(STORAGE_KEYS.ROADMAPS, initialRoadmaps, id, s.roadmap);
   upsertById(STORAGE_KEYS.PORTFOLIO_PROJECTS, initialPortfolioProjects, s.portfolio, (p) => p.userId === id);
   upsertById(STORAGE_KEYS.REVIEWS, initialReviews, s.reviews, (r) => r.toUserId === id);
@@ -168,6 +173,7 @@ export function removeUserSlices(userId: string) {
     user: { id: userId } as User,
     learnerProfile: null,
     earnerProfile: null,
+    businessProfile: null,
     roadmap: null,
     portfolio: [],
     reviews: [],
@@ -187,7 +193,7 @@ export function initializeMockStore(): void {
   const seeded = localStorage.getItem(STORAGE_KEYS.DEMO_SEEDED);
   if (!seeded) {
     setItem(STORAGE_KEYS.USERS, initialUsers);
-    setItem(STORAGE_KEYS.CURRENT_USER, initialUsers[0]); // default to learner
+    // Visitors start signed out. Demo accounts are one click away on the sign-in page.
     setItem(STORAGE_KEYS.LEARNER_PROFILES, initialLearnerProfiles);
     setItem(STORAGE_KEYS.EARNER_PROFILES, initialEarnerProfiles);
     setItem(STORAGE_KEYS.ROADMAPS, initialRoadmaps);
@@ -215,11 +221,41 @@ export const mockStore = {
 
   // Auth & Users
   getCurrentUser(): User | null {
-    return getItem<User | null>(STORAGE_KEYS.CURRENT_USER, initialUsers[0]);
+    return getItem<User | null>(STORAGE_KEYS.CURRENT_USER, null);
   },
 
   setCurrentUser(user: User): void {
     setItem(STORAGE_KEYS.CURRENT_USER, user);
+  },
+
+  /** Sign out on this device: nobody is the current user any more. */
+  clearCurrentUser(): void {
+    if (typeof window === "undefined") return;
+    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+    window.dispatchEvent(new Event(STORE_EVENT));
+  },
+
+  /** Save a changed user both as the current user and in the user list. */
+  updateUser(user: User): void {
+    const users = this.getUsers();
+    const i = users.findIndex((u) => u.id === user.id);
+    if (i >= 0) users[i] = user;
+    else users.push(user);
+    setItem(STORAGE_KEYS.USERS, users);
+    if (this.getCurrentUser()?.id === user.id) this.setCurrentUser(user);
+  },
+
+  // Business profile
+  getBusinessProfile(userId: string): BusinessProfile | null {
+    return getItem<Record<string, BusinessProfile>>(STORAGE_KEYS.BUSINESS_PROFILES, {})[userId] ?? null;
+  },
+
+  saveBusinessProfile(profile: BusinessProfile): void {
+    const rec = getItem<Record<string, BusinessProfile>>(STORAGE_KEYS.BUSINESS_PROFILES, {});
+    rec[profile.userId] = profile;
+    setItem(STORAGE_KEYS.BUSINESS_PROFILES, rec);
+    const user = this.getUsers().find((u) => u.id === profile.userId);
+    if (user) this.updateUser({ ...user, hasBusinessProfile: true });
   },
 
   getUsers(): User[] {

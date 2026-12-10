@@ -32,8 +32,11 @@ Founders: Rohan (CEO), Aseer (CTO), Druto (COO). Their bios are NOT written yet 
 | Round 1 – honesty | Done: real counts, demo-account activity, no invented stories/reviews/claims, simulated payments labelled |
 | Round 2 – AI | Code done: AI assistant + AI career adviser (Gemini). **Off until `GEMINI_API_KEY` is set** |
 | Launch polish | Done: founders page hides unfilled fields, contact email hidden until set, privacy/terms honest |
-| Round 3 – real accounts | Code done. Supabase project created and schema run (see below). **Waiting for the anon key in `.env.local`**, then end-to-end test |
+| Round 3 – real accounts | Working. Publishable key in `.env.local`. Founder signed up (handle `kirohan`), confirmed saved in `public_profiles` |
 | Upwork-style project feed | Done on `/earner/find-projects` |
+| One account, three roles (Upwork-style) | Done: avatar menu (`AccountMenu`) in the top bar and sidebar switches Learner / Earner / Business on one sign-in; unset roles open their setup form. Dashboards need sign-in (`RoleGate`); visitors start signed out |
+| Survey + opportunities | Done: blank form for new learners, new "Opportunities" step, results page `/learner/opportunities` |
+| Skill roadmaps (roadmap.sh-style) | Role vs skill roadmaps on `/roadmaps`, related roadmaps on each page; skill roadmap content in `src/lib/roadmaps/skills/` |
 
 Commits on the branch (newest first): see `git log --oneline`. Key ones: `1c6612e` project feed,
 `3d41ac3` real accounts, `484e1a9` launch polish, `84dbd2c` AI adviser, `4d6b373` honesty pass.
@@ -104,11 +107,17 @@ Restart the dev server after changing it.
 
 ## Next
 
-1. Founder pastes the anon/publishable key into `.env.local`; restart dev server; then test: sign-up, profile link, saving, sign-out/in, public profile from another browser.
+1. Test sign-out/in and the public profile from another browser with the founder's real account.
 2. Real ranking from `public_profiles` (function `realRanking()` exists, not yet on the ranking page).
 3. When deployed: add the live URL to Supabase Auth Site URL / Redirect URLs.
 4. Optional ideas from Upwork: profile title + hourly rate + availability on public profile,
    proposal tracking states, client "payment verified" history.
+
+## Speed
+
+- `npm run dev` builds each page the first time it's opened: 20–40 s per page on this PC, then ~0.2 s.
+  That's the "slow website". The live site (Vercel) and `npm run fast` (build + start on port 3010,
+  Claude preview config `dokkho-fast`) are production builds and load instantly.
 
 ## Testing notes
 
@@ -122,3 +131,5 @@ Restart the dev server after changing it.
 
 - 2026-12-10 Rounds 1–3 built; Upwork-style feed; this handoff file created.
 - 2026-12-10 Supabase org "Creative Academy" + project dokkhonagorik created, schema run, auth URLs set, URL in .env.local. Hosting: recommended staying on Vercel for the competition (Cloudflare needs the OpenNext adapter for Next.js server features).
+- 2026-12-10 Founder asked: speed, better survey, roadmap.sh ideas, Upwork-style account switching. Built: AccountMenu + RoleGate + business profiles (one account, three roles), visitors start signed out, honest earner/business setup (no invented ratings or sample text), survey opportunities step + `/learner/opportunities`, role/skill roadmap shelves + related roadmaps, `npm run fast`.
+- 2026-12-10 11 skill roadmaps added (`src/lib/roadmaps/skills/`, 106 topics, every link checked live; British Council, facebook.com/business, Upwork/Fiverr/Adobe pages failed checks and were left out). Survey: one-tap software skills (Office, Canva, CapCut, After Effects, AutoCAD, Revit…). Tested on the production build: visitor signed out, dashboards redirect to sign-in and back, roadmaps/topic panel/opportunities work; production pages load in under 0.04 s.

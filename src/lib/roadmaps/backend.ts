@@ -2,6 +2,8 @@ import type { PublicRoadmap } from "./types";
 
 export const backendRoadmap: PublicRoadmap = {
   slug: "backend",
+  kind: "role",
+  interests: ["Programming", "Engineering and Technical Skills"],
   title: "Backend engineer",
   bangla: "ব্যাকএন্ড",
   audience:

@@ -2,6 +2,7 @@
 
 import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { homeFor, safeNext } from "@/lib/account";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
@@ -50,10 +51,8 @@ export default function LoginPage() {
 
   const go = (user: User) => {
     setCurrentUser(user);
-    if (user.role === "learner") router.push(user.hasLearnerProfile ? "/learner" : "/onboarding/learner");
-    else if (user.role === "earner") router.push(user.hasEarnerProfile ? "/earner" : "/onboarding/earner");
-    else if (user.role === "business") router.push("/business");
-    else router.push("/admin");
+    // Back to the page that asked them to sign in, else their dashboard.
+    router.push(safeNext(new URLSearchParams(window.location.search).get("next")) ?? homeFor(user));
   };
 
   const handleLogin = async (e: React.FormEvent) => {

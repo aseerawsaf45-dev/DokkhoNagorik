@@ -48,8 +48,17 @@ export type RoadmapSection = {
   project?: StageProject;
 };
 
+/** role: a full path to a job. skill: one skill you can add to any path (like roadmap.sh's skill-based roadmaps). */
+export type RoadmapKind = "role" | "skill";
+
 export type PublicRoadmap = {
   slug: string;
+  /** Defaults to "role". */
+  kind?: RoadmapKind;
+  /** Shelf on the roadmaps page, e.g. "Design and media". */
+  group?: string;
+  /** Survey interests this roadmap serves, using the exact survey labels. */
+  interests?: string[];
   title: string;
   bangla: string;
   audience: string;

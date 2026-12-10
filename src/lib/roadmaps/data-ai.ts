@@ -2,6 +2,8 @@ import type { PublicRoadmap } from "./types";
 
 export const dataAiRoadmap: PublicRoadmap = {
   slug: "data-ai",
+  kind: "role",
+  interests: ["Data Analytics", "Research", "AI Tools"],
   title: "Data and AI engineer",
   bangla: "ডেটা ও এআই",
   audience:

@@ -6,6 +6,7 @@ import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { trackFor, type TrackKey } from "@/lib/engagement";
 import { LearnerProfile } from "@/types";
+import { DEVICES, WANTS, type Device, type Want } from "@/lib/opportunities";
 import { ArrowLeft, X } from "lucide-react";
 import confetti from "canvas-confetti";
 
@@ -17,7 +18,7 @@ type Level = "new" | "basics" | "built";
 const inputClass =
   "h-12 w-full rounded-xl bg-white px-4 text-[15px] text-ink ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy";
 
-const stepNames = ["Background", "Interest", "Scope", "Knowledge", "Review"];
+const stepNames = ["Background", "Interest", "Goals", "Opportunities", "Knowledge", "Review"];
 const TOTAL = stepNames.length;
 
 /** Stored `targetDomain` strings; each maps back to its track through `trackFor()`. */
@@ -50,14 +51,28 @@ const availableInterests = [
   "Programming",
   "UI/UX Design",
   "Graphic Design",
-  "Digital Marketing",
-  "Business and Entrepreneurship",
-  "Data Analytics",
-  "Content Writing",
   "Video Editing",
+  "Digital Marketing",
+  "Content Writing",
+  "Data Analytics",
+  "Office and Spreadsheets",
+  "AI Tools",
+  "English Communication",
+  "Freelancing",
+  "Business and Entrepreneurship",
   "Engineering and Technical Skills",
   "Finance",
   "Research",
+];
+
+/** Common software, one tap to add. Typed skills still work for anything not listed. */
+const SOFTWARE: { group: string; items: string[] }[] = [
+  { group: "Office", items: ["Microsoft Word", "Microsoft Excel", "PowerPoint", "Google Docs", "Google Sheets"] },
+  { group: "Design", items: ["Canva", "Figma", "Photoshop", "Illustrator"] },
+  { group: "Video", items: ["CapCut", "Premiere Pro", "After Effects", "DaVinci Resolve"] },
+  { group: "Engineering and 3D", items: ["AutoCAD", "Revit", "SketchUp", "SolidWorks", "Blender"] },
+  { group: "Code and data", items: ["VS Code", "Python", "SQL", "Power BI", "WordPress"] },
+  { group: "Marketing", items: ["Meta Business Suite", "Google Analytics", "ChatGPT or other AI tools"] },
 ];
 
 const subscribeNoop = () => () => {};
@@ -92,26 +107,26 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
   const [step, setStep] = useState(1);
   const [error, setError] = useState("");
 
-  const [ageRange, setAgeRange] = useState(initial?.ageRange ?? "21-25");
-  const [educationLevel, setEducationLevel] = useState(initial?.educationLevel ?? "Bachelor's Student");
-  const [occupation, setOccupation] = useState(initial?.occupation ?? "Undergraduate");
-  const [interests, setInterests] = useState<string[]>(initial?.interests ?? ["UI/UX Design", "Programming"]);
-  const [track, setTrack] = useState<TrackKey>(initial ? trackFor(initial.targetDomain) : "ui-ux");
+  // A new learner starts with a blank form: nothing is answered for them.
+  const [ageRange, setAgeRange] = useState(initial?.ageRange ?? "");
+  const [educationLevel, setEducationLevel] = useState(initial?.educationLevel ?? "");
+  const [occupation, setOccupation] = useState(initial?.occupation ?? "");
+  const [interests, setInterests] = useState<string[]>(initial?.interests ?? []);
+  const [track, setTrack] = useState<TrackKey | null>(initial ? trackFor(initial.targetDomain) : null);
+  const savedWants = initialGoals.filter((g) => g.startsWith("Want: ")).map((g) => g.slice(6) as Want);
+  // New learners get every kind of opportunity switched on; they can untick what they don't want.
+  const [wants, setWants] = useState<Want[]>(initial && savedWants.length ? savedWants : WANTS.map((w) => w.value));
+  const [device, setDevice] = useState<Device>(readGoal<Device>(initialGoals, "Device", ["phone", "computer", "both"], "both"));
   const [scope, setScope] = useState<Scope>(readGoal<Scope>(initialGoals, "Scope", ["freelance", "job", "business"], "freelance"));
   const [clients, setClients] = useState<Clients>(readGoal<Clients>(initialGoals, "Clients", ["local", "international", "both"], "local"));
   const [hoursPerWeek, setHoursPerWeek] = useState(initial?.hoursPerWeek ?? 15);
   const [budgetPreference, setBudgetPreference] = useState<"free" | "flexible">(initial?.budgetPreference ?? "free");
   const [level, setLevel] = useState<Level>(readGoal<Level>(initialGoals, "Level", ["new", "basics", "built"], "basics"));
-  const [skills, setSkills] = useState<{ name: string; level: SkillLevel }[]>(
-    initial?.skills ?? [
-      { name: "Figma", level: "Intermediate" },
-      { name: "HTML & CSS", level: "Beginner" },
-    ]
-  );
+  const [skills, setSkills] = useState<{ name: string; level: SkillLevel }[]>(initial?.skills ?? []);
   const [newSkill, setNewSkill] = useState("");
   const learningFormat = initial?.learningFormat ?? "Project-based & Hands-on";
 
-  const trackInfo = TRACKS.find((t) => t.key === track)!;
+  const trackInfo = TRACKS.find((t) => t.key === track) ?? TRACKS[0];
   const scopeInfo = SCOPES.find((s) => s.value === scope)!;
   const clientsInfo = CLIENTS.find((c) => c.value === clients)!;
   const levelInfo = LEVELS.find((l) => l.value === level)!;
@@ -132,9 +147,19 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
     setNewSkill("");
   };
 
+  const toggleWant = (w: Want) => setWants((ws) => (ws.includes(w) ? ws.filter((x) => x !== w) : [...ws, w]));
+
   const next = () => {
-    if (step === 2 && interests.length === 0) {
-      setError("Pick at least one field that interests you.");
+    if (step === 1 && (!ageRange || !educationLevel)) {
+      setError("Choose your age range and education.");
+      return;
+    }
+    if (step === 2 && !track) {
+      setError("Choose the track your main roadmap will follow.");
+      return;
+    }
+    if (step === 4 && wants.length === 0) {
+      setError("Pick at least one kind of opportunity.");
       return;
     }
     setError("");
@@ -143,7 +168,7 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
 
   const handleFinish = () => {
     if (!currentUser) return;
-    const keep = initialGoals.filter((g) => !/^(Scope|Clients|Level): /.test(g) && !SCOPES.some((s) => s.goal === g));
+    const keep = initialGoals.filter((g) => !/^(Scope|Clients|Level|Want|Device): /.test(g) && !SCOPES.some((s) => s.goal === g));
     const profile: LearnerProfile = {
       userId: currentUser.id,
       ageRange,
@@ -151,7 +176,15 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
       occupation,
       interests,
       skills,
-      goals: [scopeInfo.goal, `Scope: ${scope}`, `Clients: ${clients}`, `Level: ${level}`, ...keep],
+      goals: [
+        scopeInfo.goal,
+        `Scope: ${scope}`,
+        `Clients: ${clients}`,
+        `Level: ${level}`,
+        `Device: ${device}`,
+        ...wants.map((w) => `Want: ${w}`),
+        ...keep,
+      ],
       hoursPerWeek,
       learningFormat,
       budgetPreference,
@@ -161,7 +194,7 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
     refreshData();
     confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
     setTimeout(() => {
-      router.push("/learner/careers");
+      router.push("/learner/opportunities");
     }, 1200);
   };
 
@@ -219,7 +252,10 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
                 <label htmlFor="ob-age" className="block text-[14px] font-medium text-ink mb-2">
                   Age range
                 </label>
-                <select id="ob-age" value={ageRange} onChange={(e) => setAgeRange(e.target.value)} className={inputClass}>
+                <select id="ob-age" value={ageRange} onChange={(e) => { setError(""); setAgeRange(e.target.value); }} className={inputClass}>
+                  <option value="" disabled>
+                    Choose
+                  </option>
                   <option value="Under 18">Under 18</option>
                   <option value="18-20">18–20</option>
                   <option value="21-25">21–25</option>
@@ -235,9 +271,15 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
                 <select
                   id="ob-edu"
                   value={educationLevel}
-                  onChange={(e) => setEducationLevel(e.target.value)}
+                  onChange={(e) => {
+                    setError("");
+                    setEducationLevel(e.target.value);
+                  }}
                   className={inputClass}
                 >
+                  <option value="" disabled>
+                    Choose
+                  </option>
                   <option value="High School">SSC or HSC</option>
                   <option value="Bachelor's Student">Studying for a bachelor&apos;s</option>
                   <option value="Fresh Graduate">Recent graduate</option>
@@ -248,7 +290,7 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
 
               <div>
                 <label htmlFor="ob-occupation" className="block text-[14px] font-medium text-ink mb-2">
-                  What do you do now
+                  What do you do now <span className="font-normal text-ink-muted">(optional)</span>
                 </label>
                 <input
                   id="ob-occupation"
@@ -285,7 +327,10 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
                         name="track"
                         value={t.key}
                         checked={track === t.key}
-                        onChange={() => setTrack(t.key)}
+                        onChange={() => {
+                          setError("");
+                          setTrack(t.key);
+                        }}
                         className="mt-1 h-4 w-4 shrink-0 accent-paddy"
                       />
                       <span>
@@ -421,8 +466,62 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
             </div>
           )}
 
-          {/* Step 4: Knowledge */}
+          {/* Step 4: Opportunities */}
           {step === 4 && (
+            <div className="space-y-7">
+              <div>
+                <h1 className={heading}>Which opportunities do you want</h1>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+                  Everything is on to start, so you see the most ways to learn. Untick what you don&apos;t need.
+                </p>
+              </div>
+              <fieldset>
+                <legend className={legendClass}>Show me</legend>
+                <div className="space-y-2">
+                  {WANTS.map((w) => (
+                    <label key={w.value} className={radioCard(wants.includes(w.value))}>
+                      <input
+                        type="checkbox"
+                        checked={wants.includes(w.value)}
+                        onChange={() => {
+                          setError("");
+                          toggleWant(w.value);
+                        }}
+                        className="mt-1 h-4 w-4 shrink-0 accent-paddy"
+                      />
+                      <span>
+                        <span className="block text-[15px] font-semibold text-ink">{w.label}</span>
+                        <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-soft">{w.hint}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className={legendClass}>I&apos;ll mostly learn on</legend>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {DEVICES.map((d) => (
+                    <label key={d.value} className={radioCard(device === d.value)}>
+                      <input
+                        type="radio"
+                        name="device"
+                        checked={device === d.value}
+                        onChange={() => setDevice(d.value)}
+                        className="mt-1 h-4 w-4 shrink-0 accent-paddy"
+                      />
+                      <span className="text-[15px] font-medium text-ink">{d.label}</span>
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-2 text-[13px] text-ink-muted">
+                  You can start most roadmaps on a phone. Coding, design and video editing need a computer later on.
+                </p>
+              </fieldset>
+            </div>
+          )}
+
+          {/* Step 5: Knowledge */}
+          {step === 5 && (
             <div className="space-y-7">
               <div>
                 <h1 className={heading}>What do you already know</h1>
@@ -491,9 +590,45 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
                   <p className="text-[14px] text-ink-muted">No skills yet. That&apos;s fine if you&apos;re new.</p>
                 )}
 
-                <div className="mt-4">
+                <div className="mt-5">
+                  <p className="text-[14px] font-medium text-ink">Software you can use</p>
+                  <p className="mt-0.5 text-[13px] text-ink-muted">Tap to add or remove. Set your level in the list above.</p>
+                  <div className="mt-3 space-y-3">
+                    {SOFTWARE.map((g) => (
+                      <div key={g.group}>
+                        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-muted">{g.group}</p>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {g.items.map((name) => {
+                            const has = skills.some((sk) => sk.name.toLowerCase() === name.toLowerCase());
+                            return (
+                              <button
+                                key={name}
+                                type="button"
+                                aria-pressed={has}
+                                onClick={() =>
+                                  setSkills(
+                                    has
+                                      ? skills.filter((sk) => sk.name.toLowerCase() !== name.toLowerCase())
+                                      : [...skills, { name, level: "Beginner" }]
+                                  )
+                                }
+                                className={`rounded-full px-3 py-1.5 text-[13.5px] ring-1 ring-inset transition-colors ${
+                                  has ? "bg-paddy text-white ring-paddy" : "bg-white/70 text-ink-soft ring-ink/15 hover:bg-white"
+                                }`}
+                              >
+                                {has ? "✓ " : "+ "}
+                                {name}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-5">
                   <label htmlFor="ob-new-skill" className="block text-[14px] font-medium text-ink mb-2">
-                    Add a skill
+                    Add another skill
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -523,8 +658,8 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
             </div>
           )}
 
-          {/* Step 5: Review */}
-          {step === 5 && (
+          {/* Step 6: Review */}
+          {step === 6 && (
             <div className="space-y-5">
               <div>
                 <h1 className={heading}>Check your answers</h1>
@@ -540,6 +675,8 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
                   ["Goal", scopeInfo.label],
                   ["Clients", clientsInfo.label],
                   ["Pace", `${hoursPerWeek} hours a week`],
+                  ["Opportunities", WANTS.filter((w) => wants.includes(w.value)).map((w) => w.label).join(", ")],
+                  ["Learning on", DEVICES.find((d) => d.value === device)!.label],
                   ["Level", levelInfo.label],
                   ["Skills", skills.map((s) => s.name).join(", ") || "None yet"],
                 ].map(([k, v]) => (
@@ -550,6 +687,12 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
                 ))}
               </dl>
             </div>
+          )}
+
+          {error && step !== 2 && (
+            <p role="alert" className="mt-6 text-[13.5px] font-medium text-shapla">
+              {error}
+            </p>
           )}
 
           {/* Step navigation */}

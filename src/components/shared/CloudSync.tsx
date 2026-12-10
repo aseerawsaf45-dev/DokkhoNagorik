@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { homeFor } from "@/lib/account";
 import { useApp } from "@/context/AppContext";
 import { mockStore, STORE_EVENT } from "@/lib/mockStore";
 import { ENGAGEMENT_EVENT } from "@/lib/engagement";
@@ -49,8 +50,7 @@ export function CloudSync() {
           if (cancelled) return;
           setCurrentUser(user);
           if (window.location.pathname === "/login" || window.location.pathname === "/register") {
-            const onboard = user.role === "learner" ? !user.hasLearnerProfile : user.role === "earner" ? !user.hasEarnerProfile : false;
-            router.push(onboard ? `/onboarding/${user.role}` : `/${user.role}`);
+            router.push(homeFor(user));
           }
         } catch (e) {
           console.error("Couldn't load your account", e);
@@ -59,7 +59,7 @@ export function CloudSync() {
         // Signed out elsewhere or the session expired: don't leave their data on this device.
         forgetLocally(local.id);
         if (!cancelled) {
-          setCurrentUser(mockStore.getCurrentUser()!);
+          setCurrentUser(null);
           router.push("/login?expired=1");
         }
       }

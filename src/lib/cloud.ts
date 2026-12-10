@@ -10,7 +10,6 @@
 
 import { createClient, type SupabaseClient, type User as AuthUser } from "@supabase/supabase-js";
 import type { User } from "@/types";
-import { initialUsers } from "@/lib/seedData";
 import {
   exportUserSlices,
   importUserSlices,
@@ -268,7 +267,7 @@ export function forgetLocally(userId: string) {
   importEngagement(userId, null);
   importShowcase(userId, null);
   writeProgress({});
-  mockStore.setCurrentUser(initialUsers[0]);
+  mockStore.clearCurrentUser();
 }
 
 export async function signOut(): Promise<void> {

@@ -2,6 +2,8 @@ import type { PublicRoadmap } from "./types";
 
 export const uiUxRoadmap: PublicRoadmap = {
   slug: "ui-ux",
+  kind: "role",
+  interests: ["UI/UX Design", "Graphic Design"],
   title: "UI/UX and product designer",
   bangla: "ডিজাইন",
   audience:

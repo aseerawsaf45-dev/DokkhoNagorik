@@ -7,6 +7,7 @@ import { useApp } from "@/context/AppContext";
 import { LogoMark } from "./LogoMark";
 import { ThemeToggle } from "./ThemeToggle";
 import { AccountStatus } from "./AccountStatus";
+import { AccountMenu } from "./AccountMenu";
 import {
   Compass,
   Map,
@@ -35,6 +36,7 @@ import {
   FileText,
   Trophy,
   ThumbsUp,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
@@ -66,6 +68,7 @@ const learnerNav: NavSection[] = [
     items: [
       { label: "Overview", href: "/learner", icon: LayoutDashboard },
       { label: "Your plan", href: "/learner/plan", icon: Route },
+      { label: "Opportunities", href: "/learner/opportunities", icon: Sparkles },
       { label: "Careers", href: "/learner/careers", icon: Target },
       { label: "Timeline", href: "/learner/timeline", icon: CalendarDays },
       { label: "Roadmap", href: "/learner/roadmap", icon: Map },
@@ -197,7 +200,7 @@ function SidebarWithPath({ role }: SidebarProps) {
 }
 
 function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
-  const { currentUser, unreadCount } = useApp();
+  const { unreadCount } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const sections = navByRole[role];
@@ -210,6 +213,7 @@ function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
         <div className="flex items-center gap-1">
           <ThemeToggle />
           <NotificationsLink unreadCount={unreadCount} />
+          <AccountMenu />
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -278,13 +282,9 @@ function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
         </nav>
 
         <div className="border-t border-ink/10 p-3">
-          <div className="flex items-center gap-3 px-2 py-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-paddy-wash text-[13px] font-semibold text-paddy-deep">
-              {currentUser?.name?.charAt(0) || "U"}
-            </div>
+          <div className="flex items-center gap-1">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[14px] font-medium text-ink">{currentUser?.name}</p>
-              <p className="truncate text-[12.5px] capitalize text-ink-muted">{currentUser?.role}</p>
+              <AccountMenu variant="sidebar" />
             </div>
             <ThemeToggle />
             <NotificationsLink unreadCount={unreadCount} />
