@@ -1,0 +1,124 @@
+# DokkhoNagorik — handoff for any Claude session or account
+
+Read this first. Keep it current: after every commit, merge, decision or setup step, update the
+"Live state", "Decisions" and "Next" sections and add a line to the log at the bottom.
+
+## Mission
+
+DokkhoNagorik (দক্ষ নাগরিক, "skilled citizen") helps students, graduates and career switchers in
+Bangladesh learn in-demand digital skills with a clear direction, prove them, and build a career.
+Skill development is the main product; paid projects from small businesses (SME) are a bonus.
+Entered in the Little Hope AI competition (final stage, about 2 weeks left as of 2026-12-10).
+The founders want it to look like a national-level launch and be a **real prototype: nothing fake
+that doesn't work** (demo/test users are fine if clearly labelled).
+
+Founders: Rohan (CEO), Aseer (CTO), Druto (COO). Their bios are NOT written yet — never invent them.
+
+## Where things are
+
+- Repo: `D:\Claude\DokkhoNagorik`, remote github.com/aseerawsaf45-dev/DokkhoNagorik
+- Work branch: `feature/skills-first-front-page` — **local only. Do not push until the founders say so.**
+- Live site (older version, from main): dokkhonagorik.vercel.app (Vercel)
+- Stack: Next.js 16.4 (App Router, Turbopack, `cacheComponents: true`), React 19, TypeScript, Tailwind v4
+- Run: `npm install`, `npm run dev` (the Claude preview config calls it `dokkho-web` on port 3010;
+  production check `dokkho-prod` = `npm run start -p 3011` after `npx next build`)
+- Secrets: `.env.local` (git-ignored). Never commit it, never paste keys into chat.
+
+## Live state (2026-12-10)
+
+| Area | State |
+|---|---|
+| Front page, learner journey, profile, earner side, polish | Done (rounds of the original 5-step plan) |
+| Round 1 – honesty | Done: real counts, demo-account activity, no invented stories/reviews/claims, simulated payments labelled |
+| Round 2 – AI | Code done: AI assistant + AI career adviser (Gemini). **Off until `GEMINI_API_KEY` is set** |
+| Launch polish | Done: founders page hides unfilled fields, contact email hidden until set, privacy/terms honest |
+| Round 3 – real accounts | Code done. Supabase project created and schema run (see below). **Waiting for the anon key in `.env.local`**, then end-to-end test |
+| Upwork-style project feed | Done on `/earner/find-projects` |
+
+Commits on the branch (newest first): see `git log --oneline`. Key ones: `1c6612e` project feed,
+`3d41ac3` real accounts, `484e1a9` launch polish, `84dbd2c` AI adviser, `4d6b373` honesty pass.
+
+## How it works (architecture)
+
+- Every page reads a browser store: `src/lib/mockStore.ts` (users, profiles, portfolio, projects…),
+  `src/lib/engagement.ts` (quizzes, exams, certificates, badges, streaks), `src/lib/showcase.ts`
+  (showcase + challenges), roadmap progress in `localStorage` keys `dn-roadmap:<track>`.
+- **Demo accounts** (`*@dokkhonagorik.demo`, password demo1234) live only in the browser. Seed data:
+  `src/lib/seedData.ts`. The role switcher pill switches between them.
+- **Real accounts** (`src/lib/cloud.ts`, `src/components/shared/CloudSync.tsx`): Supabase email +
+  password auth. On sign-in the person's data is loaded into the browser store; any change is saved
+  back ~1.5 s later. Tables (see `supabase/schema.sql`):
+  - `user_state` — one private JSON per user (owner-only row-level security)
+  - `public_profiles` — handle + public bundle (anyone reads, owner writes). Used by `/u/<handle>` and
+    `/u/<handle>/cv` on other devices (`useRemoteProfile`). Never contains email or ID documents.
+- Profile links: `handleFor(user)` in `src/lib/handle.ts` (real accounts: chosen handle; demo: email name).
+- AI: `src/lib/gemini.ts`, `/api/assistant` (streaming chat), `/api/career-advice` (JSON advice).
+  Default model alias `gemini-flash-latest`. Assistant facts in `src/lib/assistantPrompt.ts` must only
+  describe features that really exist.
+
+## Supabase (set up 2026-12-10)
+
+- Organization **Creative Academy** (free plan) — the founders will put more projects in it (e.g. English Fear).
+- Project **dokkhonagorik**, ref `rtitnfjuejymzzesdkuw`, URL `https://rtitnfjuejymzzesdkuw.supabase.co`,
+  region Northeast Asia (Seoul, ap-northeast-2). The dashboard's region list wouldn't scroll to Singapore,
+  so "Asia-Pacific" picked Seoul; fine for the prototype (moving means a new project).
+- Created with "grant API access automatically" OFF and Data API ON, so `schema.sql` grants table access explicitly.
+- `supabase/schema.sql` run 2026-12-10: Success. Checked: both tables RLS on, 4 policies each, anon can read
+  public_profiles but not user_state. Demo handles reserved in the policies too.
+- Auth > URL Configuration: Site URL `http://localhost:3010`, redirect `http://localhost:3010/**`.
+  Add the live URL (e.g. `https://dokkhonagorik.vercel.app` and `/**`) when deploying.
+- Email confirmation: Supabase default (on). Built-in email sends only a few per hour.
+- Known limit: users write their own `points` in public_profiles, so a determined user could fake their
+  ranking. Fine for the prototype; move points to a server-side function before real rankings matter.
+- The database password was generated by Supabase and not stored; reset it in Project Settings > Database if ever needed.
+
+## Environment variables (`.env.local`)
+
+| Name | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Real accounts. Anon/publishable key only — never the service_role key |
+| `GEMINI_API_KEY` (+ optional `GEMINI_MODEL`) | AI assistant and career adviser |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Contact address in footer/privacy/terms (hidden until set) |
+| `NEXT_PUBLIC_SITE_URL` | Base URL for sitemap/robots/OG |
+
+Restart the dev server after changing it.
+
+## Decisions (keep to these)
+
+- Honesty first: no invented numbers, users, testimonials, partners, review times or "first in
+  Bangladesh" claims. Anything simulated (payments, escrow, ID review, demo peers) is labelled.
+- Never write founder bios, Aura/Fire lines or the founding story — the founders supply them in
+  `src/components/landing/founders.ts`; `[FILL IN…]` fields stay hidden on the page.
+- Career ranking is a transparent scoring formula (`src/lib/careers.ts`); the AI explains it.
+- Dark mode: `html.dark` overrides tokens; `bg-ink` bands are re-scoped so they stay dark;
+  `.theme-light` forces light. Glass blur is opt-in via `.glass-blur`.
+- No `Date.now()` during client render (hydration); use `useSyncExternalStore` patterns already in the code.
+- Commit messages end with the co-author line the session gives. Push only with the founders' OK.
+
+## Waiting on the founders
+
+- Founder details: full names, role text, background, Aura word, Fire line, optional photos; founding
+  story (3–4 sentences); team name; real contact email; whether dokkhonagorik.io is theirs.
+- Gemini API key in `.env.local`.
+- Decision: push the branch / merge to main; hosting (Vercel now; Cloudflare considered 2026-12-10).
+
+## Next
+
+1. Founder pastes the anon/publishable key into `.env.local`; restart dev server; then test: sign-up, profile link, saving, sign-out/in, public profile from another browser.
+2. Real ranking from `public_profiles` (function `realRanking()` exists, not yet on the ranking page).
+3. When deployed: add the live URL to Supabase Auth Site URL / Redirect URLs.
+4. Optional ideas from Upwork: profile title + hourly rate + availability on public profile,
+   proposal tracking states, client "payment verified" history.
+
+## Testing notes
+
+- Use a background browser tab for checks; the founders watch the main preview tab.
+- Background tabs throttle animations: screenshots can catch logos/heroes mid-animation.
+- `npx tsc --noEmit`, `npx eslint <files>`, `npx next build` must pass before committing.
+- Supabase SQL editor: typing/pasting large text can fail in automation; setting the Monaco model
+  value (`monaco.editor.getModels()[0].setValue(...)`) works (learned on English Hater).
+
+## Log
+
+- 2026-12-10 Rounds 1–3 built; Upwork-style feed; this handoff file created.
+- 2026-12-10 Supabase org "Creative Academy" + project dokkhonagorik created, schema run, auth URLs set, URL in .env.local. Hosting: recommended staying on Vercel for the competition (Cloudflare needs the OpenNext adapter for Next.js server features).

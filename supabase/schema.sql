@@ -29,6 +29,13 @@ alter table public.user_state      add  constraint user_state_size      check (p
 alter table public.public_profiles drop constraint if exists public_profiles_size;
 alter table public.public_profiles add  constraint public_profiles_size check (pg_column_size(bundle) < 500000);
 
+-- Let the website's API roles reach the tables (row-level security below still decides which rows).
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.user_state to authenticated;
+grant select on public.public_profiles to anon, authenticated;
+grant insert, update, delete on public.public_profiles to authenticated;
+revoke all on public.user_state from anon;
+
 alter table public.user_state      enable row level security;
 alter table public.public_profiles enable row level security;
 
@@ -46,8 +53,9 @@ drop policy if exists "profiles: owner insert"    on public.public_profiles;
 drop policy if exists "profiles: owner update"    on public.public_profiles;
 drop policy if exists "profiles: owner delete"    on public.public_profiles;
 create policy "profiles: anyone can read" on public.public_profiles for select to anon, authenticated using (true);
-create policy "profiles: owner insert"    on public.public_profiles for insert to authenticated with check ((select auth.uid()) = user_id);
-create policy "profiles: owner update"    on public.public_profiles for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+-- Demo handles are reserved, so a real account can't pose as a demo person.
+create policy "profiles: owner insert"    on public.public_profiles for insert to authenticated with check ((select auth.uid()) = user_id and handle not in ('learner','nafisa','rifat','earner','maliha','arif','business','organic','admin','tanvir-ahmed','sabbir-hossain'));
+create policy "profiles: owner update"    on public.public_profiles for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id and handle not in ('learner','nafisa','rifat','earner','maliha','arif','business','organic','admin','tanvir-ahmed','sabbir-hossain'));
 create policy "profiles: owner delete"    on public.public_profiles for delete to authenticated using ((select auth.uid()) = user_id);
 
 -- Handles the demo accounts already use, so a real account can't take them.
