@@ -38,12 +38,12 @@ export function DemoRoleSwitcher() {
   ];
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 text-ink">
+    <div className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-50 text-ink">
       <div className="relative">
         {isOpen && (
           <div
             id="demo-role-panel"
-            className="glass-strong absolute bottom-14 right-0 w-[min(320px,calc(100vw-32px))] rounded-[22px] p-4"
+            className="glass-strong glass-blur absolute bottom-12 right-0 w-[min(320px,calc(100vw-32px))] rounded-[22px] p-4"
           >
             <div className="relative z-[2]">
               <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-ink/10">
@@ -105,11 +105,11 @@ export function DemoRoleSwitcher() {
           onClick={() => setIsOpen(!isOpen)}
           aria-expanded={isOpen}
           aria-controls="demo-role-panel"
-          className="glass-dark glass-button inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-medium"
+          className="glass-dark glass-blur glass-button inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium"
         >
           <span className="relative z-[2] inline-flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-haldi" aria-hidden />
-            <span className="capitalize">{currentUser.role} view</span>
+            <span className="capitalize">{currentUser.role}<span className="hidden sm:inline"> view</span></span>
             <ChevronDown
               className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
               aria-hidden

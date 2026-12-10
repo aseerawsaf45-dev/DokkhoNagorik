@@ -88,8 +88,7 @@ export default function LandingPage() {
           bulgeStrength={0.6}
           glowRadius={160}
           baseOpacity={0.45}
-          waveAmplitude={2}
-          sparkle
+          waveAmplitude={0}
           lightMode
           opacity={0.5}
         />

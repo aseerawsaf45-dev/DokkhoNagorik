@@ -91,7 +91,7 @@ function NavbarInner({ pathname }: { pathname: string }) {
       <div
         className={`pointer-events-auto mx-auto flex items-center justify-between gap-6 rounded-full transition-[max-width,height,margin,padding,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           scrolled || open
-            ? "glass-strong mt-3 h-[60px] max-w-[1180px] px-4 sm:px-6"
+            ? "glass-strong glass-blur mt-3 h-[60px] max-w-[1180px] px-4 sm:px-6"
             : "mt-0 h-[72px] max-w-[1320px] px-2 sm:px-3 lg:px-7"
         }`}
       >
@@ -154,7 +154,7 @@ function NavbarInner({ pathname }: { pathname: string }) {
       </div>
 
       {open && (
-        <div id="mobile-nav" onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)} className="glass-strong pointer-events-auto settle-in lg:hidden mx-auto mt-2 max-w-[1180px] rounded-[28px] px-5 sm:px-8 pb-6 pt-2">
+        <div id="mobile-nav" onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)} className="glass-strong glass-blur pointer-events-auto settle-in lg:hidden mx-auto mt-2 max-w-[1180px] rounded-[28px] px-5 sm:px-8 pb-6 pt-2">
           <nav aria-label="Mobile" className="flex flex-col">
             {links.map((link) => (
               <Link

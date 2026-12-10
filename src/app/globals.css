@@ -246,8 +246,8 @@ details[open] .faq-sign {
    hairline) and a soft neutral contact shadow. No coloured glows.
    ========================================================================== */
 :root {
-  --glass-tint: rgb(255 255 255 / 0.5);
-  --glass-tint-strong: rgb(255 255 255 / 0.72);
+  --glass-tint: rgb(255 255 255 / 0.62);
+  --glass-tint-strong: rgb(255 255 255 / 0.82);
   --glass-tint-dark: rgb(18 38 30 / 0.58);
   --glass-blur: 22px;
   --glass-shadow: 0 1px 1px rgb(18 38 30 / 0.04), 0 10px 30px -14px rgb(18 38 30 / 0.22);
@@ -258,9 +258,13 @@ details[open] .faq-sign {
 .glass-dark {
   position: relative;
   isolation: isolate;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgb(255 255 255 / 0.7);
+}
+/* Real blur is expensive: every blurred layer is redrawn whenever what is behind it moves.
+   Only floating surfaces (navbar, menus, floating buttons, panels) get it; cards use a denser tint. */
+.glass-blur {
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
   backdrop-filter: blur(var(--glass-blur)) saturate(170%);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 rgb(255 255 255 / 0.7);
 }
 .glass {
   background: var(--glass-tint);
@@ -782,8 +786,8 @@ html.dark {
   --color-haldi: #f2c14e;
   --color-line: rgb(228 238 232 / 0.14);
   --color-white: #15231d;
-  --glass-tint: rgb(21 35 29 / 0.55);
-  --glass-tint-strong: rgb(21 35 29 / 0.78);
+  --glass-tint: rgb(21 35 29 / 0.7);
+  --glass-tint-strong: rgb(21 35 29 / 0.86);
   --glass-tint-dark: rgb(228 238 232 / 0.1);
   --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.2), 0 10px 30px -14px rgb(0 0 0 / 0.6);
 }
@@ -927,4 +931,32 @@ html.dark .ambient-orb.b {
   .founder-aura,
   .founder-aura-ring,
   .flame { animation: none; }
+}
+
+/* Dark mode: bands and cards that are dark in light mode (footer, story band, level card...) stay dark.
+   Inside them the light-mode tokens apply, so their own light text and buttons keep working. */
+html.dark :is(footer, section, div, article, aside, li, header, main, dl, ol, ul, p).bg-ink {
+  --color-ink: #1a3229;
+  --color-ink-soft: #3d5248;
+  --color-ink-muted: #5d6f66;
+  --color-field: #eef2ec;
+  --color-field-deep: #e1e8de;
+  --color-paddy: #45a978;
+  --color-paddy-deep: #134d33;
+  --color-paddy-wash: #dcebe1;
+  --color-white: #fff;
+  --glass-tint-dark: rgb(255 255 255 / 0.08);
+  color: var(--color-field);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+html.dark footer.bg-ink {
+  --color-ink: #0a130f;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+/* Dark mode: small dark-ink buttons and chips turn green instead of becoming bright light pills. */
+html.dark :is(a, button, span).bg-ink {
+  --color-ink: #2a6b4c;
+  --color-field: #eef2ec;
+  --color-white: #fff;
+  --color-paddy-deep: #1f5a3f;
 }

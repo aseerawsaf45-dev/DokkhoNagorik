@@ -42,7 +42,7 @@ export function MyShowcaseCard({ userId }: { userId: string }) {
         <p className="mt-2 text-[14.5px] text-white/75">Post your work so clients and other learners can vote and comment.</p>
       )}
       <div className="mt-5 flex flex-wrap gap-2">
-        <Link href="/showcase" className="inline-flex h-10 items-center rounded-full bg-white px-4 text-[14px] font-semibold text-ink hover:bg-haldi">
+        <Link href="/showcase" className="inline-flex h-10 items-center rounded-full bg-haldi px-4 text-[14px] font-semibold text-ink hover:bg-haldi/90">
           Open showcase
         </Link>
         <Link

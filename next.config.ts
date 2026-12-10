@@ -25,6 +25,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // The floating "N" badge is the Next.js dev tools button. It only shows in development.
+  devIndicators: false,
   partialPrefetching: true,
   images: {
     formats: ["image/avif", "image/webp"],

@@ -103,7 +103,7 @@ export function PublicFooter() {
           <div aria-hidden className="footer-stitch mt-6 stitch-x text-shapla/60" />
         </div>
 
-        <div className="mt-8 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[13.5px] text-field/55">
+        <div className="mt-8 pb-14 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[13.5px] text-field/55">
           <p>© 2026 DokkhoNagorik. Escrow payouts via bKash, Nagad, BEFTN and NPSB.</p>
         </div>
       </div>

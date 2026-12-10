@@ -73,7 +73,8 @@ export function MotionEngine() {
     const update = () => {
       ticking = false;
       const vh = window.innerHeight;
-      if (!reduce) root.style.setProperty("--scroll", String(Math.round(window.scrollY)));
+      const amb = document.querySelector<HTMLElement>(".ambient");
+      if (!reduce && amb) amb.style.setProperty("--scroll", String(Math.round(window.scrollY)));
       for (const el of spineEls) {
         const host = el.parentElement;
         if (!host) continue;
@@ -104,8 +105,9 @@ export function MotionEngine() {
     const lightStep = () => {
       lx += (tx - lx) * 0.06;
       ly += (ty - ly) * 0.06;
-      root.style.setProperty("--lx", `${lx.toFixed(1)}px`);
-      root.style.setProperty("--ly", `${ly.toFixed(1)}px`);
+      const amb = document.querySelector<HTMLElement>(".ambient");
+      amb?.style.setProperty("--lx", `${lx.toFixed(1)}px`);
+      amb?.style.setProperty("--ly", `${ly.toFixed(1)}px`);
       lightRaf = Math.abs(tx - lx) + Math.abs(ty - ly) > 0.5 ? requestAnimationFrame(lightStep) : 0;
     };
     const onPointer = (e: PointerEvent) => {

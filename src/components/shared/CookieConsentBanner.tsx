@@ -35,7 +35,7 @@ export function CookieConsentBanner() {
     <aside
       role="dialog"
       aria-label="Cookie and local storage consent"
-      className="fixed bottom-20 left-4 right-4 md:left-auto md:right-5 md:max-w-md z-50 glass-strong settle-in rounded-[22px] p-4 sm:p-5 text-ink"
+      className="fixed bottom-20 left-4 right-4 md:left-auto md:right-5 md:max-w-md z-50 glass-strong glass-blur settle-in rounded-[22px] p-4 sm:p-5 text-ink"
     >
       <div className="relative z-[2] flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">

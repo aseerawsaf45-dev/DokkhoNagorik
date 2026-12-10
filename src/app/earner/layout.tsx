@@ -9,7 +9,7 @@ export default function EarnerLayout({
     <div className="min-h-screen bg-field flex">
       <DashboardSidebar role="earner" />
       <main className="flex-1 lg:pl-64 pt-14 lg:pt-0 flex flex-col min-h-screen">
-        <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <div className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24 max-w-7xl w-full mx-auto">
           {children}
         </div>
       </main>
