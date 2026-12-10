@@ -15,8 +15,7 @@ that doesn't work** (demo/test users are fine if clearly labelled).
 Team (all KUET, Khulna University of Engineering & Technology), as given by Rohan on 2026-12-10:
 - K.I. Rohan — Founder, CEO, third year (department not given)
 - Aseer Awsaf — Co-Founder, CTO, Textile Engineering, final year
-- A.K.M Rakin Rayeesh — Co-Founder, COO, Urban and Regional Planning (year not given; Rohan mentioned
-  "Druto" in third year — confirm whether Druto is Rakin)
+- A.K.M Rakin Rayeesh (called Druto) — Co-Founder, COO, Urban and Regional Planning, third year
 CEO/CTO/COO posts and responsibility lists were proposed by Claude at Rohan's request (edit in
 `src/components/landing/founders.ts`). Bios, "aura" and "fire" are NOT written yet — never invent them.
 

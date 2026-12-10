@@ -61,8 +61,8 @@ export const founders: Founder[] = [
     role: "Chief Operating Officer (COO)",
     responsibilities: ["Operations", "Learner and business community", "Outreach to universities and SMEs", "Research and impact"],
     field: "Urban and Regional Planning",
-    // Year not confirmed yet (the team mentioned "Druto" in third year; check if that is Rakin).
-    year: "",
+    // Known in the team as Druto (confirmed by Rohan, 2026-12-10).
+    year: "Third year",
     aura: "[FILL IN: one word]",
     fire: "[FILL IN: what drives Rakin, one sentence]",
     bio: "[FILL IN: two or three sentences about Rakin, in Rakin's own words.]",
