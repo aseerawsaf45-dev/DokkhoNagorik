@@ -1,5 +1,6 @@
 "use client";
 
+import { useRemoteProfile } from "@/components/shared/useRemoteProfile";
 import { Suspense, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -72,7 +73,8 @@ function CvView() {
   const params = useParams<{ username: string }>();
   const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
   useEngagementVersion();
-  if (!isClient) return <div className="h-[900px] rounded-[20px] bg-ink/5" aria-busy="true" />;
+  const remote = useRemoteProfile((params.username ?? "").toLowerCase(), isClient);
+  if (!isClient || remote === "loading") return <div className="h-[900px] rounded-[20px] bg-ink/5" aria-busy="true" />;
 
   const user = findUserByHandle(params.username ?? "");
   if (!user) {

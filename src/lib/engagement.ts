@@ -444,6 +444,9 @@ export function topicsDone(userId: string): number {
     } catch {
       /* unreadable progress: ignore */
     }
+  } else {
+    // Someone else's real account: topics they finished, counted on their own device.
+    n += mockStore.getUsers().find((u) => u.id === userId)?.remoteTopicsDone ?? 0;
   }
   return n;
 }
@@ -686,3 +689,54 @@ export function getPlan(profile: LearnerProfile | null): Plan {
     .map((p) => ({ id: p.id, title: p.title, client: p.businessName, budget: p.budgetBDT }));
   return { track, roadmapSlug: roadmap.slug, roadmapTitle: roadmap.title, careers: CAREERS[track], opportunities };
 }
+
+// ---------------------------------------------------------------------------
+// Real accounts: one person's engagement data, for saving to and loading from the database
+// ---------------------------------------------------------------------------
+
+export type EngagementSlice = {
+  attempts: Attempt[];
+  certificates: Certificate[];
+  activity: string[];
+  social: Partial<Record<SocialKey, string>>;
+  verification: Verification | null;
+};
+
+export function exportEngagement(userId: string, scope: "private" | "public"): EngagementSlice {
+  const s = read();
+  const v = s.verification[userId] ?? null;
+  return {
+    attempts: s.attempts.filter((a) => a.userId === userId),
+    certificates: s.certificates.filter((c) => c.userId === userId),
+    activity: s.activity[userId] ?? [],
+    social: s.social[userId] ?? {},
+    // The public copy says only whether the person is verified: never the document.
+    verification: v ? (scope === "public" ? { ...v, fileName: "" } : v) : null,
+  };
+}
+
+export function importEngagement(userId: string, e: EngagementSlice | null) {
+  const s = read();
+  const verification = { ...s.verification };
+  if (e?.verification) verification[userId] = e.verification;
+  else delete verification[userId];
+  const activity = { ...s.activity };
+  const social = { ...s.social };
+  if (e) {
+    activity[userId] = e.activity;
+    social[userId] = e.social;
+  } else {
+    delete activity[userId];
+    delete social[userId];
+  }
+  write({
+    ...s,
+    attempts: [...s.attempts.filter((a) => a.userId !== userId), ...(e?.attempts ?? [])],
+    certificates: [...s.certificates.filter((c) => c.userId !== userId), ...(e?.certificates ?? [])],
+    activity,
+    social,
+    verification,
+  });
+}
+
+export const ENGAGEMENT_EVENT = EVENT;

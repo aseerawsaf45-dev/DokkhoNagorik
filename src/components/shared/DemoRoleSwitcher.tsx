@@ -8,7 +8,8 @@ export function DemoRoleSwitcher() {
   const { currentUser, switchRole, resetDemoData } = useApp();
   const [isOpen, setIsOpen] = useState(false);
 
-  if (!currentUser) return null;
+  // Real accounts have one role; the demo switcher is only for trying the demo accounts.
+  if (!currentUser || currentUser.cloud) return null;
 
   const roles: { role: "learner" | "earner" | "business" | "admin"; label: string; desc: string; email: string }[] = [
     {

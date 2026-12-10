@@ -66,9 +66,109 @@ function setItem<T>(key: string, value: T): void {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event(STORE_EVENT));
   } catch (e) {
     console.error(`Error writing ${key}`, e);
   }
+}
+
+/** Fired whenever the store changes, so a signed-in real account can be saved to the database. */
+export const STORE_EVENT = "dn-store";
+
+/** One person's records, for saving to and loading from the database. */
+export type UserSlices = {
+  user: User;
+  learnerProfile?: LearnerProfile | null;
+  earnerProfile?: EarnerProfile | null;
+  roadmap?: Roadmap | null;
+  portfolio?: PortfolioProject[];
+  reviews?: Review[];
+  notifications?: Notification[];
+  marketplace?: MarketplaceProject[];
+  applications?: ProjectApplication[];
+  activeProjects?: ActiveProject[];
+  transactions?: Transaction[];
+};
+
+function upsertById<T extends { id: string }>(key: string, fallback: T[], incoming: T[] | undefined, owns: (x: T) => boolean) {
+  if (!incoming) return;
+  const keep = getItem<T[]>(key, fallback).filter((x) => !owns(x) && !incoming.some((i) => i.id === x.id));
+  setItem(key, [...keep, ...incoming]);
+}
+function setRecord<T>(key: string, fallback: Record<string, T>, userId: string, value: T | null | undefined) {
+  if (value === undefined) return;
+  const rec = getItem<Record<string, T>>(key, fallback);
+  if (value === null) delete rec[userId];
+  else rec[userId] = value;
+  setItem(key, rec);
+}
+
+export function exportUserSlices(userId: string, scope: "private" | "public"): UserSlices | null {
+  const user = getItem<User[]>(STORAGE_KEYS.USERS, initialUsers).find((u) => u.id === userId);
+  if (!user) return null;
+  const learner = getItem<Record<string, LearnerProfile>>(STORAGE_KEYS.LEARNER_PROFILES, initialLearnerProfiles)[userId] ?? null;
+  const earner = getItem<Record<string, EarnerProfile>>(STORAGE_KEYS.EARNER_PROFILES, initialEarnerProfiles)[userId] ?? null;
+  const portfolio = getItem<PortfolioProject[]>(STORAGE_KEYS.PORTFOLIO_PROJECTS, initialPortfolioProjects).filter((p) => p.userId === userId);
+  const reviews = getItem<Review[]>(STORAGE_KEYS.REVIEWS, initialReviews).filter((r) => r.toUserId === userId);
+  if (scope === "public") {
+    const { email: _email, cloud: _cloud, ...rest } = user;
+    void _email;
+    void _cloud;
+    return {
+      user: { ...rest, email: "" },
+      learnerProfile: learner,
+      earnerProfile: earner,
+      roadmap: getItem<Record<string, Roadmap>>(STORAGE_KEYS.ROADMAPS, initialRoadmaps)[userId] ?? null,
+      portfolio: portfolio.filter((p) => p.isPublished !== false),
+      reviews,
+    };
+  }
+  return {
+    user,
+    learnerProfile: learner,
+    earnerProfile: earner,
+    roadmap: getItem<Record<string, Roadmap>>(STORAGE_KEYS.ROADMAPS, initialRoadmaps)[userId] ?? null,
+    portfolio,
+    reviews,
+    notifications: getItem<Notification[]>(STORAGE_KEYS.NOTIFICATIONS, initialNotifications).filter((n) => n.userId === userId),
+    marketplace: getItem<MarketplaceProject[]>(STORAGE_KEYS.MARKETPLACE_PROJECTS, initialMarketplaceProjects).filter((m) => m.businessId === userId),
+    applications: getItem<ProjectApplication[]>(STORAGE_KEYS.APPLICATIONS, initialApplications).filter((a) => a.earnerId === userId || a.businessId === userId),
+    activeProjects: getItem<ActiveProject[]>(STORAGE_KEYS.ACTIVE_PROJECTS, initialActiveProjects).filter((a) => a.earnerId === userId || a.businessId === userId),
+    transactions: getItem<Transaction[]>(STORAGE_KEYS.TRANSACTIONS, initialTransactions).filter((t) => t.userId === userId),
+  };
+}
+
+export function importUserSlices(s: UserSlices) {
+  const id = s.user.id;
+  upsertById<User>(STORAGE_KEYS.USERS, initialUsers, [s.user], (u) => u.id === id);
+  setRecord(STORAGE_KEYS.LEARNER_PROFILES, initialLearnerProfiles, id, s.learnerProfile);
+  setRecord(STORAGE_KEYS.EARNER_PROFILES, initialEarnerProfiles, id, s.earnerProfile);
+  setRecord(STORAGE_KEYS.ROADMAPS, initialRoadmaps, id, s.roadmap);
+  upsertById(STORAGE_KEYS.PORTFOLIO_PROJECTS, initialPortfolioProjects, s.portfolio, (p) => p.userId === id);
+  upsertById(STORAGE_KEYS.REVIEWS, initialReviews, s.reviews, (r) => r.toUserId === id);
+  upsertById(STORAGE_KEYS.NOTIFICATIONS, initialNotifications, s.notifications, (n) => n.userId === id);
+  upsertById(STORAGE_KEYS.MARKETPLACE_PROJECTS, initialMarketplaceProjects, s.marketplace, (m) => m.businessId === id);
+  upsertById(STORAGE_KEYS.APPLICATIONS, initialApplications, s.applications, (a) => a.earnerId === id || a.businessId === id);
+  upsertById(STORAGE_KEYS.ACTIVE_PROJECTS, initialActiveProjects, s.activeProjects, (a) => a.earnerId === id || a.businessId === id);
+  upsertById(STORAGE_KEYS.TRANSACTIONS, initialTransactions, s.transactions, (t) => t.userId === id);
+}
+
+/** Forget a real account on this device (after signing out). */
+export function removeUserSlices(userId: string) {
+  importUserSlices({
+    user: { id: userId } as User,
+    learnerProfile: null,
+    earnerProfile: null,
+    roadmap: null,
+    portfolio: [],
+    reviews: [],
+    notifications: [],
+    marketplace: [],
+    applications: [],
+    activeProjects: [],
+    transactions: [],
+  });
+  setItem(STORAGE_KEYS.USERS, getItem<User[]>(STORAGE_KEYS.USERS, initialUsers).filter((u) => u.id !== userId));
 }
 
 export function initializeMockStore(): void {
@@ -195,7 +295,8 @@ export const mockStore = {
   // Roadmaps
   getRoadmap(userId: string): Roadmap | null {
     const roadmaps = getItem<Record<string, Roadmap>>(STORAGE_KEYS.ROADMAPS, initialRoadmaps);
-    return roadmaps[userId] || initialRoadmaps["user-learner-1"];
+    // Demo accounts share a sample roadmap; real accounts (UUID ids) only ever see their own.
+    return roadmaps[userId] || (userId.startsWith("user-") ? initialRoadmaps["user-learner-1"] : null);
   },
 
   updateRoadmapTask(userId: string, phaseId: string, taskId: string, completed: boolean, notes?: string): void {

@@ -1,5 +1,6 @@
 "use client";
 
+import { handleFor } from "@/lib/handle";
 import React, { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
@@ -158,7 +159,7 @@ export default function PortfolioBuilderPage() {
   };
 
 
-  const publicPortfolioUrl = currentUser ? `/u/${currentUser.email.split("@")[0]}` : "/u/learner";
+  const publicPortfolioUrl = currentUser ? `/u/${handleFor(currentUser)}` : "/u/learner";
 
   const fieldCls =
     "w-full rounded-[10px] border border-ink/15 bg-white px-3 py-2 text-[14.5px] text-ink placeholder:text-ink-muted focus:border-paddy focus:outline-none";

@@ -1,5 +1,6 @@
 "use client";
 
+import { handleFor } from "@/lib/handle";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, X } from "lucide-react";
 import { mockStore } from "@/lib/mockStore";
@@ -80,7 +81,7 @@ export function SubmitDialog({
     submitEntry({
       ownerId: user.id,
       ownerName: user.name,
-      handle: user.email.split("@")[0].toLowerCase(),
+      handle: handleFor(user),
       title: title.trim(),
       summary: summary.trim(),
       category,

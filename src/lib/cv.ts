@@ -2,6 +2,7 @@
 // ATS-friendly means: one column, standard section headings, plain text, no tables or icons,
 // dates and links written out. The same data renders the page and the plain-text download.
 
+import { handleFor } from "@/lib/handle";
 import type { User } from "@/types";
 import { commentsFor, entriesBy, votesFor } from "./showcase";
 import { mockStore } from "./mockStore";
@@ -29,12 +30,12 @@ export function findUserByHandle(handle: string): User | undefined {
   const h = handle.toLowerCase();
   const users = mockStore.getUsers();
   return (
-    users.find((u) => u.email.split("@")[0].toLowerCase() === h) ??
+    users.find((u) => handleFor(u) === h) ??
     users.find((u) => u.name.toLowerCase().replace(/\s+/g, "-") === h)
   );
 }
 
-export const handleFor = (u: User) => u.email.split("@")[0].toLowerCase();
+export { handleFor };
 
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 const monthLabel = (month: string) => {

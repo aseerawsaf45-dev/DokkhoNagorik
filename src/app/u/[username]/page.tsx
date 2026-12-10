@@ -1,5 +1,7 @@
 "use client";
 
+import { useRemoteProfile } from "@/components/shared/useRemoteProfile";
+import { handleFor } from "@/lib/handle";
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -103,19 +105,19 @@ function ProfileView() {
   const [hireOpen, setHireOpen] = useState(false);
   const [category, setCategory] = useState<PortfolioCategory>("All");
   const localTime = useDhakaTime(isClient);
-  useEngagementVersion();
+  const engagementVersion = useEngagementVersion();
+  const remote = useRemoteProfile(username, isClient);
 
   const data = useMemo(() => {
-    if (!isClient) return null;
+    if (!isClient || remote !== "ready") return null;
     const users = mockStore.getUsers();
     const user =
-      users.find((u) => u.email.split("@")[0].toLowerCase() === username) ??
-      users.find((u) => u.name.toLowerCase().replace(/\s+/g, "-") === username) ??
-      users.find((u) => u.role === "earner") ??
-      users[0];
+      users.find((u) => handleFor(u) === username) ??
+      users.find((u) => u.name.toLowerCase().replace(/\s+/g, "-") === username);
+    if (!user) return null;
     const profile = mockStore.getEarnerProfile(user.id);
     const ownPortfolio = mockStore.getPortfolioProjects(user.id);
-    const portfolio = ownPortfolio.length ? ownPortfolio : mockStore.getPortfolioProjects().slice(0, 3);
+    const portfolio = ownPortfolio;
     const reviews = mockStore.getReviews(user.id).filter((r) => r.toUserId === user.id);
     const earnings = mockStore
       .getTransactions(user.id)
@@ -127,8 +129,23 @@ function ProfileView() {
     }, {});
     const active = mockStore.getActiveProjects().filter((p) => p.earnerId === user.id && p.status === "in_progress");
     return { user, profile, portfolio, reviews, earned, earnedByProject, active };
-  }, [isClient, username]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isClient, username, remote, engagementVersion]);
 
+  if (remote === "missing" || (remote === "ready" && !data)) {
+    return (
+      <div className="mx-auto max-w-xl py-24 text-center">
+        <h1 className="font-display type-semicondensed text-[34px] font-semibold">No profile here</h1>
+        <p className="mt-3 text-[16px] text-ink-soft">
+          Nobody uses the link <span className="font-medium text-ink">/u/{username}</span>. Check the spelling, or
+          browse the project showcase.
+        </p>
+        <Link href="/showcase" className="press mt-6 inline-flex h-11 items-center rounded-full bg-paddy px-5 text-[15px] font-semibold text-white hover:bg-paddy-deep">
+          Open the showcase
+        </Link>
+      </div>
+    );
+  }
   if (!data) {
     return <div className="min-h-[70vh]" aria-busy="true" />;
   }
@@ -142,7 +159,7 @@ function ProfileView() {
   const badges = getBadges(user.id).filter((b) => b.earned);
   const level = getLevel(user.id);
   const certificates = getCertificates(user.id);
-  const handle = user.email.split("@")[0].toLowerCase();
+  const handle = handleFor(user);
   const categories = PORTFOLIO_CATEGORIES.filter((c) => c === "All" || portfolio.some((p) => categoryOf(p) === c));
   const shownPortfolio = category === "All" ? portfolio : portfolio.filter((p) => categoryOf(p) === category);
   const firstName = user.name.split(" ")[0];

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { LogoMark } from "./LogoMark";
 import { ThemeToggle } from "./ThemeToggle";
+import { AccountStatus } from "./AccountStatus";
 import {
   Compass,
   Map,
@@ -288,6 +289,7 @@ function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
             <ThemeToggle />
             <NotificationsLink unreadCount={unreadCount} />
           </div>
+          <AccountStatus />
         </div>
       </aside>
     </>

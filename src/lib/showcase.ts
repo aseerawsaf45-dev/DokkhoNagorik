@@ -4,6 +4,7 @@
 // you join and enter). Saved in localStorage like the rest of the demo. Every entry belongs to a demo
 // account, and every vote, comment and join is stored as an action by a demo account: no invented counts.
 
+import { handleFor } from "@/lib/handle";
 import { useSyncExternalStore } from "react";
 import { mockStore } from "./mockStore";
 import type { PortfolioProject } from "@/types";
@@ -312,7 +313,7 @@ export function getShowcase(): ShowcaseItem[] {
         id: `port:${p.id}`,
         ownerId: p.userId,
         ownerName: owner?.name ?? "DokkhoNagorik learner",
-        handle: owner ? owner.email.split("@")[0].toLowerCase() : undefined,
+        handle: owner ? handleFor(owner) : undefined,
         title: p.title,
         summary: p.description,
         category: categoryOf(p),
@@ -372,3 +373,48 @@ export function submitEntry(entry: Omit<ShowcaseItem, "id" | "createdAt">, portf
 export function entriesBy(userId: string) {
   return getShowcase().filter((i) => i.ownerId === userId);
 }
+
+// ---------------------------------------------------------------------------
+// Real accounts: one person's showcase activity, for saving to and loading from the database
+// ---------------------------------------------------------------------------
+
+export type ShowcaseSlice = { entries: ShowcaseItem[]; votes: string[]; joined: string[]; comments: Record<string, ShowcaseComment[]> };
+
+export function exportShowcase(userId: string, authorName: string): ShowcaseSlice {
+  const s = read();
+  const comments: Record<string, ShowcaseComment[]> = {};
+  for (const [item, list] of Object.entries(s.comments)) {
+    const mine = list.filter((c) => c.author === authorName && !c.id.startsWith("seed-"));
+    if (mine.length) comments[item] = mine;
+  }
+  return {
+    entries: s.entries.filter((e) => e.ownerId === userId),
+    votes: Object.entries(s.votes).filter(([, ids]) => ids.includes(userId)).map(([id]) => id),
+    joined: Object.entries(s.joined).filter(([, ids]) => ids.includes(userId)).map(([id]) => id),
+    comments,
+  };
+}
+
+export function importShowcase(userId: string, x: ShowcaseSlice | null) {
+  const s = read();
+  const strip = (rec: Record<string, string[]>) =>
+    Object.fromEntries(Object.entries(rec).map(([k, ids]) => [k, ids.filter((i) => i !== userId)]));
+  const votes = strip(s.votes);
+  const joined = strip(s.joined);
+  for (const id of x?.votes ?? []) votes[id] = [...(votes[id] ?? []), userId];
+  for (const id of x?.joined ?? []) joined[id] = [...(joined[id] ?? []), userId];
+  const comments = { ...s.comments };
+  for (const [item, list] of Object.entries(x?.comments ?? {})) {
+    const have = new Set((comments[item] ?? []).map((c) => c.id));
+    comments[item] = [...(comments[item] ?? []), ...list.filter((c) => !have.has(c.id))];
+  }
+  write({
+    ...s,
+    entries: [...s.entries.filter((e) => e.ownerId !== userId), ...(x?.entries ?? [])],
+    votes,
+    joined,
+    comments,
+  });
+}
+
+export const SHOWCASE_EVENT = EVENT;

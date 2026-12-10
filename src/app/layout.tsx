@@ -3,6 +3,7 @@ import { Anek_Bangla, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import { DemoRoleSwitcher } from "@/components/shared/DemoRoleSwitcher";
+import { CloudSync } from "@/components/shared/CloudSync";
 import { CookieConsentBanner } from "@/components/shared/CookieConsentBanner";
 import { AmbientBackdrop, MotionEngine } from "@/components/motion/MotionEngine";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
@@ -83,6 +84,7 @@ export default function RootLayout({
           </Suspense>
           <DemoRoleSwitcher />
           <CookieConsentBanner />
+          <CloudSync />
         </AppProvider>
       </body>
     </html>

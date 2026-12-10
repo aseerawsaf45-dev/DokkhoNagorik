@@ -41,12 +41,16 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section className="space-y-3">
-                <h2 className={h2}>2. Local storage in the prototype</h2>
+                <h2 className={h2}>2. Where your data is kept</h2>
                 <p>
                   In the current version of the app, your session, demo role, roadmap progress and cookie
                   choices are stored in your browser&apos;s{" "}
                   <code className="px-1.5 py-0.5 bg-field rounded text-[15px] text-ink">localStorage</code>.
-                  We do not sell your personal data to anyone.
+                  Demo accounts stay there. If you create a real account, your profile and progress are also
+                  saved in our database (hosted by Supabase) so they follow you to any device, and your public
+                  profile and CV (name, profile link, skills, portfolio, certificates, badges and level) can be
+                  opened by anyone with the link. Your email address and identity documents are never public.
+                  Signing out removes your data from that browser. We do not sell your personal data to anyone.
                 </p>
               </section>
 

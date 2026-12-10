@@ -1,5 +1,6 @@
 "use client";
 
+import { handleFor } from "@/lib/handle";
 import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
@@ -113,7 +114,7 @@ export default function LearnerOverviewPage() {
 
   const badges = getBadges(currentUser.id);
   const level = getLevel(currentUser.id);
-  const handle = currentUser.email.split("@")[0].toLowerCase();
+  const handle = handleFor(currentUser);
   const earnedCount = badges.filter((b) => b.earned).length;
 
   const schedule = getSchedule(track);

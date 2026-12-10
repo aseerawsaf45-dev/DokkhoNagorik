@@ -1,5 +1,6 @@
 "use client";
 
+import { handleFor } from "@/lib/handle";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { mockStore } from "@/lib/mockStore";
@@ -102,7 +103,7 @@ export default function BrowseEarnersPage() {
                 </p>
 
                 <Link
-                  href={`/u/${u.email.split("@")[0]}`}
+                  href={`/u/${handleFor(u)}`}
                   target="_blank"
                   className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-paddy hover:text-paddy-deep transition-colors"
                 >
