@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   topicLevel,
@@ -91,15 +92,17 @@ function DrawerShell({
     };
   }, []);
 
-  return (
-    <div className="fixed inset-0 z-50">
+  // Rendered at the top of the page (a portal): inside an animated section a fixed panel is
+  // positioned and layered relative to that section, so the top bar would cover it.
+  return createPortal(
+    <div className="fixed inset-0 z-[60]">
       <div className="absolute inset-0 bg-ink/25 backdrop-blur-[2px] settle-in" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="topic-title"
-        className="glass-strong absolute inset-y-0 right-0 sm:inset-y-3 sm:right-3 w-full max-w-[560px] sm:rounded-[28px] flex flex-col drawer-in"
+        className="glass-strong absolute inset-y-0 right-0 sm:inset-y-3 sm:right-3 w-full max-w-[560px] sm:rounded-[28px] flex flex-col drawer-in bg-field"
       >
         <div className="relative z-[2] flex items-center justify-between gap-4 border-b border-ink/10 px-6 py-4">
           <p className="text-[14px] text-ink-muted truncate">{eyebrow}</p>
@@ -137,7 +140,8 @@ function DrawerShell({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

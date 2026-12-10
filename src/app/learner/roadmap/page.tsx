@@ -123,7 +123,8 @@ export default function MyRoadmapPage() {
       <div className="mt-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <RoadmapLegend />
         <p className="text-[13.5px] text-ink-muted">
-          Click a topic for resources and notes. Right-click to mark it done.
+          <span className="pointer-coarse:hidden">Click a topic for resources and notes. Right-click to mark it done.</span>
+          <span className="hidden pointer-coarse:inline">Tap a topic for resources and notes, and to mark your progress.</span>
         </p>
       </div>
 

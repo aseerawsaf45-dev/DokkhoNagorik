@@ -231,7 +231,7 @@ export default function LandingPage() {
                 id="skills-title"
                 bn="জনপ্রিয় দক্ষতা"
                 title="Top skills to learn now"
-                lede="Picked for what Bangladeshi businesses and online clients hire for. Four have a full roadmap today; the rest are being written."
+                lede="Picked for what Bangladeshi businesses and online clients hire for. Each one has a free, step-by-step roadmap."
               />
               <Link href="/explore-skills" className="inline-flex items-center gap-1.5 text-[16px] font-semibold text-paddy hover:text-paddy-deep">
                 All skills <ArrowUpRight className="h-4 w-4" aria-hidden />

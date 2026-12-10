@@ -36,14 +36,14 @@ export type TopSkill = {
 };
 
 export const topSkills: TopSkill[] = [
-  { name: "AI video making", bn: "এআই ভিডিও", blurb: "Script, generate and edit short videos with AI tools for YouTube, Reels and brands.", weeks: "2–4 weeks", href: "/explore-skills" },
+  { name: "Video editing", bn: "ভিডিও এডিটিং", blurb: "Edit short videos for YouTube, Reels and brands: cuts, sound, captions and export.", weeks: "", href: "/roadmaps/video-editing" },
   { name: "UI/UX design", bn: "ইউআই/ইউএক্স", blurb: "Design screens people can use without help, from wireframe to Figma prototype.", weeks: "16–20 weeks", href: "/roadmaps/ui-ux" },
   { name: "Frontend development", bn: "ফ্রন্টএন্ড", blurb: "Build fast websites and shops with HTML, React and Next.js.", weeks: "18–24 weeks", href: "/roadmaps/frontend" },
   { name: "Data & AI", bn: "ডেটা ও এআই", blurb: "Turn spreadsheets into dashboards, then build simple AI features with Python.", weeks: "20–26 weeks", href: "/roadmaps/data-ai" },
   { name: "Backend development", bn: "ব্যাকএন্ড", blurb: "APIs, databases and servers that keep an app running.", weeks: "18–24 weeks", href: "/roadmaps/backend" },
-  { name: "Digital marketing", bn: "ডিজিটাল মার্কেটিং", blurb: "SEO, Facebook ads and content that bring real enquiries to local businesses.", weeks: "6–8 weeks", href: "/explore-skills" },
-  { name: "Graphic design", bn: "গ্রাফিক ডিজাইন", blurb: "Logos, social posts and packaging with Figma and Adobe tools.", weeks: "8–10 weeks", href: "/explore-skills" },
-  { name: "Prompt engineering", bn: "প্রম্পট ইঞ্জিনিয়ারিং", blurb: "Get reliable work out of AI assistants for writing, research and code.", weeks: "2–3 weeks", href: "/explore-skills" },
+  { name: "Digital marketing", bn: "ডিজিটাল মার্কেটিং", blurb: "SEO, Facebook ads and content that bring real enquiries to local businesses.", weeks: "", href: "/roadmaps/digital-marketing" },
+  { name: "Graphic design", bn: "গ্রাফিক ডিজাইন", blurb: "Logos, social posts and packaging with Canva and free tools like GIMP and Inkscape.", weeks: "", href: "/roadmaps/graphic-design" },
+  { name: "AI tools at work", bn: "কাজে এআই", blurb: "Prompt AI assistants well for writing, research and code, and check what they give you.", weeks: "", href: "/roadmaps/ai-at-work" },
 ];
 
 export type Talent = {
