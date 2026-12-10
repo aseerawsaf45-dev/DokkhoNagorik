@@ -163,3 +163,4 @@ Restart the dev server after changing it.
   - Profile and CV editor (`/learner/profile`, `/earner/profile`): headline, summary, phone (hidden from public CV unless ticked), city, education, experience, languages; feeds `/u/<handle>/cv`.
   - Skills page lists all 27 skills by category, searchable by software or career. "Domains" became "Skills to add".
   - Real accounts' "My roadmap" now shows their chosen skill's roadmap.
+  - Committed 36908e9, pushed to PR #2, live on Cloudflare (version 9f4cc4f0).
