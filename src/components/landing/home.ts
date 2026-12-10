@@ -81,7 +81,7 @@ export const homeFaqs = [
   },
   {
     q: "How does the AI help me?",
-    a: "The AI assistant answers your questions about skills, roadmaps, portfolios, pricing and freelancing, in Bangla or English. Career matching uses your survey answers and a scoring method you can see: each suggested career lists the reasons it was matched.",
+    a: "The AI assistant answers your questions about skills, roadmaps, portfolios, pricing and freelancing, in Bangla or English. Career matching ranks careers with a scoring method you can see, then the AI reads your survey and writes personal advice for your top matches: why each fits, what to watch out for, and your first steps. The AI parts use Google Gemini.",
   },
   {
     q: "What do I get at the end?",

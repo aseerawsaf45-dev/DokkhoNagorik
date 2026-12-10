@@ -159,8 +159,9 @@ export default function LandingPage() {
                 style={i(5)}
                 className="mt-4 text-[18px] sm:text-[19px] leading-[1.6] text-ink-soft max-w-[50ch] text-pretty"
               >
-                Answer a short survey and get matched to careers that fit your interests and time. Follow a
-                week-by-week roadmap of free resources, with an AI assistant to answer your questions, and turn
+                Answer a short survey, get matched to careers that fit your interests and time, and get AI advice
+                on where to start. Follow a week-by-week roadmap of free resources, with an AI assistant for your
+                questions, and turn
                 what you learn into badges, verifiable certificates, a portfolio and an ATS-friendly CV.
               </p>
               <div data-reveal style={i(6)} className="mt-9 flex flex-wrap items-center gap-3">

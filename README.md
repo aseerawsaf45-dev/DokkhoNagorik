@@ -196,6 +196,10 @@ npm run dev
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
 | `NEXT_PUBLIC_SITE_URL` | `https://dokkhonagorik.io` | Base URL for `sitemap.xml`, `robots.txt`, and Open Graph metadata. |
+| `GEMINI_API_KEY` | none | Turns on the AI assistant and the AI career adviser. Free key from Google AI Studio. Without it both show a clear "not switched on" message and everything else works. |
+| `GEMINI_MODEL` | `gemini-flash-latest` | Optional Gemini model override. |
+
+Put these in `.env.local` in the project folder (it is git-ignored) and restart the server.
 
 ### Build & Deploy
 ```bash

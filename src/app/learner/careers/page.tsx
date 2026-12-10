@@ -8,6 +8,7 @@ import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { trackFor, TRACK_LABEL } from "@/lib/engagement";
 import { chosenCareerId, matchCareers, withCareer, type CareerMatch } from "@/lib/careers";
+import { CareerAdvice } from "@/components/learner/CareerAdvice";
 
 const subscribeNoop = () => () => {};
 const taka = (n: number) => `৳${n.toLocaleString("en-IN")}`;
@@ -77,7 +78,7 @@ export default function CareersPage() {
   return (
     <div className="max-w-5xl text-ink">
       <p className="inline-flex items-center gap-1.5 text-[14px] font-medium text-paddy">
-        <Sparkles className="h-4 w-4" aria-hidden /> Matched from your survey
+        <Sparkles className="h-4 w-4" aria-hidden /> Matched from your survey, explained by AI
       </p>
       <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,44px)] leading-[1.05] font-semibold">
         Careers that fit you
@@ -86,6 +87,8 @@ export default function CareersPage() {
         Ranked by your interests, your goal and the {profile.hoursPerWeek} hours a week you have. Each one shows how
         income typically grows, so you can choose with your eyes open. Pick one to get your timeline.
       </p>
+
+      <CareerAdvice profile={profile} matches={matches} />
 
       <ol className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
         {matches.map((m, n) => {
