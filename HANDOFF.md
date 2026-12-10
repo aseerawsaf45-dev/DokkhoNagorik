@@ -149,3 +149,4 @@ Restart the dev server after changing it.
   - Nav button reads "Dashboard".
   - Every page (60 routes, 4 roles) loads with no console errors in the production build.
   - Lint still flags 20 `set-state-in-effect` patterns (extra render, not a bug).
+- 2026-12-10 Pushed `feature/skills-first-front-page` to GitHub (Rohan approved). Not merged to main; Vercel builds a preview for the branch. Before it goes live: add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel, and add the Vercel address to Supabase Auth Site URL / Redirect URLs.
