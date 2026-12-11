@@ -5,6 +5,8 @@
 // profile completion and the personalised plan. Demo data lives in localStorage like mockStore.
 
 import { useSyncExternalStore } from "react";
+import { fieldOf } from "./field";
+import { CAREERS as CAREER_LIST, payLine } from "./careers";
 import { questionBank, type BankQuestion, type TrackKey } from "./questionBank";
 import { publicRoadmaps } from "./roadmaps";
 import { mockStore } from "./mockStore";
@@ -71,6 +73,51 @@ type State = {
   social: Record<string, Partial<Record<SocialKey, string>>>;
   verification: Record<string, Verification>;
   featuredComments: Record<string, FeaturedComment[]>;
+  /** CV details the person types in: education, experience, languages, contact. Missing in older saves. */
+  details?: Record<string, ProfileDetails>;
+};
+
+export type EducationEntry = {
+  id: string;
+  institution: string;
+  degree: string;
+  field: string;
+  start: string; // YYYY
+  end: string; // YYYY, or "" while studying
+  result: string;
+};
+export type ExperienceKind = "Job" | "Part-time" | "Freelance" | "Internship" | "Volunteer";
+export type ExperienceEntry = {
+  id: string;
+  title: string;
+  organisation: string;
+  kind: ExperienceKind;
+  start: string; // YYYY-MM
+  end: string; // YYYY-MM, or "" if current
+  details: string; // one achievement per line
+};
+export type LanguageLevel = "Native" | "Fluent" | "Professional" | "Basic";
+export type ProfileDetails = {
+  headline: string;
+  about: string;
+  phone: string;
+  /** Show the phone number on the public CV. Off unless the person turns it on. */
+  showPhone: boolean;
+  city: string;
+  education: EducationEntry[];
+  experience: ExperienceEntry[];
+  languages: { name: string; level: LanguageLevel }[];
+};
+
+export const EMPTY_DETAILS: ProfileDetails = {
+  headline: "",
+  about: "",
+  phone: "",
+  showPhone: false,
+  city: "",
+  education: [],
+  experience: [],
+  languages: [],
 };
 
 const memory: { state: State | null } = { state: null };
@@ -92,9 +139,7 @@ function seedState(): State {
     attempts: [],
     certificates: [],
     activity: { [demo]: days },
-    social: {
-      [demo]: { linkedin: "https://www.linkedin.com/in/tamir-ahmed-demo", github: "https://github.com/tamir-demo" },
-    },
+    social: {},
     verification: {},
     featuredComments: {},
   };
@@ -310,9 +355,34 @@ export function submitAttempt(userId: string, a: AssessmentWindow, answers: numb
   return attempt;
 }
 
-export function getCertificates(userId: string) {
-  return read().certificates.filter((c) => c.userId === userId);
+export function getCertificates(userId: string): Certificate[] {
+  const demo = (DEMO_STANDING[userId]?.certs ?? []).map((c) => ({ ...c, userId }));
+  return [...demo, ...read().certificates.filter((c) => c.userId === userId)];
 }
+
+// ---------------------------------------------------------------------------
+// Demo standing: sample points, badges and certificates for the demo talents shown on the
+// front page, so their public profiles match. Prototype data, not real results.
+// ---------------------------------------------------------------------------
+
+const DEMO_STANDING: Record<string, { points: number; badges: string[]; certs: Omit<Certificate, "userId">[] }> = {
+  "user-earner-2": {
+    points: 1550,
+    badges: ["first-step", "rapid-learner", "streak-7", "streak-30", "certified", "beast"],
+    certs: [{ id: "cert-demo-maliha-frontend", track: "frontend", month: "2026-10", rating: 8.6, issuedAt: "2026-11-02T10:00:00.000Z" }],
+  },
+  "user-earner-1": {
+    points: 1120,
+    badges: ["first-step", "rapid-learner", "streak-7", "streak-30", "certified"],
+    certs: [{ id: "cert-demo-sabbir-ui-ux", track: "ui-ux", month: "2026-09", rating: 8.1, issuedAt: "2026-10-03T10:00:00.000Z" }],
+  },
+  "user-earner-3": {
+    points: 760,
+    badges: ["first-step", "streak-7", "certified"],
+    certs: [{ id: "cert-demo-arif-backend", track: "backend", month: "2026-10", rating: 7.4, issuedAt: "2026-11-04T10:00:00.000Z" }],
+  },
+  "user-learner-1": { points: 150, badges: ["first-step"], certs: [] },
+};
 
 // ---------------------------------------------------------------------------
 // Activity, streaks and badges
@@ -356,24 +426,84 @@ export function getBadges(userId: string): Badge[] {
   const quizzes = attempts.filter((a) => a.kind === "weekly-quiz");
   const certs = getCertificates(userId);
   const completion = getProfileCompletion(userId);
-  return [
+  const topics = topicsDone(userId);
+  const level = getLevel(userId).level;
+  const demo = new Set(DEMO_STANDING[userId]?.badges ?? []);
+  const list: Badge[] = [
+    { id: "first-step", label: "First step", description: "Finished a first roadmap topic", earned: topics >= 1 },
+    { id: "rapid-learner", label: "Rapid learner", description: "Finished 10 roadmap topics", earned: topics >= 10 },
     { id: "streak-7", label: "7-day streak", description: "Learned something 7 days in a row", earned: longest >= 7 },
     { id: "streak-30", label: "30-day streak", description: "Learned something 30 days in a row", earned: longest >= 30 },
     { id: "quiz-4", label: "Quiz regular", description: "Took 4 weekly quizzes", earned: quizzes.length >= 4 },
     { id: "perfect", label: "Perfect score", description: "Scored 10 out of 10 on any quiz or exam", earned: attempts.some((a) => a.rating === 10) },
     { id: "certified", label: "Certified", description: "Averaged 7 or more across a month's two exams", earned: certs.length > 0 },
     { id: "complete", label: "Complete profile", description: "Reached 100% profile completion, including ID verification", earned: completion.percent === 100 },
+    { id: "beast", label: "Beast", description: "Reached level 7", earned: level >= 7 },
   ];
+  return list.map((b) => (demo.has(b.id) ? { ...b, earned: true } : b));
+}
+
+// ---------------------------------------------------------------------------
+// Levels: points turn into a level from 1 to 10
+// ---------------------------------------------------------------------------
+
+export const LEVELS = [
+  { min: 0, name: "Newcomer", bn: "নবীন" },
+  { min: 100, name: "Explorer", bn: "অনুসন্ধানী" },
+  { min: 250, name: "Learner", bn: "শিক্ষার্থী" },
+  { min: 450, name: "Builder", bn: "নির্মাতা" },
+  { min: 700, name: "Skilled", bn: "দক্ষ" },
+  { min: 1000, name: "Pro", bn: "পেশাদার" },
+  { min: 1400, name: "Beast", bn: "অদম্য" },
+  { min: 1900, name: "Expert", bn: "বিশেষজ্ঞ" },
+  { min: 2500, name: "Master", bn: "ওস্তাদ" },
+  { min: 3200, name: "Legend", bn: "কিংবদন্তি" },
+];
+
+export type LevelInfo = { level: number; name: string; bn: string; points: number; nextAt: number | null; progress: number };
+
+export function levelFor(points: number): LevelInfo {
+  let i = 0;
+  while (i + 1 < LEVELS.length && points >= LEVELS[i + 1].min) i++;
+  const next = LEVELS[i + 1];
+  const progress = next ? (points - LEVELS[i].min) / (next.min - LEVELS[i].min) : 1;
+  return { level: i + 1, name: LEVELS[i].name, bn: LEVELS[i].bn, points, nextAt: next?.min ?? null, progress };
+}
+
+export function getLevel(userId: string): LevelInfo {
+  return levelFor(getPoints(userId));
+}
+
+/**
+ * Roadmap topics finished: the learner roadmap plus topics ticked on the timeline / public roadmap
+ * (that progress is saved per browser, so it only counts for the signed-in user).
+ */
+export function topicsDone(userId: string): number {
+  const roadmap = mockStore.getRoadmap(userId);
+  let n = roadmap ? roadmap.phases.reduce((c, p) => c + p.tasks.filter((t) => t.completed).length, 0) : 0;
+  if (typeof window !== "undefined" && mockStore.getCurrentUser()?.id === userId) {
+    const slug = fieldOf(mockStore.getLearnerProfile(userId)).slug;
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(`dn-roadmap:${slug}`) ?? "{}") as Record<string, string>;
+      n += Object.values(saved).filter((v) => v === "done").length;
+    } catch {
+      /* unreadable progress: ignore */
+    }
+  } else {
+    // Someone else's real account: topics they finished, counted on their own device.
+    n += mockStore.getUsers().find((u) => u.id === userId)?.remoteTopicsDone ?? 0;
+  }
+  return n;
 }
 
 // ---------------------------------------------------------------------------
 // Ranking
 // ---------------------------------------------------------------------------
 
-export type RankRow = { id: string; name: string; city: string; track: TrackKey; points: number; streak: number; isYou?: boolean };
+export type RankRow = { id: string; name: string; city: string; track: TrackKey | null; field: string; points: number; streak: number; isYou?: boolean };
 
 // Fictional demo peers so the ranking isn't empty in the demo.
-const PEERS: Omit<RankRow, "isYou">[] = [
+const PEERS: Omit<RankRow, "isYou" | "field">[] = [
   { id: "p1", name: "Nusrat J.", city: "Sylhet", track: "ui-ux", points: 1840, streak: 21 },
   { id: "p2", name: "Arif H.", city: "Chattogram", track: "frontend", points: 1695, streak: 14 },
   { id: "p3", name: "Mahiya R.", city: "Dhaka", track: "data-ai", points: 1610, streak: 30 },
@@ -386,28 +516,29 @@ const PEERS: Omit<RankRow, "isYou">[] = [
   { id: "p10", name: "Zubair T.", city: "Gazipur", track: "frontend", points: 760, streak: 3 },
 ];
 
-/** Points: rating x 10 per quiz, rating x 20 per exam, 5 per active day, 3 per finished roadmap topic. */
+/** Points: rating x 10 per quiz, rating x 20 per exam, 5 per active day, 3 per finished roadmap topic (+ demo standing). */
 export function getPoints(userId: string) {
   const attempts = getAttempts(userId);
   const fromAttempts = attempts.reduce((n, a) => n + Math.round(a.rating * (a.kind === "monthly-exam" ? 20 : 10)), 0);
   const days = (read().activity[userId] ?? []).length * 5;
-  const roadmap = mockStore.getRoadmap(userId);
-  const topics = roadmap ? roadmap.phases.reduce((n, p) => n + p.tasks.filter((t) => t.completed).length, 0) * 3 : 0;
-  return fromAttempts + days + topics;
+  const topics = topicsDone(userId) * 3;
+  return fromAttempts + days + topics + (DEMO_STANDING[userId]?.points ?? 0);
 }
 
 export function getLeaderboard(user: { id: string; name: string }, track?: TrackKey): RankRow[] {
   const profile = mockStore.getLearnerProfile(user.id);
+  const field = fieldOf(profile);
   const you: RankRow = {
     id: user.id,
     name: `${user.name.split(" ")[0]} ${user.name.split(" ")[1]?.[0] ?? ""}.`.trim(),
-    city: "Dhaka",
-    track: trackFor(profile?.targetDomain),
+    city: getDetails(user.id).city,
+    track: field.track,
+    field: field.track ? TRACK_LABEL[field.track] : field.title,
     points: getPoints(user.id),
     streak: getStreak(user.id).current,
     isYou: true,
   };
-  return [...PEERS, you]
+  return [...PEERS.map((p) => ({ ...p, field: p.track ? TRACK_LABEL[p.track] : "" })), you]
     .filter((r) => !track || r.track === track)
     .sort((a, b) => b.points - a.points);
 }
@@ -513,6 +644,30 @@ export function saveSocial(userId: string, links: Partial<Record<SocialKey, stri
   write({ ...s, social: { ...s.social, [userId]: cleaned } });
 }
 
+export function getDetails(userId: string): ProfileDetails {
+  return { ...EMPTY_DETAILS, ...(read().details?.[userId] ?? {}) };
+}
+
+export function saveDetails(userId: string, d: ProfileDetails) {
+  const t = (x: string) => x.trim();
+  const cleaned: ProfileDetails = {
+    headline: t(d.headline),
+    about: t(d.about),
+    phone: t(d.phone),
+    showPhone: d.showPhone && Boolean(t(d.phone)),
+    city: t(d.city),
+    education: d.education
+      .map((e) => ({ ...e, institution: t(e.institution), degree: t(e.degree), field: t(e.field), result: t(e.result) }))
+      .filter((e) => e.institution || e.degree),
+    experience: d.experience
+      .map((e) => ({ ...e, title: t(e.title), organisation: t(e.organisation), details: e.details.trim() }))
+      .filter((e) => e.title || e.organisation),
+    languages: d.languages.map((l) => ({ ...l, name: t(l.name) })).filter((l) => l.name),
+  };
+  const s = read();
+  write({ ...s, details: { ...(s.details ?? {}), [userId]: cleaned } });
+}
+
 export function getVerification(userId: string): Verification | null {
   return read().verification[userId] ?? null;
 }
@@ -563,45 +718,89 @@ export function getProfileCompletion(userId: string): { percent: number; items: 
 // ---------------------------------------------------------------------------
 
 export type Plan = {
-  track: TrackKey;
+  track: TrackKey | null;
+  fieldTitle: string;
   roadmapSlug: string;
   roadmapTitle: string;
   careers: { title: string; why: string; typicalPay: string }[];
   opportunities: { id: string; title: string; client: string; budget: number }[];
 };
 
-const CAREERS: Record<TrackKey, Plan["careers"]> = {
-  frontend: [
-    { title: "Freelance frontend developer", why: "Small businesses need sites and dashboards built from designs", typicalPay: "৳800–1,500 an hour" },
-    { title: "Junior React developer at a Dhaka software firm", why: "The most common entry-level web role in Bangladesh", typicalPay: "৳25,000–45,000 a month" },
-  ],
-  "ui-ux": [
-    { title: "Freelance UI/UX designer", why: "Startups and agencies hire per screen or per flow", typicalPay: "৳800–1,300 an hour" },
-    { title: "Product designer at a startup", why: "Fintech, e-commerce and logistics teams are hiring designers", typicalPay: "৳30,000–60,000 a month" },
-  ],
-  backend: [
-    { title: "Freelance API and backend developer", why: "Businesses need booking, payment and inventory systems", typicalPay: "৳1,000–1,800 an hour" },
-    { title: "Junior backend engineer", why: "Software exporters in Dhaka hire for Node.js and Laravel", typicalPay: "৳30,000–50,000 a month" },
-  ],
-  "data-ai": [
-    { title: "Freelance data analyst", why: "Shops and NGOs need reports and dashboards from messy data", typicalPay: "৳900–1,600 an hour" },
-    { title: "Junior data or ML engineer", why: "Telecom, fintech and health startups are building data teams", typicalPay: "৳35,000–60,000 a month" },
-  ],
-};
-
 export function getPlan(profile: LearnerProfile | null): Plan {
-  const track = trackFor(profile?.targetDomain);
-  const roadmap = publicRoadmaps.find((r) => r.slug === track)!;
-  const keywords: Record<TrackKey, RegExp> = {
-    frontend: /front|react|next|web|ui dev/i,
-    "ui-ux": /ui|ux|design|figma/i,
-    backend: /back|api|node|server|database/i,
-    "data-ai": /data|ai|ml|python|analytics/i,
-  };
+  const field = fieldOf(profile);
+  const roadmap = publicRoadmaps.find((r) => r.slug === field.slug)!;
+  const careers = CAREER_LIST.filter((c) => c.roadmap === field.slug)
+    .slice(0, 3)
+    .map((c) => ({ title: c.title, why: c.why, typicalPay: payLine(c.pay) ?? "No reliable public figure yet" }));
+  // Open projects whose category or title mentions the field, e.g. "video" for Video editing.
+  const words = field.title.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3);
   const opportunities = mockStore
     .getMarketplaceProjects()
-    .filter((p) => p.status === "open" && (keywords[track].test(p.category) || keywords[track].test(p.title)))
+    .filter((p) => p.status === "open" && words.some((w) => `${p.category} ${p.title}`.toLowerCase().includes(w)))
     .slice(0, 3)
     .map((p) => ({ id: p.id, title: p.title, client: p.businessName, budget: p.budgetBDT }));
-  return { track, roadmapSlug: roadmap.slug, roadmapTitle: roadmap.title, careers: CAREERS[track], opportunities };
+  return { track: field.track, fieldTitle: field.title, roadmapSlug: roadmap.slug, roadmapTitle: roadmap.title, careers, opportunities };
 }
+
+// ---------------------------------------------------------------------------
+// Real accounts: one person's engagement data, for saving to and loading from the database
+// ---------------------------------------------------------------------------
+
+export type EngagementSlice = {
+  attempts: Attempt[];
+  certificates: Certificate[];
+  activity: string[];
+  social: Partial<Record<SocialKey, string>>;
+  verification: Verification | null;
+  details?: ProfileDetails | null;
+};
+
+export function exportEngagement(userId: string, scope: "private" | "public"): EngagementSlice {
+  const s = read();
+  const v = s.verification[userId] ?? null;
+  return {
+    attempts: s.attempts.filter((a) => a.userId === userId),
+    certificates: s.certificates.filter((c) => c.userId === userId),
+    activity: s.activity[userId] ?? [],
+    social: s.social[userId] ?? {},
+    // The public copy says only whether the person is verified: never the document.
+    verification: v ? (scope === "public" ? { ...v, fileName: "" } : v) : null,
+    details: detailsFor(s.details?.[userId], scope),
+  };
+}
+
+/** The public copy keeps the phone number only if the person chose to show it. */
+function detailsFor(d: ProfileDetails | undefined, scope: "private" | "public"): ProfileDetails | null {
+  if (!d) return null;
+  return scope === "public" && !d.showPhone ? { ...d, phone: "" } : d;
+}
+
+export function importEngagement(userId: string, e: EngagementSlice | null) {
+  const s = read();
+  const verification = { ...s.verification };
+  if (e?.verification) verification[userId] = e.verification;
+  else delete verification[userId];
+  const activity = { ...s.activity };
+  const social = { ...s.social };
+  const details = { ...(s.details ?? {}) };
+  if (e?.details) details[userId] = { ...EMPTY_DETAILS, ...e.details };
+  else delete details[userId];
+  if (e) {
+    activity[userId] = e.activity;
+    social[userId] = e.social;
+  } else {
+    delete activity[userId];
+    delete social[userId];
+  }
+  write({
+    ...s,
+    attempts: [...s.attempts.filter((a) => a.userId !== userId), ...(e?.attempts ?? [])],
+    certificates: [...s.certificates.filter((c) => c.userId !== userId), ...(e?.certificates ?? [])],
+    activity,
+    social,
+    verification,
+    details,
+  });
+}
+
+export const ENGAGEMENT_EVENT = EVENT;

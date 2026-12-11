@@ -4,6 +4,7 @@ import { Fragment, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
+import { fieldOf } from "@/lib/field";
 import {
   TRACK_LABEL,
   getLeaderboard,
@@ -37,7 +38,7 @@ export default function RankingPage() {
     );
   }
 
-  const myTrack = trackFor(mockStore.getLearnerProfile(currentUser.id)?.targetDomain);
+  const myTrack = fieldOf(mockStore.getLearnerProfile(currentUser.id)).track;
   const rows = getLeaderboard(currentUser, filter === "all" ? undefined : filter);
   const myIndex = rows.findIndex((r) => r.isYou);
   const me = myIndex >= 0 ? rows[myIndex] : null;
@@ -61,10 +62,22 @@ export default function RankingPage() {
         </dl>
       ) : (
         <p className="mt-8 rounded-[20px] bg-white px-5 py-4 text-[14.5px] text-ink-soft ring-1 ring-ink/10">
-          You are on the {TRACK_LABEL[myTrack]} track, so you don&apos;t appear in this list.{" "}
-          <button type="button" onClick={() => setFilter(myTrack)} className="font-semibold text-paddy underline-offset-4 hover:underline cursor-pointer">
-            Show {TRACK_LABEL[myTrack]}
-          </button>
+          {myTrack ? (
+            <>
+              You are on the {TRACK_LABEL[myTrack]} track, so you don&apos;t appear in this list.{" "}
+              <button type="button" onClick={() => setFilter(myTrack)} className="font-semibold text-paddy underline-offset-4 hover:underline cursor-pointer">
+                Show {TRACK_LABEL[myTrack]}
+              </button>
+            </>
+          ) : (
+            <>
+              Track filters cover the four tracks with quizzes. You appear under{" "}
+              <button type="button" onClick={() => setFilter("all")} className="font-semibold text-paddy underline-offset-4 hover:underline cursor-pointer">
+                All tracks
+              </button>
+              .
+            </>
+          )}
         </p>
       )}
 
@@ -122,7 +135,7 @@ export default function RankingPage() {
       </div>
 
       <p className="mt-4 text-[13.5px] text-ink-muted">
-        Other names on this list are demo learners. Raise your points by taking this week&apos;s{" "}
+        Raise your points by taking this week&apos;s{" "}
         <Link href="/learner/assessments" className="font-semibold text-paddy underline-offset-4 hover:underline">
           quiz and exams
         </Link>
@@ -153,7 +166,7 @@ function Row({ r, rank }: { r: RankRow; rank: number }) {
         {r.isYou && <span className="ml-2 text-[13px] font-semibold text-paddy-deep">You</span>}
       </td>
       <td className="px-3 py-3 text-ink-soft">{r.city}</td>
-      <td className="px-3 py-3 text-ink-soft">{TRACK_LABEL[r.track]}</td>
+      <td className="px-3 py-3 text-ink-soft">{r.field}</td>
       <td className="px-3 py-3 text-right tabular-nums text-ink-soft">
         {r.streak} {r.streak === 1 ? "day" : "days"}
       </td>

@@ -28,7 +28,7 @@ export default function BusinessApplicationsPage() {
   useEffect(() => {
     if (!currentUser) return;
     const all = mockStore.getApplications();
-    setApplications(all.filter((a) => a.businessId === currentUser.id || a.businessId === "user-business-1"));
+    setApplications(all.filter((a) => a.businessId === currentUser.id));
   }, [currentUser]);
 
   if (!currentUser) return null;
@@ -40,7 +40,7 @@ export default function BusinessApplicationsPage() {
       confetti({ particleCount: 80, spread: 70 });
     }
     const all = mockStore.getApplications();
-    setApplications(all.filter((a) => a.businessId === currentUser.id || a.businessId === "user-business-1"));
+    setApplications(all.filter((a) => a.businessId === currentUser.id));
     setSelectedApp(null);
   };
 

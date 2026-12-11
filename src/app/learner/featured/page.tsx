@@ -72,7 +72,7 @@ function FeaturedCard({ item, author }: { item: Featured; author: string }) {
   return (
     <article aria-labelledby={`${item.id}-title`} className={`${card} overflow-hidden`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={item.imageUrl} alt="" className="aspect-[16/9] w-full object-cover" loading="lazy" />
+      {item.imageUrl && <img src={item.imageUrl} alt="" className="aspect-[16/9] w-full object-cover" loading="lazy" />}
 
       <div className="p-5 sm:p-7">
         <p className="text-[13.5px] text-ink-muted">

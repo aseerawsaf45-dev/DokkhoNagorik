@@ -77,7 +77,7 @@ export default function ForBusinessesPage() {
                 href="/business"
                 className="glass-dark glass-button inline-flex h-12 items-center rounded-full px-6 text-[15px] font-semibold text-field"
               >
-                Open the demo
+                Business dashboard
               </Link>
             </div>
           </div>

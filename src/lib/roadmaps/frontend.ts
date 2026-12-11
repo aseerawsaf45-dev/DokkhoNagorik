@@ -2,6 +2,9 @@ import type { PublicRoadmap } from "./types";
 
 export const frontendRoadmap: PublicRoadmap = {
   slug: "frontend",
+  group: "Web and software",
+  kind: "role",
+  interests: ["Programming"],
   title: "Frontend engineer",
   bangla: "ফ্রন্টএন্ড",
   audience:
@@ -18,6 +21,15 @@ export const frontendRoadmap: PublicRoadmap = {
     "Scope and estimate a small-business project well enough to agree a fixed price and milestones",
   ],
   tools: ["VS Code", "Chrome DevTools", "Node.js and npm", "Git", "GitHub", "Vercel", "Figma (view and inspect)"],
+  software: [
+    { name: "Visual Studio Code", stage: "start", free: true, use: "Your code editor" },
+    { name: "Chrome DevTools", stage: "start", free: true, use: "Debugging pages" },
+    { name: "Git and GitHub", stage: "start", free: true, use: "Versions and portfolio" },
+    { name: "React", stage: "grow", free: true, use: "Building app interfaces" },
+    { name: "TypeScript", stage: "grow", free: true, use: "Catching mistakes before they ship" },
+    { name: "Next.js", stage: "pro", free: true, use: "Production React sites" },
+    { name: "Figma", stage: "pro", free: true, use: "Working from designers' files" },
+  ],
   sections: [
     {
       id: "fe-web",

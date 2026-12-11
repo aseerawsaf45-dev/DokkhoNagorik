@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { founders, studyLine } from "@/components/landing/founders";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import { Award, Target, Users } from "lucide-react";
@@ -148,7 +149,7 @@ export default function AboutPage() {
                   },
                   {
                     q: "How long it takes",
-                    a: "[FILL IN: review time]. You get a notification when the review is done. If the photo is blurred or cut off, you can send a new one.",
+                    a: "In this prototype you can approve it yourself from Settings to see the result straight away. In the live service a reviewer does it and you get a notification when it is done. If the photo is blurred or cut off, you can send a new one.",
                   },
                   {
                     q: "In this prototype",
@@ -173,14 +174,16 @@ export default function AboutPage() {
               The people building it
             </h2>
             <p data-reveal className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-ink-soft">
-              DokkhoNagorik is built by three founders.
+              DokkhoNagorik is built by three students at KUET (Khulna University of Engineering &amp; Technology).{" "}
+              <Link href="/founders" className="font-semibold text-paddy underline underline-offset-4">
+                Meet them
+              </Link>
+              . It is a working prototype for the Little Hope AI competition: the roadmaps, accounts, CVs and
+              certificates all work, some learner profiles and business projects are samples, and payments are
+              simulated.
             </p>
             <ul className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {[
-                { name: "Rohan", role: "Chief Executive Officer", short: "CEO" },
-                { name: "Aseer", role: "Chief Technology Officer", short: "CTO" },
-                { name: "Druto", role: "Chief Operating Officer", short: "COO" },
-              ].map((p, n) => (
+              {founders.map((p, n) => (
                 <li
                   key={p.name}
                   data-reveal
@@ -197,7 +200,8 @@ export default function AboutPage() {
                     <div>
                       <p className="font-display type-semicondensed text-[24px] leading-tight font-semibold">{p.name}</p>
                       <p className="mt-1 text-[15px] text-ink-soft">
-                        {p.role} <span className="text-ink-muted">({p.short})</span>
+                        {p.title}, {p.role}
+                        <span className="block text-ink-muted">{studyLine(p)}</span>
                       </p>
                     </div>
                   </div>

@@ -15,7 +15,7 @@ export default function EarningsPage() {
   useEffect(() => {
     if (!currentUser) return;
     const all = mockStore.getTransactions();
-    setTransactions(all.filter((t) => t.userId === currentUser.id || t.userId === "user-earner-1"));
+    setTransactions(all.filter((t) => t.userId === currentUser.id));
   }, [currentUser]);
 
   if (!currentUser) return null;
@@ -32,7 +32,7 @@ export default function EarningsPage() {
           Earnings
         </h1>
         <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
-          Milestone payouts and money clients have placed in escrow for you. This is a demo, so no real money moves.
+          Milestone payouts and money clients have placed in escrow for you. Payments are simulated in the prototype, so no real money moves.
         </p>
       </div>
 

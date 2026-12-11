@@ -1,5 +1,6 @@
 "use client";
 
+import { handleFor } from "@/lib/handle";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { mockStore } from "@/lib/mockStore";
@@ -17,7 +18,7 @@ export default function BrowseEarnersPage() {
     setUsers(earners);
     const profileMap: Record<string, EarnerProfile> = {};
     earners.forEach((u) => {
-      const p = mockStore.getEarnerProfile(u.id) || mockStore.getEarnerProfile("user-earner-1");
+      const p = mockStore.getEarnerProfile(u.id);
       if (p) profileMap[u.id] = p;
     });
     setProfiles(profileMap);
@@ -53,7 +54,7 @@ export default function BrowseEarnersPage() {
 
       <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {users.map((u) => {
-          const p = profiles[u.id] || profiles["user-earner-1"];
+          const p = profiles[u.id];
           if (!p) return null;
 
           return (
@@ -102,7 +103,7 @@ export default function BrowseEarnersPage() {
                 </p>
 
                 <Link
-                  href={`/u/${u.email.split("@")[0]}`}
+                  href={`/u/${handleFor(u)}`}
                   target="_blank"
                   className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-paddy hover:text-paddy-deep transition-colors"
                 >

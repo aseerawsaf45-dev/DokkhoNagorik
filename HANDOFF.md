@@ -1,0 +1,166 @@
+# DokkhoNagorik — handoff for any Claude session or account
+
+Read this first. Keep it current: after every commit, merge, decision or setup step, update the
+"Live state", "Decisions" and "Next" sections and add a line to the log at the bottom.
+
+## Mission
+
+DokkhoNagorik (দক্ষ নাগরিক, "skilled citizen") helps students, graduates and career switchers in
+Bangladesh learn in-demand digital skills with a clear direction, prove them, and build a career.
+Skill development is the main product; paid projects from small businesses (SME) are a bonus.
+Entered in the Little Hope AI competition (final stage, about 2 weeks left as of 2026-12-10).
+The founders want it to look like a national-level launch and be a **real prototype: nothing fake
+that doesn't work** (demo/test users are fine if clearly labelled).
+
+Team (all KUET, Khulna University of Engineering & Technology), as given by Rohan on 2026-12-10:
+- K.I. Rohan — Founder, CEO, third year (department not given)
+- Aseer Awsaf — Co-Founder, CTO, Textile Engineering, final year
+- A.K.M Rakin Rayeesh (called Druto) — Co-Founder, COO, Urban and Regional Planning, third year
+CEO/CTO/COO posts and responsibility lists were proposed by Claude at Rohan's request (edit in
+`src/components/landing/founders.ts`). Bios, "aura" and "fire" are NOT written yet — never invent them.
+
+## Where things are
+
+- Repo: `D:\Claude\DokkhoNagorik`, remote github.com/aseerawsaf45-dev/DokkhoNagorik
+- Work branch: `feature/skills-first-front-page` — **local only. Do not push until the founders say so.**
+- Live site (older version, from main): dokkhonagorik.vercel.app (Vercel)
+- Stack: Next.js 16.4 (App Router, Turbopack, `cacheComponents: true`), React 19, TypeScript, Tailwind v4
+- Run: `npm install`, `npm run dev` (the Claude preview config calls it `dokkho-web` on port 3010;
+  production check `dokkho-prod` = `npm run start -p 3011` after `npx next build`)
+- Secrets: `.env.local` (git-ignored). Never commit it, never paste keys into chat.
+
+## Live state (2026-12-10)
+
+| Area | State |
+|---|---|
+| Front page, learner journey, profile, earner side, polish | Done (rounds of the original 5-step plan) |
+| Round 1 – honesty | Done: real counts, demo-account activity, no invented stories/reviews/claims, simulated payments labelled |
+| Round 2 – AI | Code done: AI assistant + AI career adviser (Gemini). **Off until `GEMINI_API_KEY` is set** |
+| Launch polish | Done: founders page hides unfilled fields, contact email hidden until set, privacy/terms honest |
+| Round 3 – real accounts | Working. Publishable key in `.env.local`. Founder signed up (handle `kirohan`), confirmed saved in `public_profiles` |
+| Upwork-style project feed | Done on `/earner/find-projects` |
+| One account, three roles (Upwork-style) | Done: avatar menu (`AccountMenu`) in the top bar and sidebar switches Learner / Earner / Business on one sign-in; unset roles open their setup form. Dashboards need sign-in (`RoleGate`); visitors start signed out |
+| Survey + opportunities | Done: blank form for new learners, new "Opportunities" step, results page `/learner/opportunities` |
+| Skill roadmaps (roadmap.sh-style) | Role vs skill roadmaps on `/roadmaps`, related roadmaps on each page; skill roadmap content in `src/lib/roadmaps/skills/` |
+
+Commits on the branch (newest first): see `git log --oneline`. Key ones: `1c6612e` project feed,
+`3d41ac3` real accounts, `484e1a9` launch polish, `84dbd2c` AI adviser, `4d6b373` honesty pass.
+
+## How it works (architecture)
+
+- Every page reads a browser store: `src/lib/mockStore.ts` (users, profiles, portfolio, projects…),
+  `src/lib/engagement.ts` (quizzes, exams, certificates, badges, streaks), `src/lib/showcase.ts`
+  (showcase + challenges), roadmap progress in `localStorage` keys `dn-roadmap:<track>`.
+- **Demo accounts** (`*@dokkhonagorik.demo`, password demo1234) live only in the browser. Seed data:
+  `src/lib/seedData.ts`. The role switcher pill switches between them.
+- **Real accounts** (`src/lib/cloud.ts`, `src/components/shared/CloudSync.tsx`): Supabase email +
+  password auth. On sign-in the person's data is loaded into the browser store; any change is saved
+  back ~1.5 s later. Tables (see `supabase/schema.sql`):
+  - `user_state` — one private JSON per user (owner-only row-level security)
+  - `public_profiles` — handle + public bundle (anyone reads, owner writes). Used by `/u/<handle>` and
+    `/u/<handle>/cv` on other devices (`useRemoteProfile`). Never contains email or ID documents.
+- Profile links: `handleFor(user)` in `src/lib/handle.ts` (real accounts: chosen handle; demo: email name).
+- AI: `src/lib/gemini.ts`, `/api/assistant` (streaming chat), `/api/career-advice` (JSON advice).
+  Default model alias `gemini-flash-latest`. Assistant facts in `src/lib/assistantPrompt.ts` must only
+  describe features that really exist.
+
+## Supabase (set up 2026-12-10)
+
+- Organization **Creative Academy** (free plan) — the founders will put more projects in it (e.g. English Fear).
+- Project **dokkhonagorik**, ref `rtitnfjuejymzzesdkuw`, URL `https://rtitnfjuejymzzesdkuw.supabase.co`,
+  region Northeast Asia (Seoul, ap-northeast-2). The dashboard's region list wouldn't scroll to Singapore,
+  so "Asia-Pacific" picked Seoul; fine for the prototype (moving means a new project).
+- Created with "grant API access automatically" OFF and Data API ON, so `schema.sql` grants table access explicitly.
+- `supabase/schema.sql` run 2026-12-10: Success. Checked: both tables RLS on, 4 policies each, anon can read
+  public_profiles but not user_state. Demo handles reserved in the policies too.
+- Auth > URL Configuration: Site URL `http://localhost:3010`, redirect `http://localhost:3010/**`.
+  Add the live URL (e.g. `https://dokkhonagorik.vercel.app` and `/**`) when deploying.
+- Email confirmation: Supabase default (on). Built-in email sends only a few per hour.
+- Known limit: users write their own `points` in public_profiles, so a determined user could fake their
+  ranking. Fine for the prototype; move points to a server-side function before real rankings matter.
+- The database password was generated by Supabase and not stored; reset it in Project Settings > Database if ever needed.
+
+## Environment variables (`.env.local`)
+
+| Name | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Real accounts. Anon/publishable key only — never the service_role key |
+| `GEMINI_API_KEY` (+ optional `GEMINI_MODEL`) | AI assistant and career adviser |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Contact address in footer/privacy/terms (hidden until set) |
+| `NEXT_PUBLIC_SITE_URL` | Base URL for sitemap/robots/OG |
+
+Restart the dev server after changing it.
+
+## Decisions (keep to these)
+
+- Honesty first: no invented numbers, users, testimonials, partners, review times or "first in
+  Bangladesh" claims. Anything simulated (payments, escrow, ID review, demo peers) is labelled.
+- Never write founder bios, Aura/Fire lines or the founding story — the founders supply them in
+  `src/components/landing/founders.ts`; `[FILL IN…]` fields stay hidden on the page.
+- Career ranking is a transparent scoring formula (`src/lib/careers.ts`); the AI explains it.
+- Dark mode: `html.dark` overrides tokens; `bg-ink` bands are re-scoped so they stay dark;
+  `.theme-light` forces light. Glass blur is opt-in via `.glass-blur`.
+- No `Date.now()` during client render (hydration); use `useSyncExternalStore` patterns already in the code.
+- Commit messages end with the co-author line the session gives. Push only with the founders' OK.
+
+## Waiting on the founders
+
+- Founder details: full names, role text, background, Aura word, Fire line, optional photos; founding
+  story (3–4 sentences); team name; real contact email; whether dokkhonagorik.io is theirs.
+- Gemini API key in `.env.local`.
+- Decision: push the branch / merge to main; hosting (Vercel now; Cloudflare considered 2026-12-10).
+
+## Next
+
+1. Test sign-out/in and the public profile from another browser with the founder's real account.
+2. Real ranking from `public_profiles` (function `realRanking()` exists, not yet on the ranking page).
+3. When deployed: add the live URL to Supabase Auth Site URL / Redirect URLs.
+4. Optional ideas from Upwork: profile title + hourly rate + availability on public profile,
+   proposal tracking states, client "payment verified" history.
+
+## Speed
+
+- `npm run dev` builds each page the first time it's opened: 20–40 s per page on this PC, then ~0.2 s.
+  That's the "slow website". The live site (Vercel) and `npm run fast` (build + start on port 3010,
+  Claude preview config `dokkho-fast`) are production builds and load instantly.
+
+## Testing notes
+
+- Use a background browser tab for checks; the founders watch the main preview tab.
+- Background tabs throttle animations: screenshots can catch logos/heroes mid-animation.
+- `npx tsc --noEmit`, `npx eslint <files>`, `npx next build` must pass before committing.
+- Supabase SQL editor: typing/pasting large text can fail in automation; setting the Monaco model
+  value (`monaco.editor.getModels()[0].setValue(...)`) works (learned on English Hater).
+
+## Log
+
+- 2026-12-10 Rounds 1–3 built; Upwork-style feed; this handoff file created.
+- 2026-12-10 Supabase org "Creative Academy" + project dokkhonagorik created, schema run, auth URLs set, URL in .env.local. Hosting: recommended staying on Vercel for the competition (Cloudflare needs the OpenNext adapter for Next.js server features).
+- 2026-12-10 Founder asked: speed, better survey, roadmap.sh ideas, Upwork-style account switching. Built: AccountMenu + RoleGate + business profiles (one account, three roles), visitors start signed out, honest earner/business setup (no invented ratings or sample text), survey opportunities step + `/learner/opportunities`, role/skill roadmap shelves + related roadmaps, `npm run fast`.
+- 2026-12-10 11 skill roadmaps added (`src/lib/roadmaps/skills/`, 106 topics, every link checked live; British Council, facebook.com/business, Upwork/Fiverr/Adobe pages failed checks and were left out). Survey: one-tap software skills (Office, Canva, CapCut, After Effects, AutoCAD, Revit…). Tested on the production build: visitor signed out, dashboards redirect to sign-in and back, roadmaps/topic panel/opportunities work; production pages load in under 0.04 s.
+- 2026-12-10 Founders and About pages show the real team (KUET, titles, posts, responsibilities). Scroll-reveal now marks elements with `data-in` instead of the `is-in` class (fixes the hydration warning on every page). Added `dokkho-fast` preview config (production build on 3010).
+- 2026-12-10 Quality pass:
+  - Checked all 445 external links: 424 live. The rest were made-up demo links, now removed, and old saved copies are scrubbed once per browser (`scrubDeadLinks` in mockStore).
+  - Added 64 roadmap.sh roadmaps as outbound links only (`src/lib/roadmaps/external.ts`; each checked to return 200, with rel=noopener noreferrer and no referrer); their content is copyrighted, so nothing is copied.
+  - Dashboards no longer mix demo data into other accounts (removed `|| id === "user-business-1"` style fallbacks).
+  - `/admin` is gated: real accounts need the admin role.
+  - CV is ATS-clean: no streaks, levels, points or votes; no dead links; skills de-duplicated; real education wording.
+  - Anek Bangla is self-hosted in 3 parts (`src/app/fonts`, OFL): homepage download went from 1,169 KB to 690 KB.
+  - Nav button reads "Dashboard".
+  - Every page (60 routes, 4 roles) loads with no console errors in the production build.
+  - Lint still flags 20 `set-state-in-effect` patterns (extra render, not a bug).
+- 2026-12-10 Pushed `feature/skills-first-front-page` to GitHub (Rohan approved). Not merged to main; Vercel builds a preview for the branch. Before it goes live: add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel, and add the Vercel address to Supabase Auth Site URL / Redirect URLs.
+- 2026-12-10 Cloudflare Workers test on local branch `try/cloudflare-workers` (not pushed). Uses @opennextjs/cloudflare 1.20.20 + wrangler 4 (`open-next.config.ts`, `wrangler.jsonc`, scripts `cf:build`, `cf:preview`, `cf:deploy`). Cache Components and partial prefetching are switched off only for the Cloudflare build (adapter can't run them yet; the app doesn't use `use cache`). Locally on workerd: every page 200, no console errors, 404s correct, API answers. Worker is ~2.7 MB gzip (free plan limit 3 MB). To deploy: Rohan runs `npx wrangler login` himself, then `npm run cf:deploy`; then add the workers.dev address to Supabase Auth URLs and set GEMINI_API_KEY with `npx wrangler secret put GEMINI_API_KEY` when there is one. The adapter warns it is not fully supported on Windows (WSL recommended); it worked here.
+- 2026-12-10 Live on Cloudflare (Rohan's account): https://dokkho-nagorik.kirohan96.workers.dev (Worker `dokkho-nagorik`; wrangler.jsonc now uses that name). The leftover `www` Worker was deleted 2026-12-10 at Rohan's request. Account subdomain change to `dokkhonagorik` did not take; domain work paused at Rohan's request.
+- 2026-12-10 Phone pass (375 px, all 60 routes): dashboards no longer grow wider than the screen (`min-w-0` on the layout's main column; Ranking, Timeline, Earnings and Payments were 403–652 px wide). Roadmap topic panel renders in a portal with a solid background (it sat under the top bar and was see-through). Touch screens get a "Tap a topic" hint instead of right-click/shift-click. Homepage "Top skills": all 8 link to real roadmaps (Video editing, Digital marketing, Graphic design, AI tools at work were "Roadmap coming"). Work is on branch `try/cloudflare-workers`, which includes everything from `feature/skills-first-front-page`.
+- 2026-12-10 Pull request #2 (feature/skills-first-front-page -> main, 20 commits) opened by Rohan; review requested from Aseer. https://github.com/aseerawsaf45-dev/DokkhoNagorik/pull/2
+- 2026-12-10 'Demo' labels replaced by one clear note (footer, About, FAQ: prototype, some profiles and projects are samples, payments simulated). Live Cloudflare site updated (version 426ff060). Pushed to PR #2.
+- 2026-12-10 "Corrections" round (Rohan's handwritten note):
+  - 27 roadmaps in 10 categories (`ROADMAP_GROUPS` in `src/lib/roadmaps/types.ts`). 12 new skills, all no-degree: motion graphics, AI video, mobile photography, photo editing, voice-over, social media management, SEO, e-commerce, virtual assistant, translation and subtitles, WordPress, AutoCAD drafting. Original content; every link checked (Adobe/Autodesk pages block bots, so a few were confirmed by search instead).
+  - Software is no longer a "skill": each roadmap lists the software it teaches, start, grow and pro (`software` field, shown by `SoftwareLadder`). The survey asks for a main skill from all roadmaps and saves `Field: <slug>`; `src/lib/field.ts` resolves it everywhere. Quizzes still exist only for Frontend, UI/UX, Backend and Data and AI.
+  - roadmap.sh removed entirely (its content is copyrighted, so nothing copied). Desktop diagram now branches core topics left, extras right.
+  - Careers: 33 (was 4), with pay from Twine, Arc.dev, EFA and levels.fyi, each cited with "checked December 2026". Upwork, Fiverr, PayScale, Glassdoor and bdjobs block automated reading. Careers with no reliable figure say so. Unsourced taka ranges removed (Skills page, Domains page, plan).
+  - Profile and CV editor (`/learner/profile`, `/earner/profile`): headline, summary, phone (hidden from public CV unless ticked), city, education, experience, languages; feeds `/u/<handle>/cv`.
+  - Skills page lists all 27 skills by category, searchable by software or career. "Domains" became "Skills to add".
+  - Real accounts' "My roadmap" now shows their chosen skill's roadmap.
+  - Committed 36908e9, pushed to PR #2, live on Cloudflare (version 9f4cc4f0).

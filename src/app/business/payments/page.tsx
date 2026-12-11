@@ -16,9 +16,9 @@ export default function BusinessPaymentsPage() {
   useEffect(() => {
     if (!currentUser) return;
     const all = mockStore.getTransactions();
-    setTransactions(all.filter((t) => t.userId === currentUser.id || t.userId === "user-business-1"));
+    setTransactions(all.filter((t) => t.userId === currentUser.id));
     const allAct = mockStore.getActiveProjects();
-    setActiveProjects(allAct.filter((p) => p.businessId === currentUser.id || p.businessId === "user-business-1"));
+    setActiveProjects(allAct.filter((p) => p.businessId === currentUser.id));
   }, [currentUser]);
 
   if (!currentUser) return null;
@@ -39,7 +39,8 @@ export default function BusinessPaymentsPage() {
           Payments
         </h1>
         <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
-          Money you put into escrow for each milestone, and what has been released to earners
+          Money you put into escrow for each milestone, and what has been released to earners. Simulated in
+          this prototype: no real money moves.
         </p>
       </div>
 

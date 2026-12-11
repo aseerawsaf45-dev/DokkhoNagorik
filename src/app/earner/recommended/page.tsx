@@ -25,7 +25,7 @@ export default function RecommendedProjectsPage() {
 
   useEffect(() => {
     if (!currentUser) return;
-    const ep = mockStore.getEarnerProfile(currentUser.id) || mockStore.getEarnerProfile("user-earner-1");
+    const ep = mockStore.getEarnerProfile(currentUser.id);
     setProfile(ep);
     const projects = mockStore.getMarketplaceProjects();
     const portfolio = mockStore.getPortfolioProjects(currentUser.id);

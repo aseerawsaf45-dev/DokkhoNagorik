@@ -5,6 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { LogoMark } from "./LogoMark";
+import { ThemeToggle } from "./ThemeToggle";
+import { AccountStatus } from "./AccountStatus";
+import { AccountMenu } from "./AccountMenu";
 import {
   Compass,
   Map,
@@ -18,6 +21,7 @@ import {
   Star,
   Users,
   Settings,
+  UserRound,
   PlusCircle,
   FileCheck2,
   ShieldCheck,
@@ -29,6 +33,11 @@ import {
   Route,
   ClipboardCheck,
   Medal,
+  CalendarDays,
+  FileText,
+  Trophy,
+  ThumbsUp,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
@@ -60,8 +69,11 @@ const learnerNav: NavSection[] = [
     items: [
       { label: "Overview", href: "/learner", icon: LayoutDashboard },
       { label: "Your plan", href: "/learner/plan", icon: Route },
+      { label: "Opportunities", href: "/learner/opportunities", icon: Sparkles },
+      { label: "Careers", href: "/learner/careers", icon: Target },
+      { label: "Timeline", href: "/learner/timeline", icon: CalendarDays },
       { label: "Roadmap", href: "/learner/roadmap", icon: Map },
-      { label: "Domains", href: "/learner/domains", icon: Compass },
+      { label: "Skills to add", href: "/learner/domains", icon: Compass },
       { label: "Resources", href: "/learner/resources", icon: BookOpen },
     ],
   },
@@ -70,6 +82,7 @@ const learnerNav: NavSection[] = [
     items: [
       { label: "Practice projects", href: "/learner/practice", icon: FolderGit2 },
       { label: "Portfolio", href: "/learner/portfolio", icon: Briefcase },
+      { label: "My CV", href: "/learner/cv", icon: FileText },
       { label: "Skill check", href: "/learner/assessment", icon: Award },
       { label: "Become an earner", href: "/learner/become-earner", icon: TrendingUp, highlight: true },
     ],
@@ -80,9 +93,17 @@ const learnerNav: NavSection[] = [
       { label: "Assessments", href: "/learner/assessments", icon: ClipboardCheck },
       { label: "Ranking", href: "/learner/ranking", icon: Medal },
       { label: "Featured", href: "/learner/featured", icon: Star },
+      { label: "Showcase", href: "/showcase", icon: ThumbsUp },
+      { label: "Challenges", href: "/challenges", icon: Trophy },
     ],
   },
-  { label: "Account", items: [{ label: "Settings", href: "/learner/settings", icon: Settings }] },
+  {
+    label: "Account",
+    items: [
+      { label: "Profile and CV", href: "/learner/profile", icon: UserRound },
+      { label: "Settings", href: "/learner/settings", icon: Settings },
+    ],
+  },
 ];
 
 const earnerNav: NavSection[] = [
@@ -104,7 +125,20 @@ const earnerNav: NavSection[] = [
       { label: "Squads", href: "/earner/teams", icon: Users },
     ],
   },
-  { label: "Account", items: [{ label: "Settings", href: "/earner/settings", icon: Settings }] },
+  {
+    label: "Get noticed",
+    items: [
+      { label: "Showcase", href: "/showcase", icon: ThumbsUp },
+      { label: "Challenges", href: "/challenges", icon: Trophy },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      { label: "Profile and CV", href: "/earner/profile", icon: UserRound },
+      { label: "Settings", href: "/earner/settings", icon: Settings },
+    ],
+  },
 ];
 
 const businessNav: NavSection[] = [
@@ -141,8 +175,8 @@ const navByRole: Record<SidebarProps["role"], NavSection[]> = {
 
 function Wordmark() {
   return (
-    <Link href="/" className="inline-flex items-center gap-2 font-display type-semicondensed text-[19px] font-semibold leading-none text-ink">
-      <LogoMark className="h-6 w-6 shrink-0 text-paddy" />
+    <Link href="/" className="logo-hover inline-flex items-center gap-2 font-display type-semicondensed text-[19px] font-semibold leading-none text-ink">
+      <LogoMark animated className="h-6 w-6 shrink-0 text-paddy" />
       DokkhoNagorik
     </Link>
   );
@@ -179,7 +213,7 @@ function SidebarWithPath({ role }: SidebarProps) {
 }
 
 function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
-  const { currentUser, unreadCount } = useApp();
+  const { unreadCount } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const sections = navByRole[role];
@@ -190,7 +224,9 @@ function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-40 flex h-14 items-center justify-between border-b border-ink/10 bg-white px-4">
         <Wordmark />
         <div className="flex items-center gap-1">
+          <ThemeToggle />
           <NotificationsLink unreadCount={unreadCount} />
+          <AccountMenu />
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -259,16 +295,14 @@ function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
         </nav>
 
         <div className="border-t border-ink/10 p-3">
-          <div className="flex items-center gap-3 px-2 py-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-paddy-wash text-[13px] font-semibold text-paddy-deep">
-              {currentUser?.name?.charAt(0) || "U"}
-            </div>
+          <div className="flex items-center gap-1">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[14px] font-medium text-ink">{currentUser?.name}</p>
-              <p className="truncate text-[12.5px] capitalize text-ink-muted">{currentUser?.role}</p>
+              <AccountMenu variant="sidebar" />
             </div>
+            <ThemeToggle />
             <NotificationsLink unreadCount={unreadCount} />
           </div>
+          <AccountStatus />
         </div>
       </aside>
     </>

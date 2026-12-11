@@ -196,6 +196,13 @@ npm run dev
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
 | `NEXT_PUBLIC_SITE_URL` | `https://dokkhonagorik.io` | Base URL for `sitemap.xml`, `robots.txt`, and Open Graph metadata. |
+| `GEMINI_API_KEY` | none | Turns on the AI assistant and the AI career adviser. Free key from Google AI Studio. Without it both show a clear "not switched on" message and everything else works. |
+| `GEMINI_MODEL` | `gemini-flash-latest` | Optional Gemini model override. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | none | Contact address shown in the footer, privacy and terms. Hidden until set, so the site never shows an inbox nobody reads. |
+| `NEXT_PUBLIC_SUPABASE_URL` | none | Turns on real accounts (with the key below). From Supabase: Project Settings > API. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | none | The project's public "anon" (or "publishable") key. Never put the service-role key here. |
+
+Put these in `.env.local` in the project folder. For real accounts, first run `supabase/schema.sql` once in the Supabase SQL Editor and set Authentication > URL Configuration > Site URL to your site address. Then restart the server. `.env.local` is git-ignored.
 
 ### Build & Deploy
 ```bash

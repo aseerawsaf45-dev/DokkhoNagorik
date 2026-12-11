@@ -1,9 +1,11 @@
 "use client";
 
+import { handleFor } from "@/lib/handle";
 import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
+import { fieldOf } from "@/lib/field";
 import {
   getActivityDays,
   getBadges,
@@ -15,13 +17,17 @@ import {
   TRACK_LABEL,
   useEngagementVersion,
   type AssessmentWindow,
+  getLevel,
 } from "@/lib/engagement";
-import { Award, Check, ChevronRight, Flame, Medal, Star, UserCheck, ClipboardCheck, type LucideIcon } from "lucide-react";
+import { Award, Check, ChevronRight, Flame, Footprints, Medal, Rocket, Star, UserCheck, ClipboardCheck, Zap, type LucideIcon } from "lucide-react";
 
 const card = "rounded-[20px] bg-white ring-1 ring-ink/10";
 const subscribeNoop = () => () => {};
 
 const BADGE_ICON: Record<string, LucideIcon> = {
+  "first-step": Footprints,
+  "rapid-learner": Rocket,
+  beast: Zap,
   "streak-7": Flame,
   "streak-30": Flame,
   "quiz-4": ClipboardCheck,
@@ -96,7 +102,8 @@ export default function LearnerOverviewPage() {
   const profile = mockStore.getLearnerProfile(currentUser.id);
   const portfolioCount = mockStore.getPortfolioProjects(currentUser.id).length;
   const resources = mockStore.getResources();
-  const track = trackFor(profile?.targetDomain ?? roadmap?.domain);
+  const field = fieldOf(profile);
+  const track = field.track;
 
   const totalTasks = roadmap?.phases.reduce((acc, p) => acc + p.tasks.length, 0) || 1;
   const completedTasks = roadmap?.phases.reduce((acc, p) => acc + p.tasks.filter((t) => t.completed).length, 0) || 0;
@@ -108,9 +115,11 @@ export default function LearnerOverviewPage() {
   const activeInWindow = days.filter((d) => active.has(d)).length;
 
   const badges = getBadges(currentUser.id);
+  const level = getLevel(currentUser.id);
+  const handle = handleFor(currentUser);
   const earnedCount = badges.filter((b) => b.earned).length;
 
-  const schedule = getSchedule(track);
+  const schedule = track ? getSchedule(track) : [];
   const nextAssessment =
     schedule.find((a) => a.status === "open") ??
     schedule.filter((a) => a.status === "upcoming").sort((a, b) => a.opensAt.localeCompare(b.opensAt))[0];
@@ -126,7 +135,7 @@ export default function LearnerOverviewPage() {
     <div className="max-w-5xl text-ink">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-[14px] font-medium text-paddy">{TRACK_LABEL[track]}</p>
+          <p className="text-[14px] font-medium text-paddy">{track ? TRACK_LABEL[track] : field.title}</p>
           <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold">
             Overview
           </h1>
@@ -198,7 +207,9 @@ export default function LearnerOverviewPage() {
           context={
             nextAssessment
               ? `${formatWhen(nextAssessment)}. ${nextAssessment.questionCount} questions, ${nextAssessment.minutes} minutes.`
-              : "The next quiz opens on Monday."
+              : track
+                ? "The next quiz opens on Monday."
+                : `Quizzes for ${field.title} are not written yet.`
           }
           href="/learner/assessments"
           cta="Assessments"
@@ -223,6 +234,49 @@ export default function LearnerOverviewPage() {
         />
       </div>
 
+      {/* Level */}
+      <section aria-labelledby="level-title" className="mt-4 rounded-[20px] bg-ink p-5 text-field">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-haldi font-display text-[26px] font-semibold text-ink">
+              {level.level}
+            </span>
+            <div>
+              <h2 id="level-title" className="font-display text-[20px] font-semibold leading-tight">
+                Level {level.level} · {level.name}{" "}
+                <span lang="bn" className="text-haldi">
+                  {level.bn}
+                </span>
+              </h2>
+              <p className="mt-0.5 text-[13.5px] text-field/70 tabular-nums">
+                {level.points.toLocaleString("en-IN")} points
+                {level.nextAt ? ` · ${(level.nextAt - level.points).toLocaleString("en-IN")} more to reach level ${level.level + 1}` : " · top level"}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/u/${handle}`}
+              className="inline-flex h-10 items-center rounded-full px-4 text-[14px] font-semibold ring-1 ring-inset ring-field/30 hover:ring-field"
+            >
+              Public profile
+            </Link>
+            <Link
+              href={`/u/${handle}/cv`}
+              className="inline-flex h-10 items-center rounded-full bg-haldi px-4 text-[14px] font-semibold text-ink hover:bg-haldi/90"
+            >
+              My CV
+            </Link>
+          </div>
+        </div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-field/15" aria-hidden>
+          <div className="h-full rounded-full bg-haldi" style={{ width: `${Math.round(level.progress * 100)}%` }} />
+        </div>
+        <p className="mt-2 text-[12.5px] text-field/60">
+          Points: 3 per finished topic, 5 per active day, and up to 100 per quiz or 200 per exam.
+        </p>
+      </section>
+
       {/* Badges */}
       <section aria-labelledby="badges-title" className={`${card} mt-4 p-5`}>
         <div className="flex items-baseline justify-between gap-4">
@@ -233,7 +287,7 @@ export default function LearnerOverviewPage() {
             {earnedCount} of {badges.length} earned
           </p>
         </div>
-        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {badges.map((b) => {
             const Icon = BADGE_ICON[b.id] ?? Medal;
             return (

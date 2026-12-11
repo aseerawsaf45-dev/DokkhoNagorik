@@ -61,9 +61,9 @@ export default function PracticeProjectsPage() {
       problemStatement: `A client-style brief in ${p.domain}, delivered against stated acceptance criteria.`,
       approach: p.deliverables.join("; "),
       skillsUsed: p.requiredSkills,
-      toolsUsed: ["Figma", "Design Tokens", "Auto Layout"],
+      toolsUsed: [],
       imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80",
-      projectUrl: p.submissionUrl || "https://figma.com/sample-file",
+      projectUrl: p.submissionUrl || "",
       completionDate: new Date().toISOString().split("T")[0],
       keyOutcomes: "Checked against WCAG AA contrast and the brief's acceptance criteria",
       isPublished: true

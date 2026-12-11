@@ -105,7 +105,7 @@ export function FocusMusic() {
       aria-pressed={playing}
       aria-label="Focus music"
       title={failed ? "The music couldn't play. Try again." : playing ? "Turn focus music off" : "Turn focus music on"}
-      className={`glass-strong glass-button inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-full px-3.5 sm:px-4 text-[14.5px] font-semibold cursor-pointer ${
+      className={`glass-strong glass-blur glass-button inline-flex h-11 w-11 items-center justify-center rounded-full cursor-pointer ${
         playing ? "text-paddy-deep" : "text-ink"
       }`}
     >
@@ -118,7 +118,6 @@ export function FocusMusic() {
       ) : (
         <Headphones className="relative z-[2] h-4.5 w-4.5 text-paddy" strokeWidth={1.75} aria-hidden />
       )}
-      <span className="relative z-[2] hidden sm:inline">{failed ? "Music unavailable" : playing ? "Music on" : "Focus music"}</span>
     </button>
   );
 }

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { publicRoadmaps } from "@/lib/roadmaps";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dokkhonagorik.io";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dokkhonagorik.vercel.app";
   const now = new Date();
 
   const publicRoutes = [

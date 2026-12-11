@@ -19,7 +19,8 @@ export function PublicRoadmapView({ roadmap }: { roadmap: PublicRoadmap }) {
       <div className="mt-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <RoadmapLegend />
         <p className="text-[13.5px] text-ink-muted">
-          Click a topic for resources. Right-click to mark it done, shift-click for in progress.
+          <span className="pointer-coarse:hidden">Click a topic for resources. Right-click to mark it done, shift-click for in progress.</span>
+          <span className="hidden pointer-coarse:inline">Tap a topic for its resources and to mark your progress.</span>
         </p>
       </div>
       <div className="mt-10">

@@ -36,7 +36,7 @@ export default function ActiveProjectsPage() {
   useEffect(() => {
     if (!currentUser) return;
     const all = mockStore.getActiveProjects();
-    setActiveProjects(all.filter((p) => p.earnerId === currentUser.id || p.earnerId === "user-earner-1"));
+    setActiveProjects(all.filter((p) => p.earnerId === currentUser.id));
   }, [currentUser]);
 
   if (!currentUser) return null;
@@ -58,7 +58,7 @@ export default function ActiveProjectsPage() {
     confetti({ particleCount: 70, spread: 60 });
     // refresh
     const all = mockStore.getActiveProjects();
-    setActiveProjects(all.filter((p) => p.earnerId === currentUser.id || p.earnerId === "user-earner-1"));
+    setActiveProjects(all.filter((p) => p.earnerId === currentUser.id));
   };
 
   return (
@@ -69,7 +69,7 @@ export default function ActiveProjectsPage() {
         </h1>
         <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
           Submit each milestone for the client to review. When they approve it, the escrow for that milestone is
-          released to your earnings (simulated in this demo).
+          released to your earnings (simulated in the prototype).
         </p>
       </div>
 
@@ -169,8 +169,8 @@ export default function ActiveProjectsPage() {
                           type="button"
                           onClick={() => {
                             setSubmitModalMs({ activeProjId: proj.id, ms });
-                            setDeliverableUrl("https://figma.com/file/sample-deliverable");
-                            setSubmissionNotes("Completed all wireframes and responsive grid tests.");
+                            setDeliverableUrl("");
+                            setSubmissionNotes("");
                           }}
                           className="inline-flex h-10 items-center rounded-full bg-paddy px-4 text-[14px] font-semibold text-white hover:bg-paddy-deep transition-colors cursor-pointer"
                         >

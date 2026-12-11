@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Award, Check, ChevronLeft, ChevronRight, Clock, FileText, ListChecks, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
+import { fieldOf } from "@/lib/field";
 import {
   TRACK_LABEL,
   getAttempt,
@@ -121,7 +122,8 @@ export default function AssessmentsPage() {
 
   if (!isClient || !currentUser) return <Skeleton />;
 
-  const track = trackFor(mockStore.getLearnerProfile(currentUser.id)?.targetDomain);
+  const field = fieldOf(mockStore.getLearnerProfile(currentUser.id));
+  const track = field.track;
 
   const start = (assessment: AssessmentWindow, practice: boolean) => {
     setOutcome(null);
@@ -152,7 +154,33 @@ export default function AssessmentsPage() {
       />
     );
   }
+  if (!track) return <NoQuizzesYet field={field.title} slug={field.slug} />;
   return <Hub userId={currentUser.id} track={track} onStart={start} />;
+}
+
+function NoQuizzesYet({ field, slug }: { field: string; slug: string }) {
+  return (
+    <div className="max-w-[720px] pb-12 text-ink">
+      <p className="text-[14px] font-medium text-paddy">{field}</p>
+      <h1 className="mt-2 font-display type-semicondensed text-[clamp(32px,4vw,44px)] leading-[1.04] font-semibold">Assessments</h1>
+      <div className="mt-6 rounded-[20px] bg-white p-6 ring-1 ring-ink/10 sm:p-8">
+        <h2 className="font-display type-semicondensed text-[22px] font-semibold">Quizzes for {field} are not written yet</h2>
+        <p className="mt-3 text-[15.5px] leading-relaxed text-ink-soft">
+          Weekly quizzes and monthly exams exist for Frontend, UI/UX, Backend, and Data and AI so far. Until the {field}{" "}
+          quizzes are ready, you earn points by finishing roadmap topics and learning on more days, and you prove your skill with
+          stage projects in your portfolio.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link href={`/roadmaps/${slug}`} className="press inline-flex h-11 items-center rounded-full bg-paddy px-5 text-[14.5px] font-semibold text-white hover:bg-paddy-deep">
+            Open your roadmap
+          </Link>
+          <Link href="/learner/portfolio" className="inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold ring-1 ring-inset ring-ink/25 hover:ring-ink">
+            Add a project
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function Skeleton() {
@@ -402,7 +430,7 @@ function PracticeSection({ options, onStart }: { options: AssessmentWindow[]; on
         Practice mode
       </h2>
       <p className="mt-1 max-w-[640px] text-[14.5px] leading-relaxed text-ink-soft">
-        For the demo: try the questions from an assessment that isn&apos;t open right now. The timer runs as normal,
+        Practise: try the questions from an assessment that isn&apos;t open right now. The timer runs as normal,
         but nothing is recorded and no points are given.
       </p>
       <ul className="mt-4 flex flex-wrap gap-2">

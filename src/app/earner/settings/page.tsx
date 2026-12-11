@@ -18,7 +18,7 @@ export default function EarnerSettingsPage() {
 
   useEffect(() => {
     if (!currentUser) return;
-    const ep = mockStore.getEarnerProfile(currentUser.id) || mockStore.getEarnerProfile("user-earner-1");
+    const ep = mockStore.getEarnerProfile(currentUser.id);
     if (ep) {
       setProfile(ep);
       setHourlyRate(ep.hourlyRateBDT || 1200);

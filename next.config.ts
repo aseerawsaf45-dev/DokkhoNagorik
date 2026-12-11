@@ -23,9 +23,15 @@ const securityHeaders = [
   },
 ];
 
+// The Cloudflare build (open-next.config.ts sets DOKKHO_TARGET) turns Cache Components off: the
+// Cloudflare adapter can't run them yet, and the app doesn't use `use cache`, so nothing is lost.
+const forCloudflare = process.env.DOKKHO_TARGET === "cloudflare";
+
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  cacheComponents: !forCloudflare,
+  // The floating "N" badge is the Next.js dev tools button. It only shows in development.
+  devIndicators: false,
+  partialPrefetching: !forCloudflare,
   images: {
     formats: ["image/avif", "image/webp"],
   },
