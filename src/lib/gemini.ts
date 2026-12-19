@@ -7,7 +7,7 @@ import { GoogleGenAI } from "@google/genai";
 
 const vertex = process.env.GEMINI_VERTEX?.trim().toLowerCase() !== "false";
 
-export const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || (vertex ? "gemini-2.5-flash" : "gemini-flash-latest");
+export const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || (vertex ? "gemini-3-flash-preview" : "gemini-flash-latest");
 
 export function geminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();

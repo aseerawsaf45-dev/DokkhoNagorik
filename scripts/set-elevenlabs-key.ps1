@@ -17,7 +17,7 @@ $envFile = ".env.local"
 $lines = @()
 if (Test-Path $envFile) { $lines = @(Get-Content $envFile | Where-Object { $_ -notmatch '^ELEVENLABS_API_KEY=' }) }
 $lines += "ELEVENLABS_API_KEY=$key"
-Set-Content -Path $envFile -Value $lines -Encoding utf8
+[IO.File]::WriteAllLines((Join-Path (Get-Location) $envFile), [string[]]$lines)
 Write-Host "Saved to .env.local" -ForegroundColor Green
 
 # Cloudflare: wrangler reads the secret from standard input.
