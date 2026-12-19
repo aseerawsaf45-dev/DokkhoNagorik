@@ -10,6 +10,7 @@ import { LearnerProfile } from "@/types";
 import { DEVICES, WANTS, type Device, type Want } from "@/lib/opportunities";
 import { ArrowLeft, X } from "lucide-react";
 import confetti from "canvas-confetti";
+import { AiFieldFinder } from "@/components/onboarding/AiFieldFinder";
 
 type SkillLevel = "Beginner" | "Intermediate" | "Advanced";
 type Scope = "freelance" | "job" | "business";
@@ -303,6 +304,22 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
                   anything else you&apos;re curious about.
                 </p>
               </div>
+
+              <AiFieldFinder
+                ageRange={ageRange}
+                education={educationLevel}
+                occupation={occupation}
+                selected={field}
+                onPick={(slug) => {
+                  setError("");
+                  setField(slug);
+                }}
+                onApply={(v) => {
+                  if (v.level) setLevel(v.level);
+                  if (v.scope) setScope(v.scope);
+                  if (v.hoursPerWeek) setHoursPerWeek(v.hoursPerWeek);
+                }}
+              />
 
               <fieldset aria-describedby={error ? "ob-field-error" : undefined}>
                 <legend className={legendClass}>Your main skill</legend>

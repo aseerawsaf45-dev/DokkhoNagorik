@@ -97,7 +97,7 @@ export async function POST(req: Request) {
         systemInstruction: SYSTEM,
         responseMimeType: "application/json",
         responseSchema: SCHEMA,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 6144,
         temperature: 0.6,
         abortSignal: req.signal,
       },
