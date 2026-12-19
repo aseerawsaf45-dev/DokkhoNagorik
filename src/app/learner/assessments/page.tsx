@@ -21,6 +21,7 @@ import {
   type TrackKey,
 } from "@/lib/engagement";
 import type { BankQuestion } from "@/lib/questionBank";
+import { AiQuiz } from "@/components/learner/AiQuiz";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -154,21 +155,21 @@ export default function AssessmentsPage() {
       />
     );
   }
-  if (!track) return <NoQuizzesYet field={field.title} slug={field.slug} />;
-  return <Hub userId={currentUser.id} track={track} onStart={start} />;
+  if (!track) return <NoQuizzesYet field={field.title} slug={field.slug} userId={currentUser.id} />;
+  return <Hub userId={currentUser.id} track={track} slug={field.slug} onStart={start} />;
 }
 
-function NoQuizzesYet({ field, slug }: { field: string; slug: string }) {
+function NoQuizzesYet({ field, slug, userId }: { field: string; slug: string; userId: string }) {
   return (
     <div className="max-w-[720px] pb-12 text-ink">
       <p className="text-[14px] font-medium text-paddy">{field}</p>
       <h1 className="mt-2 font-display type-semicondensed text-[clamp(32px,4vw,44px)] leading-[1.04] font-semibold">Assessments</h1>
       <div className="mt-6 rounded-[20px] bg-white p-6 ring-1 ring-ink/10 sm:p-8">
-        <h2 className="font-display type-semicondensed text-[22px] font-semibold">Quizzes for {field} are not written yet</h2>
+        <h2 className="font-display type-semicondensed text-[22px] font-semibold">Graded exams for {field} are coming</h2>
         <p className="mt-3 text-[15.5px] leading-relaxed text-ink-soft">
-          Weekly quizzes and monthly exams exist for Frontend, UI/UX, Backend, and Data and AI so far. Until the {field}{" "}
-          quizzes are ready, you earn points by finishing roadmap topics and learning on more days, and you prove your skill with
-          stage projects in your portfolio.
+          Weekly quizzes, monthly exams and certificates exist for Frontend, UI/UX, Backend, and Data and AI so far. For {field},
+          practise with the AI quiz below, earn points by finishing roadmap topics and learning on more days, and prove your skill
+          with stage projects in your portfolio.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href={`/roadmaps/${slug}`} className="press inline-flex h-11 items-center rounded-full bg-paddy px-5 text-[14.5px] font-semibold text-white hover:bg-paddy-deep">
@@ -179,6 +180,7 @@ function NoQuizzesYet({ field, slug }: { field: string; slug: string }) {
           </Link>
         </div>
       </div>
+      <AiQuiz userId={userId} roadmapSlug={slug} />
     </div>
   );
 }
@@ -201,10 +203,12 @@ function Skeleton() {
 function Hub({
   userId,
   track,
+  slug,
   onStart,
 }: {
   userId: string;
   track: TrackKey;
+  slug: string;
   onStart: (a: AssessmentWindow, practice: boolean) => void;
 }) {
   const schedule = getSchedule(track);
@@ -324,6 +328,7 @@ function Hub({
       </div>
 
       <PracticeSection options={practiceOptions(track, schedule)} onStart={(w) => onStart(w, true)} />
+      <AiQuiz userId={userId} roadmapSlug={slug} />
     </div>
   );
 }
