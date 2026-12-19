@@ -105,7 +105,7 @@ export function SkillCatalogue({ skills, groups }: { skills: CatalogueSkill[]; g
                                 key={x.name}
                                 className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12.5px] text-ink ring-1 ring-inset ring-ink/10"
                               >
-                                <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
+                                <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                                   {STAGE_LABEL[x.stage]}
                                 </span>
                                 {x.name}

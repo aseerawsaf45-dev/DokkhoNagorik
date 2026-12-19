@@ -106,11 +106,12 @@ export function DemoRoleSwitcher() {
           onClick={() => setIsOpen(!isOpen)}
           aria-expanded={isOpen}
           aria-controls="demo-role-panel"
-          className="glass-dark glass-blur glass-button inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium"
+          aria-label={`Sample account: ${currentUser.role} view. Switch account`}
+          className="glass-dark glass-blur glass-button inline-flex h-11 sm:h-9 items-center gap-1.5 rounded-full px-3.5 sm:px-3 text-[13px] font-medium"
         >
           <span className="relative z-[2] inline-flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-haldi" aria-hidden />
-            <span className="capitalize">{currentUser.role}<span className="hidden sm:inline"> view</span></span>
+            <span className="capitalize sr-only sm:not-sr-only">{currentUser.role}<span className="hidden sm:inline"> view</span></span>
             <ChevronDown
               className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
               aria-hidden

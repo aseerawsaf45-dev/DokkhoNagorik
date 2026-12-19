@@ -356,7 +356,7 @@ export default function LearnerOverviewPage() {
                               mockStore.updateRoadmapTask(currentUser.id, phase.id, task.id, !task.completed);
                               refreshData();
                             }}
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md transition-colors ${
+                            className={`relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md transition-colors before:absolute before:-inset-3 ${
                               task.completed ? "bg-paddy text-white" : "border border-ink/25 hover:border-ink/50"
                             }`}
                           >
