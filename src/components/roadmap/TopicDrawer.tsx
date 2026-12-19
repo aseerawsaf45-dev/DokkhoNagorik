@@ -12,6 +12,8 @@ import {
   type TopicLevel,
   type TopicStatus,
 } from "@/lib/roadmaps";
+import { topicSpeech } from "@/lib/speech";
+import { ListenButton } from "./ListenButton";
 
 type Shared = {
   section: RoadmapSection;
@@ -22,6 +24,8 @@ type Shared = {
 
 type TopicProps = Shared & {
   topic: RoadmapTopic;
+  /** Public roadmap the topic belongs to, so the server can read it aloud. */
+  roadmapSlug?: string;
   status: TopicStatus;
   onSetStatus: (s: TopicStatus) => void;
   onSaveNote?: (note: string) => void;
@@ -186,14 +190,20 @@ function Resources({ items }: { items: RoadmapResource[] }) {
   );
 }
 
-export function TopicDrawer({ topic, section, status, onSetStatus, onSaveNote, onClose, onPrev, onNext }: TopicProps) {
+export function TopicDrawer({ topic, roadmapSlug, section, status, onSetStatus, onSaveNote, onClose, onPrev, onNext }: TopicProps) {
   const level = topicLevel(topic);
   return (
     <DrawerShell eyebrow={section.title} onClose={onClose} onPrev={onPrev} onNext={onNext}>
       <h2 id="topic-title" className="font-display type-semicondensed text-[34px] leading-[1.05] font-semibold text-balance">
         {topic.title}
       </h2>
-      <p className="mt-2 text-[14px] text-ink-muted">{[LEVEL_TEXT[level], topic.duration].filter(Boolean).join(", ")}</p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[14px] text-ink-muted">{[LEVEL_TEXT[level], topic.duration].filter(Boolean).join(", ")}</p>
+        <ListenButton
+          text={topicSpeech(topic)}
+          src={roadmapSlug ? `/api/listen?roadmap=${encodeURIComponent(roadmapSlug)}&topic=${encodeURIComponent(topic.id)}` : undefined}
+        />
+      </div>
 
       <div
         role="group"

@@ -3,7 +3,7 @@ import { ASSISTANT_SYSTEM_PROMPT } from "@/lib/assistantPrompt";
 import { GEMINI_MODEL, geminiClient, makeRateLimiter } from "@/lib/gemini";
 
 // Streams the assistant's reply as plain text, using Google Gemini.
-// Set GEMINI_API_KEY in .env.local (free key from Google AI Studio). Optionally set GEMINI_MODEL.
+// Set GEMINI_API_KEY in .env.local (Google Cloud key, Vertex AI mode; see src/lib/gemini.ts). Optionally set GEMINI_MODEL.
 // The client keeps the conversation and sends it each turn.
 
 const MAX_TURNS = 24; // messages kept from the end of the conversation

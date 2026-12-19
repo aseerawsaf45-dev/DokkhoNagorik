@@ -12,6 +12,8 @@ type Props = {
   onSetStatus: (topicId: string, status: TopicStatus) => void;
   onSaveNote?: (topicId: string, note: string) => void;
   finish?: { label: string; href: string };
+  /** Public roadmap slug, for reading topics aloud. */
+  roadmapSlug?: string;
 };
 
 const statusText: Record<TopicStatus, string> = {
@@ -50,7 +52,7 @@ function sectionHours(s: RoadmapSection) {
   }, 0);
 }
 
-export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish }: Props) {
+export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish, roadmapSlug }: Props) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [projectFor, setProjectFor] = useState<string | null>(null);
   const projectSection = sections.find((s) => s.id === projectFor && s.project);
@@ -228,6 +230,7 @@ export function RoadmapMap({ sections, statuses, onSetStatus, onSaveNote, finish
         <TopicDrawer
           key="topic-drawer"
           topic={open.topic}
+          roadmapSlug={roadmapSlug}
           section={open.section}
           status={statusOf(open.topic)}
           onSetStatus={(st) => onSetStatus(open.topic.id, st)}

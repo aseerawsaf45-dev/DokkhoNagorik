@@ -25,6 +25,7 @@ export function PublicRoadmapView({ roadmap }: { roadmap: PublicRoadmap }) {
       </div>
       <div className="mt-10">
         <RoadmapMap
+          roadmapSlug={roadmap.slug}
           sections={roadmap.sections}
           statuses={statuses}
           onSetStatus={setStatus}

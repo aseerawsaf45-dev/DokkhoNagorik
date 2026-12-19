@@ -65,7 +65,7 @@ export const topTalents: Talent[] = [
 
 export const journey = [
   { title: "Tell us about you", body: "A 3-minute survey about your interests, the time you have and the goal you want to reach.", bn: "সার্ভে" },
-  { title: "Pick a career", body: "See the careers that fit you, what each one can earn in Bangladesh and how long it takes.", bn: "ক্যারিয়ার" },
+  { title: "Pick a career", body: "See the careers that fit you, what each one typically pays and how long it takes to learn.", bn: "ক্যারিয়ার" },
   { title: "Follow your roadmap", body: "A week-by-week timeline with free resources, practice tasks and a skill check at each stage.", bn: "রোডম্যাপ" },
   { title: "Show your proof", body: "Earn badges and certificates with a validation link, and download an ATS-friendly CV.", bn: "প্রমাণ" },
 ];
