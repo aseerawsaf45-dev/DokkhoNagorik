@@ -15,7 +15,8 @@ export function MotionEngine() {
   useEffect(() => {
     const root = document.documentElement;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    root.classList.add("motion");
+    // Content is visible by default. Reveal effects switch on only once the observer has reported
+    // back, so if it never runs (old browser, throttled tab, script error) nothing stays hidden.
 
     const counted = new WeakSet<Element>();
     const runCount = (el: HTMLElement) => {
@@ -45,6 +46,9 @@ export function MotionEngine() {
     // Reveal on scroll
     const io = new IntersectionObserver(
       (entries) => {
+        // Mark what is already on screen first, then hide the rest for its scroll reveal.
+        for (const e of entries) if (e.isIntersecting) e.target.setAttribute("data-in", "");
+        if (!reduce) root.classList.add("motion");
         for (const e of entries) {
           if (!e.isIntersecting) continue;
           const el = e.target as HTMLElement;
