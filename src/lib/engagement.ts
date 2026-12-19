@@ -8,7 +8,7 @@ import { useSyncExternalStore } from "react";
 import { fieldOf } from "./field";
 import { CAREERS as CAREER_LIST, payLine } from "./careers";
 import { questionBank, type BankQuestion, type TrackKey } from "./questionBank";
-import { publicRoadmaps } from "./roadmaps";
+import { getPublicRoadmap, publicRoadmaps } from "./roadmaps";
 import { mockStore } from "./mockStore";
 import type { LearnerProfile } from "@/types";
 
@@ -401,7 +401,12 @@ export function getActivityDays(userId: string): string[] {
 }
 
 export function getStreak(userId: string) {
-  const set = new Set(read().activity[userId] ?? []);
+  return streakFrom(read().activity[userId] ?? []);
+}
+
+/** Streak figures from a list of yyyy-mm-dd days on which someone learned. */
+export function streakFrom(days: string[]) {
+  const set = new Set(days);
   let current = 0;
   // A streak survives until the end of today even if today has no activity yet.
   const start = set.has(today()) ? 0 : 1;
@@ -500,7 +505,27 @@ export function topicsDone(userId: string): number {
 // Ranking
 // ---------------------------------------------------------------------------
 
-export type RankRow = { id: string; name: string; city: string; track: TrackKey | null; field: string; points: number; streak: number; isYou?: boolean };
+export type RankRow = {
+  id: string;
+  name: string;
+  city: string;
+  track: TrackKey | null;
+  field: string;
+  points: number;
+  streak: number;
+  isYou?: boolean;
+  /** Set for people with a real account, so their name links to their public profile. */
+  handle?: string;
+};
+
+/** A learner with a real account, as the database ranking returns them. */
+export type RealLearner = { id: string; name: string; handle: string; points: number; field: string | null; city: string; activity: string[] };
+
+/** "Nusrat Jahan" becomes "Nusrat J." so the ranking never shows a full name. */
+const shortName = (name: string) => {
+  const [first = "", second = ""] = name.trim().split(/\s+/);
+  return second ? `${first} ${second[0]}.` : first;
+};
 
 // Fictional demo peers so the ranking isn't empty in the demo.
 const PEERS: Omit<RankRow, "isYou" | "field">[] = [
@@ -525,12 +550,12 @@ export function getPoints(userId: string) {
   return fromAttempts + days + topics + (DEMO_STANDING[userId]?.points ?? 0);
 }
 
-export function getLeaderboard(user: { id: string; name: string }, track?: TrackKey): RankRow[] {
+export function getLeaderboard(user: { id: string; name: string }, track?: TrackKey, real: RealLearner[] = []): RankRow[] {
   const profile = mockStore.getLearnerProfile(user.id);
   const field = fieldOf(profile);
   const you: RankRow = {
     id: user.id,
-    name: `${user.name.split(" ")[0]} ${user.name.split(" ")[1]?.[0] ?? ""}.`.trim(),
+    name: shortName(user.name),
     city: getDetails(user.id).city,
     track: field.track,
     field: field.track ? TRACK_LABEL[field.track] : field.title,
@@ -538,7 +563,22 @@ export function getLeaderboard(user: { id: string; name: string }, track?: Track
     streak: getStreak(user.id).current,
     isYou: true,
   };
-  return [...PEERS.map((p) => ({ ...p, field: p.track ? TRACK_LABEL[p.track] : "" })), you]
+  const others: RankRow[] = real
+    .filter((r) => r.id !== user.id)
+    .map((r) => {
+      const t = r.field && r.field in TRACK_LABEL ? (r.field as TrackKey) : null;
+      return {
+        id: r.id,
+        name: shortName(r.name),
+        handle: r.handle,
+        city: r.city,
+        track: t,
+        field: t ? TRACK_LABEL[t] : (r.field && getPublicRoadmap(r.field)?.title) || "",
+        points: r.points,
+        streak: streakFrom(r.activity).current,
+      };
+    });
+  return [...PEERS.map((p) => ({ ...p, field: p.track ? TRACK_LABEL[p.track] : "" })), ...others, you]
     .filter((r) => !track || r.track === track)
     .sort((a, b) => b.points - a.points);
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
+import { realRanking } from "@/lib/cloud";
 import { fieldOf } from "@/lib/field";
 import {
   TRACK_LABEL,
@@ -11,6 +12,7 @@ import {
   trackFor,
   useEngagementVersion,
   type RankRow,
+  type RealLearner,
   type TrackKey,
 } from "@/lib/engagement";
 
@@ -28,6 +30,18 @@ export default function RankingPage() {
   useEngagementVersion();
   const isClient = useIsClient();
   const [filter, setFilter] = useState<TrackKey | "all">("all");
+  const [real, setReal] = useState<RealLearner[]>([]);
+
+  // Everyone with a real account who has saved their progress at least once.
+  useEffect(() => {
+    let live = true;
+    realRanking().then((rows) => {
+      if (live) setReal(rows);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   if (!isClient || !currentUser) {
     return (
@@ -39,7 +53,7 @@ export default function RankingPage() {
   }
 
   const myTrack = fieldOf(mockStore.getLearnerProfile(currentUser.id)).track;
-  const rows = getLeaderboard(currentUser, filter === "all" ? undefined : filter);
+  const rows = getLeaderboard(currentUser, filter === "all" ? undefined : filter, real);
   const myIndex = rows.findIndex((r) => r.isYou);
   const me = myIndex >= 0 ? rows[myIndex] : null;
   const top = rows.slice(0, TOP);
@@ -162,7 +176,13 @@ function Row({ r, rank }: { r: RankRow; rank: number }) {
     <tr className={r.isYou ? "bg-paddy-wash" : undefined} aria-current={r.isYou ? "true" : undefined}>
       <td className="px-5 py-3 font-semibold tabular-nums">{rank}</td>
       <td className="px-3 py-3 font-medium">
-        {r.name}
+        {r.handle ? (
+          <Link href={`/u/${r.handle}`} className="underline-offset-4 hover:underline">
+            {r.name}
+          </Link>
+        ) : (
+          r.name
+        )}
         {r.isYou && <span className="ml-2 text-[13px] font-semibold text-paddy-deep">You</span>}
       </td>
       <td className="px-3 py-3 text-ink-soft">{r.city}</td>

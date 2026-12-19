@@ -29,7 +29,7 @@ CEO/CTO/COO posts and responsibility lists were proposed by Claude at Rohan's re
   production check `dokkho-prod` = `npm run start -p 3011` after `npx next build`)
 - Secrets: `.env.local` (git-ignored). Never commit it, never paste keys into chat.
 
-## Live state (2026-12-10)
+## Live state (2026-12-19)
 
 | Area | State |
 |---|---|
@@ -41,7 +41,11 @@ CEO/CTO/COO posts and responsibility lists were proposed by Claude at Rohan's re
 | Upwork-style project feed | Done on `/earner/find-projects` |
 | One account, three roles (Upwork-style) | Done: avatar menu (`AccountMenu`) in the top bar and sidebar switches Learner / Earner / Business on one sign-in; unset roles open their setup form. Dashboards need sign-in (`RoleGate`); visitors start signed out |
 | Survey + opportunities | Done: blank form for new learners, new "Opportunities" step, results page `/learner/opportunities` |
-| Skill roadmaps (roadmap.sh-style) | Role vs skill roadmaps on `/roadmaps`, related roadmaps on each page; skill roadmap content in `src/lib/roadmaps/skills/` |
+| Skills and roadmaps | 27 original roadmaps in 10 categories (4 role, 23 skill), each listing the software it teaches; Skills page `/explore-skills`; no roadmap.sh content |
+| Careers | 33 careers with cited pay (`src/lib/careers.ts`); unsourced figures say so |
+| Profile and CV | Editor at `/learner/profile` and `/earner/profile` feeds `/u/<handle>/cv` |
+| Ranking | Sample learners plus every real account from `public_profiles` (name links to their profile) |
+| Hosting | Live on Cloudflare Workers: https://dokkho-nagorik.kirohan96.workers.dev (`npm run cf:deploy`) |
 
 Commits on the branch (newest first): see `git log --oneline`. Key ones: `1c6612e` project feed,
 `3d41ac3` real accounts, `484e1a9` launch polish, `84dbd2c` AI adviser, `4d6b373` honesty pass.
@@ -113,9 +117,10 @@ Restart the dev server after changing it.
 ## Next
 
 1. Test sign-out/in and the public profile from another browser with the founder's real account.
-2. Real ranking from `public_profiles` (function `realRanking()` exists, not yet on the ranking page).
-3. When deployed: add the live URL to Supabase Auth Site URL / Redirect URLs.
-4. Optional ideas from Upwork: profile title + hourly rate + availability on public profile,
+2. Add the workers.dev URL to Supabase Auth Site URL / Redirect URLs (founder, in the Supabase dashboard) if not done.
+3. Quizzes and exams exist only for Frontend, UI/UX, Backend and Data and AI; the other 23 skills need question banks.
+4. PR #2 waits on Aseer's review; merging to main is the founders' call.
+5. Optional ideas from Upwork: profile title + hourly rate + availability on public profile,
    proposal tracking states, client "payment verified" history.
 
 ## Speed
@@ -164,3 +169,4 @@ Restart the dev server after changing it.
   - Skills page lists all 27 skills by category, searchable by software or career. "Domains" became "Skills to add".
   - Real accounts' "My roadmap" now shows their chosen skill's roadmap.
   - Committed 36908e9, pushed to PR #2, live on Cloudflare (version 9f4cc4f0).
+- 2026-12-19 Ranking shows real accounts from `public_profiles` next to the sample learners (`realRanking()` in cloud.ts reads points, field, city and learning days; names shortened, linked to `/u/<handle>`). Live state and Next refreshed.

@@ -17,7 +17,7 @@ import {
   removeUserSlices,
   type UserSlices,
 } from "@/lib/mockStore";
-import { exportEngagement, getPoints, importEngagement, topicsDone, type EngagementSlice } from "@/lib/engagement";
+import { exportEngagement, getPoints, importEngagement, topicsDone, type EngagementSlice, type RealLearner } from "@/lib/engagement";
 import { fieldOf } from "@/lib/field";
 import { exportShowcase, importShowcase, type ShowcaseSlice } from "@/lib/showcase";
 
@@ -300,12 +300,23 @@ export async function loadPublicProfile(handle: string): Promise<boolean> {
   return true;
 }
 
-export type RealRankRow = { id: string; name: string; handle: string; points: number; track: string | null };
-
-export async function realRanking(limit = 50): Promise<RealRankRow[]> {
+/** Learners with real accounts, highest points first. City and learning days come from their public bundle. */
+export async function realRanking(limit = 100): Promise<RealLearner[]> {
   const db = cloud();
   if (!db) return [];
-  const { data, error } = await db.from("public_profiles").select("user_id, name, handle, points, track").order("points", { ascending: false }).limit(limit);
+  const { data, error } = await db
+    .from("public_profiles")
+    .select("user_id, name, handle, points, track, city:bundle->engagement->details->>city, activity:bundle->engagement->activity")
+    .order("points", { ascending: false })
+    .limit(limit);
   if (error || !data) return [];
-  return data.map((r) => ({ id: r.user_id as string, name: r.name as string, handle: r.handle as string, points: r.points as number, track: r.track as string | null }));
+  return data.map((r) => ({
+    id: String(r.user_id),
+    name: String(r.name),
+    handle: String(r.handle),
+    points: Number(r.points) || 0,
+    field: (r.track as string | null) ?? null,
+    city: typeof r.city === "string" ? r.city : "",
+    activity: Array.isArray(r.activity) ? (r.activity as unknown[]).filter((d): d is string => typeof d === "string") : [],
+  }));
 }
