@@ -179,16 +179,16 @@ export function AssistantWidget() {
     }
   };
 
-  const side = onDashboard ? "left-4 lg:left-[272px]" : "left-4 sm:left-5";
+  const side = onDashboard ? "left-3 lg:left-[272px]" : "left-3 sm:left-4";
 
   return (
-    <div className={`fixed bottom-4 sm:bottom-5 z-40 ${side} text-ink`}>
+    <div className={`fixed bottom-3 sm:bottom-4 z-40 ${side} text-ink`}>
       {open && (
         <section
           id="assistant-panel"
           role="dialog"
           aria-label="DokkhoNagorik assistant"
-          className="glass-strong settle-in absolute bottom-16 left-0 flex h-[min(620px,calc(100dvh-112px))] w-[min(400px,calc(100vw-32px))] flex-col rounded-[24px]"
+          className="glass-strong glass-blur settle-in absolute bottom-14 left-0 flex h-[min(620px,calc(100dvh-112px))] w-[min(400px,calc(100vw-32px))] flex-col rounded-[24px]"
         >
           <header className="relative z-[2] flex items-center justify-between gap-3 border-b border-ink/10 px-5 py-3.5">
             <div>
@@ -318,16 +318,17 @@ export function AssistantWidget() {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="assistant-panel"
-          className="glass-strong glass-button inline-flex h-12 items-center gap-2 rounded-full pl-4 pr-5 text-[14.5px] font-semibold cursor-pointer"
+          aria-label={open ? "Close the assistant" : "Ask the AI assistant a question"}
+          title={open ? "Close" : "Ask a question"}
+          className="glass-strong glass-blur glass-button grid h-11 w-11 place-items-center rounded-full cursor-pointer"
         >
           {open ? (
             <X className="relative z-[2] h-4.5 w-4.5" strokeWidth={1.75} aria-hidden />
           ) : (
             <MessageCircle className="relative z-[2] h-4.5 w-4.5 text-paddy" strokeWidth={1.75} aria-hidden />
           )}
-          <span className="relative z-[2]">{open ? "Close" : "Ask a question"}</span>
         </button>
-        <FocusMusic />
+        {onDashboard && <FocusMusic />}
       </div>
     </div>
   );

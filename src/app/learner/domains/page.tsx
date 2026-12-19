@@ -1,126 +1,109 @@
 "use client";
 
-import React, { useState } from "react";
-import { Check, Plus } from "lucide-react";
+// Skills that sit next to the one you are learning, built from the roadmaps and careers on the site.
 
-export default function DomainExpansionPage() {
-  const [addedDomains, setAddedDomains] = useState<string[]>([]);
+import { useSyncExternalStore } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { useApp } from "@/context/AppContext";
+import { mockStore } from "@/lib/mockStore";
+import { fieldOf } from "@/lib/field";
+import { CAREERS, payLine } from "@/lib/careers";
+import { getPublicRoadmap, relatedRoadmaps, studyHours, type PublicRoadmap } from "@/lib/roadmaps";
 
-  const expansions = [
-    {
-      domain: "Frontend development (Next.js and Tailwind)",
-      whyRelevant: "As a UI/UX designer, knowing how the frontend is built lets you ship your own design systems and working prototypes.",
-      transferableSkills: ["Figma tokens", "Design systems", "Component states", "Responsive layout"],
-      newSkillsRequired: ["React and Next.js", "TypeScript", "Tailwind CSS", "Git and GitHub"],
-      careerOpportunities: "Design engineer, UI engineer, product developer",
-      avgSalaryBDT: "৳50,000–120,000 a month"
-    },
-    {
-      domain: "Product strategy and research",
-      whyRelevant: "Connects your interface work to business numbers: retention, funnels and what users say in interviews.",
-      transferableSkills: ["User flows", "Wireframing", "Usability testing"],
-      newSkillsRequired: ["A/B testing", "Cohort analytics", "Funnel analysis", "Jobs to be done"],
-      careerOpportunities: "Lead product designer, growth product manager",
-      avgSalaryBDT: "৳60,000–150,000 a month"
-    },
-    {
-      domain: "Design systems and tokens",
-      whyRelevant: "Larger teams need people who keep several brands consistent across mobile and desktop apps.",
-      transferableSkills: ["Auto Layout", "Component variants", "Colour contrast"],
-      newSkillsRequired: ["Design tokens (Style Dictionary)", "Accessibility audits", "Component documentation"],
-      careerOpportunities: "Design systems lead, design ops lead",
-      avgSalaryBDT: "৳70,000–140,000 a month"
-    }
-  ];
+const subscribeNoop = () => () => {};
 
-  const handleAddDomain = (domainName: string) => {
-    if (!addedDomains.includes(domainName)) {
-      setAddedDomains([...addedDomains, domainName]);
-    }
-  };
+/** Roadmaps that careers in your field say to add, then roadmaps that share your interests or shelf. */
+function nextSkills(slug: string): PublicRoadmap[] {
+  const main = getPublicRoadmap(slug);
+  if (!main) return [];
+  const fromCareers = CAREERS.filter((c) => c.roadmap === slug).flatMap((c) => c.alsoLearn ?? []);
+  const list = [...fromCareers.map((s) => getPublicRoadmap(s)), ...relatedRoadmaps(main, 6)].filter(
+    (r): r is PublicRoadmap => Boolean(r) && r!.slug !== slug
+  );
+  return list.filter((r, i) => list.findIndex((x) => x.slug === r.slug) === i).slice(0, 6);
+}
+
+export default function RelatedSkillsPage() {
+  const { currentUser } = useApp();
+  const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  if (!isClient || !currentUser) return <div className="h-96 max-w-5xl rounded-[20px] bg-ink/5" aria-busy="true" />;
+
+  const field = fieldOf(mockStore.getLearnerProfile(currentUser.id));
+  const skills = nextSkills(field.slug);
 
   return (
     <div className="max-w-5xl text-ink">
-      <div>
-        <p className="text-[14px] font-medium text-paddy">Based on UI/UX design</p>
-        <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold">
-          Related domains
-        </h1>
-        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-          Fields next to the one you are learning, where most of your current skills still count. Pay ranges are rough
-          estimates for full-time roles in Bangladesh.
-        </p>
-      </div>
+      <p className="text-[14px] font-medium text-paddy">Based on {field.title}</p>
+      <h1 className="mt-1 font-display type-semicondensed text-[clamp(30px,3.6vw,40px)] leading-[1.05] font-semibold">
+        Skills to add next
+      </h1>
+      <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
+        Skills that pair well with {field.title.toLowerCase()}. Adding one lets you offer more to the same clients, or opens
+        a new kind of work.
+      </p>
 
-      <div className="mt-8 flex flex-col gap-4">
-        {expansions.map((item, idx) => {
-          const isAdded = addedDomains.includes(item.domain);
+      <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+        {skills.map((r) => {
+          const careers = CAREERS.filter((c) => c.roadmap === r.slug);
           return (
-            <section key={idx} className="rounded-2xl bg-white border border-ink/10 p-6">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-ink/10 pb-4">
-                <div>
-                  <h2 className="font-display type-semicondensed text-[20px] font-semibold leading-tight">
-                    {item.domain}
-                  </h2>
-                  <p className="mt-1 text-[14px] text-ink-soft">Roles: {item.careerOpportunities}</p>
-                </div>
-                <p className="shrink-0 text-[14px] font-medium text-ink tabular-nums">{item.avgSalaryBDT}</p>
-              </div>
+            <li key={r.slug} className="flex flex-col rounded-[20px] bg-white p-6 ring-1 ring-ink/10">
+              <p lang="bn" className="font-display text-[14px] text-paddy">
+                {r.bangla}
+              </p>
+              <h2 className="font-display type-semicondensed text-[22px] font-semibold leading-tight">{r.title}</h2>
+              <p className="mt-1 text-[13.5px] text-ink-muted">
+                {r.group} · about {studyHours(r.sections)} hours
+              </p>
+              <p className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">{r.summary}</p>
 
-              <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-ink-soft">{item.whyRelevant}</p>
-
-              <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <p className="text-[13.5px] font-medium text-ink-muted">Skills you already have</p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {item.transferableSkills.map((s) => (
-                      <span key={s} className="rounded-full bg-paddy-wash px-2.5 py-0.5 text-[13px] text-paddy-deep">
-                        {s}
-                      </span>
+              {r.software && r.software.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-[13px] font-medium text-ink-muted">Software you&apos;ll learn</p>
+                  <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                    {r.software.map((x) => (
+                      <li key={x.name} className="rounded-full bg-field px-2.5 py-1 text-[12.5px] text-ink-soft ring-1 ring-inset ring-ink/10">
+                        {x.name}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
+              )}
 
-                <div>
-                  <p className="text-[13.5px] font-medium text-ink-muted">Skills to learn</p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {item.newSkillsRequired.map((s) => (
-                      <span key={s} className="rounded-full border border-ink/15 px-2.5 py-0.5 text-[13px] text-ink-soft">
-                        {s}
-                      </span>
-                    ))}
-                  </div>
+              {careers.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-[13px] font-medium text-ink-muted">Leads to</p>
+                  <ul className="mt-1.5 space-y-1">
+                    {careers.map((c) => {
+                      const pay = payLine(c.pay);
+                      return (
+                        <li key={c.id} className="text-[14px]">
+                          <span className="font-medium">{c.title}</span>
+                          {pay && <span className="text-ink-muted">: {pay}</span>}
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
-              </div>
+              )}
 
-              <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-ink/10 pt-4">
-                <span className="text-[14px] text-ink-muted">Adds 3 sections to your roadmap</span>
-                <button
-                  type="button"
-                  onClick={() => handleAddDomain(item.domain)}
-                  className={`inline-flex h-10 items-center gap-2 self-start rounded-[10px] px-4 text-[14px] font-medium transition-colors ${
-                    isAdded
-                      ? "bg-paddy-wash text-paddy-deep"
-                      : "text-ink ring-1 ring-inset ring-ink/20 hover:ring-ink/40"
-                  }`}
-                >
-                  {isAdded ? (
-                    <>
-                      <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                      Added to roadmap
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                      Add to roadmap
-                    </>
-                  )}
-                </button>
-              </div>
-            </section>
+              <Link
+                href={`/roadmaps/${r.slug}`}
+                className="mt-auto inline-flex w-fit items-center gap-1.5 pt-5 text-[14.5px] font-semibold text-paddy hover:underline underline-offset-4"
+              >
+                Open the roadmap <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ul>
+      <p className="mt-6 pb-10 text-[13px] text-ink-muted">
+        Pay figures and their sources are on the{" "}
+        <Link href="/learner/careers" className="underline underline-offset-2">
+          Careers
+        </Link>{" "}
+        page.
+      </p>
     </div>
   );
 }

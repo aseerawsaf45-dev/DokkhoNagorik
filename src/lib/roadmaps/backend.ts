@@ -2,6 +2,9 @@ import type { PublicRoadmap } from "./types";
 
 export const backendRoadmap: PublicRoadmap = {
   slug: "backend",
+  group: "Web and software",
+  kind: "role",
+  interests: ["Programming", "Engineering and Technical Skills"],
   title: "Backend engineer",
   bangla: "ব্যাকএন্ড",
   audience:
@@ -26,6 +29,15 @@ export const backendRoadmap: PublicRoadmap = {
     "Docker and Docker Compose",
     "An HTTP client such as curl, Bruno or Postman",
     "GitHub Actions",
+  ],
+  software: [
+    { name: "Visual Studio Code", stage: "start", free: true, use: "Your code editor" },
+    { name: "Node.js", stage: "start", free: true, use: "Running JavaScript on the server" },
+    { name: "Postman", stage: "start", free: true, use: "Testing APIs" },
+    { name: "PostgreSQL", stage: "grow", free: true, use: "The database" },
+    { name: "Docker", stage: "grow", free: true, use: "Running apps the same way everywhere" },
+    { name: "Supabase or Firebase", stage: "grow", free: true, use: "Hosted database and sign-in" },
+    { name: "AWS or Google Cloud", stage: "pro", use: "Hosting at scale" },
   ],
   sections: [
     {

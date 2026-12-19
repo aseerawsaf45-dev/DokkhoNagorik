@@ -32,11 +32,11 @@ export default function OpenGraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "940px" }}>
           <div style={{ display: "flex", flexDirection: "column", fontSize: "76px", fontWeight: 600, lineHeight: 1.04, letterSpacing: "-0.02em" }}>
-            <span>Learn it. Prove it.</span>
-            <span>Get paid in full.</span>
+            <span>Learn the skill. Prove it.</span>
+            <span>Build your career.</span>
           </div>
           <div style={{ fontSize: "28px", color: "#3D5248", lineHeight: 1.4 }}>
-            Skill checks, roadmaps and escrow-funded projects for designers and developers in Bangladesh.
+            AI-guided career matching, step-by-step roadmaps, verifiable certificates and an ATS-friendly CV, built for Bangladesh.
           </div>
         </div>
 
@@ -45,7 +45,7 @@ export default function OpenGraphImage() {
             <div key={n} style={{ width: "26px", height: "4px", background: "#C9365B", opacity: 0.75 }} />
           ))}
           <span style={{ marginLeft: "12px", fontSize: "22px", color: "#1C6B48", fontWeight: 600 }}>
-            Payouts to bKash, Nagad or your bank
+            Free to start. Built for Bangladesh.
           </span>
         </div>
       </div>

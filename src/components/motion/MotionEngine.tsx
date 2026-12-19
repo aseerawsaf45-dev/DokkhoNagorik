@@ -8,12 +8,15 @@ import { useEffect } from "react";
  *   data-count="40"        count up when revealed (data-prefix, data-suffix, data-decimals)
  *   data-spine             roadmap progress line fills as its section scrolls past
  * New elements (route changes, filters) are picked up automatically.
+ * Revealed elements get a data-in attribute, not a class: React ignores extra attributes when it
+ * hydrates, but a changed className would be reported as a hydration mismatch.
  */
 export function MotionEngine() {
   useEffect(() => {
     const root = document.documentElement;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    root.classList.add("motion");
+    // Content is visible by default. Reveal effects switch on only once the observer has reported
+    // back, so if it never runs (old browser, throttled tab, script error) nothing stays hidden.
 
     const counted = new WeakSet<Element>();
     const runCount = (el: HTMLElement) => {
@@ -43,10 +46,13 @@ export function MotionEngine() {
     // Reveal on scroll
     const io = new IntersectionObserver(
       (entries) => {
+        // Mark what is already on screen first, then hide the rest for its scroll reveal.
+        for (const e of entries) if (e.isIntersecting) e.target.setAttribute("data-in", "");
+        if (!reduce) root.classList.add("motion");
         for (const e of entries) {
           if (!e.isIntersecting) continue;
           const el = e.target as HTMLElement;
-          el.classList.add("is-in");
+          el.setAttribute("data-in", "");
           if (el.dataset.count !== undefined) runCount(el);
           el.querySelectorAll<HTMLElement>("[data-count]").forEach(runCount);
           io.unobserve(el);
@@ -57,8 +63,8 @@ export function MotionEngine() {
 
     let spineEls: HTMLElement[] = [];
     const scan = () => {
-      document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)").forEach((el) => {
-        if (reduce) el.classList.add("is-in");
+      document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in])").forEach((el) => {
+        if (reduce) el.setAttribute("data-in", "");
         else io.observe(el);
       });
       document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
@@ -73,7 +79,8 @@ export function MotionEngine() {
     const update = () => {
       ticking = false;
       const vh = window.innerHeight;
-      if (!reduce) root.style.setProperty("--scroll", String(Math.round(window.scrollY)));
+      const amb = document.querySelector<HTMLElement>(".ambient");
+      if (!reduce && amb) amb.style.setProperty("--scroll", String(Math.round(window.scrollY)));
       for (const el of spineEls) {
         const host = el.parentElement;
         if (!host) continue;
@@ -104,8 +111,9 @@ export function MotionEngine() {
     const lightStep = () => {
       lx += (tx - lx) * 0.06;
       ly += (ty - ly) * 0.06;
-      root.style.setProperty("--lx", `${lx.toFixed(1)}px`);
-      root.style.setProperty("--ly", `${ly.toFixed(1)}px`);
+      const amb = document.querySelector<HTMLElement>(".ambient");
+      amb?.style.setProperty("--lx", `${lx.toFixed(1)}px`);
+      amb?.style.setProperty("--ly", `${ly.toFixed(1)}px`);
       lightRaf = Math.abs(tx - lx) + Math.abs(ty - ly) > 0.5 ? requestAnimationFrame(lightStep) : 0;
     };
     const onPointer = (e: PointerEvent) => {

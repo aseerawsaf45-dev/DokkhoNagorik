@@ -15,42 +15,49 @@ const inputClass =
 const labelClass = "block text-[14px] font-medium text-ink mb-2";
 
 export default function EarnerOnboardingPage() {
+  const { currentUser } = useApp();
+  if (!currentUser) return null;
+  return <EarnerForm key={currentUser.id} />;
+}
+
+function EarnerForm() {
   const router = useRouter();
   const { currentUser, refreshData } = useApp();
+  const saved = currentUser ? mockStore.getEarnerProfile(currentUser.id) : null;
+  const learner = currentUser ? mockStore.getLearnerProfile(currentUser.id) : null;
 
-  const [title, setTitle] = useState("Junior UI/UX & Web Designer");
-  const [bio, setBio] = useState("I design and build clear, accessible screens for small businesses: booking flows, order forms and simple dashboards.");
-  const [hourlyRate, setHourlyRate] = useState(1000);
-  const [expectedBudget, setExpectedBudget] = useState(20000);
-  const [availability, setAvailability] = useState<Availability>("Part-time (20h/wk)");
-  const [workPreference, setWorkPreference] = useState<WorkPreference>("Both");
+  const [title, setTitle] = useState(saved?.title ?? "");
+  const [bio, setBio] = useState(saved?.bio ?? "");
+  const [hourlyRate, setHourlyRate] = useState(saved?.hourlyRateBDT ?? 500);
+  const [expectedBudget, setExpectedBudget] = useState(saved?.expectedProjectBudgetBDT ?? 10000);
+  const [availability, setAvailability] = useState<Availability>((saved?.availability as Availability) ?? "Part-time (20h/wk)");
+  const [workPreference, setWorkPreference] = useState<WorkPreference>((saved?.workPreference as WorkPreference) ?? "Both");
 
   const handleFinish = (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) return;
 
+    // Skills come from the learner profile; nothing is added that the person didn't enter.
+    const skills = saved?.skills ?? learner?.skills ?? [];
+    const portfolio = mockStore.getPortfolioProjects(currentUser.id).length;
+    const feedback = ["Earner profile set up", "Rate and availability added"];
+    if (skills.length < 3) feedback.push("Add at least 3 skills to your profile");
+    if (!portfolio) feedback.push("Add a portfolio project so businesses can see your work");
     const profile: EarnerProfile = {
       userId: currentUser.id,
-      title,
-      bio,
-      skills: [
-        { name: "Figma", level: "Advanced" },
-        { name: "UI/UX Design", level: "Intermediate" },
-        { name: "Responsive Web", level: "Intermediate" }
-      ],
+      title: title.trim(),
+      bio: bio.trim(),
+      skills,
       hourlyRateBDT: hourlyRate,
       expectedProjectBudgetBDT: expectedBudget,
       availability,
-      preferredProjectTypes: ["SaaS Dashboards", "Landing Pages"],
+      preferredProjectTypes: saved?.preferredProjectTypes ?? [],
       workPreference,
-      readinessScore: 85,
-      readinessFeedback: [
-        "Earner profile set up",
-        "Rate and availability added",
-        "Can apply to entry and intermediate projects"
-      ],
-      rating: 5.0,
-      reviewsCount: 1
+      // Profile completeness, not a rating: basics, skills, portfolio, a full bio.
+      readinessScore: 40 + (skills.length >= 3 ? 20 : 0) + (portfolio ? 20 : 0) + (bio.trim().length >= 80 ? 20 : 0),
+      readinessFeedback: feedback,
+      rating: saved?.rating ?? 0,
+      reviewsCount: saved?.reviewsCount ?? 0,
     };
 
     mockStore.saveEarnerProfile(profile);
@@ -81,6 +88,7 @@ export default function EarnerOnboardingPage() {
                 id="er-title"
                 type="text"
                 required
+                placeholder="For example Junior UI designer or Facebook page manager"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className={inputClass}
@@ -95,6 +103,8 @@ export default function EarnerOnboardingPage() {
                 id="er-bio"
                 rows={4}
                 required
+                minLength={40}
+                placeholder="What you do, for whom, and what you've made"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 aria-describedby="er-bio-hint"

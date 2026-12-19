@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   topicLevel,
@@ -11,6 +12,8 @@ import {
   type TopicLevel,
   type TopicStatus,
 } from "@/lib/roadmaps";
+import { topicSpeech } from "@/lib/speech";
+import { ListenButton } from "./ListenButton";
 
 type Shared = {
   section: RoadmapSection;
@@ -21,6 +24,8 @@ type Shared = {
 
 type TopicProps = Shared & {
   topic: RoadmapTopic;
+  /** Public roadmap the topic belongs to, so the server can read it aloud. */
+  roadmapSlug?: string;
   status: TopicStatus;
   onSetStatus: (s: TopicStatus) => void;
   onSaveNote?: (note: string) => void;
@@ -91,15 +96,17 @@ function DrawerShell({
     };
   }, []);
 
-  return (
-    <div className="fixed inset-0 z-50">
+  // Rendered at the top of the page (a portal): inside an animated section a fixed panel is
+  // positioned and layered relative to that section, so the top bar would cover it.
+  return createPortal(
+    <div className="fixed inset-0 z-[60]">
       <div className="absolute inset-0 bg-ink/25 backdrop-blur-[2px] settle-in" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="topic-title"
-        className="glass-strong absolute inset-y-0 right-0 sm:inset-y-3 sm:right-3 w-full max-w-[560px] sm:rounded-[28px] flex flex-col drawer-in"
+        className="glass-strong absolute inset-y-0 right-0 sm:inset-y-3 sm:right-3 w-full max-w-[560px] sm:rounded-[28px] flex flex-col drawer-in bg-field"
       >
         <div className="relative z-[2] flex items-center justify-between gap-4 border-b border-ink/10 px-6 py-4">
           <p className="text-[14px] text-ink-muted truncate">{eyebrow}</p>
@@ -137,7 +144,8 @@ function DrawerShell({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -182,14 +190,20 @@ function Resources({ items }: { items: RoadmapResource[] }) {
   );
 }
 
-export function TopicDrawer({ topic, section, status, onSetStatus, onSaveNote, onClose, onPrev, onNext }: TopicProps) {
+export function TopicDrawer({ topic, roadmapSlug, section, status, onSetStatus, onSaveNote, onClose, onPrev, onNext }: TopicProps) {
   const level = topicLevel(topic);
   return (
     <DrawerShell eyebrow={section.title} onClose={onClose} onPrev={onPrev} onNext={onNext}>
       <h2 id="topic-title" className="font-display type-semicondensed text-[34px] leading-[1.05] font-semibold text-balance">
         {topic.title}
       </h2>
-      <p className="mt-2 text-[14px] text-ink-muted">{[LEVEL_TEXT[level], topic.duration].filter(Boolean).join(", ")}</p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[14px] text-ink-muted">{[LEVEL_TEXT[level], topic.duration].filter(Boolean).join(", ")}</p>
+        <ListenButton
+          text={topicSpeech(topic)}
+          src={roadmapSlug ? `/api/listen?roadmap=${encodeURIComponent(roadmapSlug)}&topic=${encodeURIComponent(topic.id)}` : undefined}
+        />
+      </div>
 
       <div
         role="group"

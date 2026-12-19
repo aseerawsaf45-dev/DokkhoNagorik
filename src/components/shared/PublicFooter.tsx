@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/site";
 import React from "react";
 import Link from "next/link";
 
@@ -37,6 +38,7 @@ const columns = [
       ["How it works", "/how-it-works"],
       ["Explore skills", "/explore-skills"],
       ["About", "/about"],
+      ["Founders", "/founders"],
       ["Privacy", "/privacy"],
       ["Terms", "/terms"],
     ],
@@ -57,13 +59,15 @@ export function PublicFooter() {
               </span>
             </Link>
             <p className="mt-5 text-[15.5px] leading-relaxed text-field/70 max-w-[38ch]">
-              Skill checks, roadmaps and escrow-funded projects for designers and engineers in
-              Bangladesh.
+              AI-guided career matching, roadmaps, verifiable certificates and a CV that proves your
+              skills, built for Bangladesh.
             </p>
-            <a href="mailto:support@dokkhonagorik.io" className="footer-link mt-6 inline-block text-[15px] font-medium text-field">
-              support@dokkhonagorik.io
-            </a>
-            <p className="mt-2 text-[14px] text-field/55">Dhaka, Bangladesh</p>
+            {CONTACT_EMAIL && (
+              <a href={`mailto:${CONTACT_EMAIL}`} className="footer-link mt-6 inline-block text-[15px] font-medium text-field">
+                {CONTACT_EMAIL}
+              </a>
+            )}
+            <p className={`${CONTACT_EMAIL ? "mt-2" : "mt-6"} text-[14px] text-field/55`}>Dhaka, Bangladesh</p>
           </div>
 
           <nav aria-label="Footer" className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-10">
@@ -102,8 +106,8 @@ export function PublicFooter() {
           <div aria-hidden className="footer-stitch mt-6 stitch-x text-shapla/60" />
         </div>
 
-        <div className="mt-8 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[13.5px] text-field/55">
-          <p>© 2026 DokkhoNagorik. Escrow payouts via bKash, Nagad, BEFTN and NPSB.</p>
+        <div className="mt-8 pb-14 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[13.5px] text-field/55">
+          <p>© 2026 DokkhoNagorik. A working prototype for the Little Hope AI competition. Some profiles and projects are samples, and payments are simulated.</p>
         </div>
       </div>
     </footer>

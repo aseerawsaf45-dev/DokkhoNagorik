@@ -1,7 +1,46 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "web", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
-    { "name": "prod", "runtimeExecutable": "npx", "runtimeArgs": ["next", "start", "-p", "3005"], "port": 3005 }
+    {
+      "name": "dokkho-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3010"
+      ],
+      "port": 3010
+    },
+    {
+      "name": "dokkho-fast",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "fast"
+      ],
+      "port": 3010
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "prod",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "start",
+        "-p",
+        "3005"
+      ],
+      "port": 3005
+    }
   ]
 }

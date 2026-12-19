@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, useSyncExternalStore } from "react";
+import { Suspense, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Award, ChevronLeft, Printer } from "lucide-react";
+import { Award, Check, ChevronLeft, Link2, Printer } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { LogoMark } from "@/components/shared/LogoMark";
 import { TRACK_LABEL, getCertificates, useEngagementVersion } from "@/lib/engagement";
+import { verifyPath } from "@/lib/certVerify";
 
 const noopSubscribe = () => () => {};
 function useIsClient() {
@@ -53,6 +54,7 @@ function CertificateView() {
   const { currentUser } = useApp();
   useEngagementVersion();
   const isClient = useIsClient();
+  const [copied, setCopied] = useState(false);
 
   if (!isClient || !currentUser) return <Skeleton />;
 
@@ -83,6 +85,16 @@ function CertificateView() {
   }
 
   const issued = new Date(cert.issuedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const verifyUrl = `${window.location.origin}${verifyPath({ ...cert, name: currentUser.name })}`;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(verifyUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
 
   return (
     <div className="mx-auto max-w-[960px] pb-12 text-ink">
@@ -96,6 +108,23 @@ function CertificateView() {
           <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
           Assessments
         </Link>
+        <div className="flex flex-wrap gap-2">
+        <a
+          href={verifyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-semibold text-paddy ring-1 ring-inset ring-paddy hover:bg-paddy-wash"
+        >
+          Open validation page
+        </a>
+        <button
+          type="button"
+          onClick={copy}
+          className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-semibold ring-1 ring-inset ring-ink/25 hover:ring-ink cursor-pointer"
+        >
+          {copied ? <Check className="h-4 w-4 text-paddy" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}
+          <span role="status">{copied ? "Link copied" : "Copy validation link"}</span>
+        </button>
         <button
           type="button"
           onClick={() => window.print()}
@@ -104,11 +133,12 @@ function CertificateView() {
           <Printer className="h-4 w-4" strokeWidth={1.75} aria-hidden />
           Print or save as PDF
         </button>
+        </div>
       </div>
 
       <article
         aria-label={`Certificate for ${currentUser.name}`}
-        className="certificate-print mt-6 rounded-[20px] bg-white p-3 ring-1 ring-ink/10 print:rounded-none print:ring-0"
+        className="certificate-print theme-light mt-6 rounded-[20px] bg-white p-3 ring-1 ring-ink/10 print:rounded-none print:ring-0"
       >
         <div className="rounded-[14px] border border-ink/15 px-6 py-10 sm:px-14 sm:py-14">
           <div className="flex items-center justify-between gap-4">
@@ -133,7 +163,7 @@ function CertificateView() {
             </p>
           </div>
 
-          <dl className="mt-12 border-t border-ink/15 pt-8grid grid-cols-2 gap-6 sm:grid-cols-4">
+          <dl className="mt-12 border-t border-ink/15 pt-8 grid grid-cols-2 gap-6 sm:grid-cols-4">
             <div>
               <dt className="text-[13px] text-ink-muted">Track</dt>
               <dd className="mt-1 text-[15.5px] font-semibold">{TRACK_LABEL[cert.track]}</dd>
@@ -154,6 +184,7 @@ function CertificateView() {
 
           <p className="mt-10 text-[12.5px] leading-relaxed text-ink-muted">
             Issued automatically by DokkhoNagorik when a learner averages 7 or more across a month&apos;s two timed exams.
+            Check it at <span className="break-all text-ink-soft">{verifyUrl}</span>
           </p>
         </div>
       </article>

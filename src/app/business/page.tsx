@@ -26,13 +26,13 @@ export default function BusinessOverviewPage() {
   useEffect(() => {
     if (!currentUser) return;
     const allProj = mockStore.getMarketplaceProjects();
-    setProjects(allProj.filter((p) => p.businessId === currentUser.id || p.businessId === "user-business-1"));
+    setProjects(allProj.filter((p) => p.businessId === currentUser.id));
     const allApps = mockStore.getApplications();
-    setApplications(allApps.filter((a) => a.businessId === currentUser.id || a.businessId === "user-business-1"));
+    setApplications(allApps.filter((a) => a.businessId === currentUser.id));
     const allAct = mockStore.getActiveProjects();
-    setActiveProjects(allAct.filter((p) => p.businessId === currentUser.id || p.businessId === "user-business-1"));
+    setActiveProjects(allAct.filter((p) => p.businessId === currentUser.id));
     const allTxs = mockStore.getTransactions();
-    setTransactions(allTxs.filter((t) => t.userId === currentUser.id || t.userId === "user-business-1"));
+    setTransactions(allTxs.filter((t) => t.userId === currentUser.id));
   }, [currentUser]);
 
   if (!currentUser) return null;

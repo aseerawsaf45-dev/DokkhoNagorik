@@ -2,22 +2,46 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useApp } from "@/context/AppContext";
+import { mockStore } from "@/lib/mockStore";
+import type { BusinessProfile } from "@/types";
 
 const inputClass =
   "h-12 w-full rounded-xl bg-white px-4 text-[15px] text-ink ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy";
 const labelClass = "block text-[14px] font-medium text-ink mb-2";
 
 export default function BusinessOnboardingPage() {
-  const router = useRouter();
+  const { currentUser } = useApp();
+  if (!currentUser) return null;
+  return <BusinessForm key={currentUser.id} />;
+}
 
-  const [companyName, setCompanyName] = useState("Pallabi Fresh Grocers");
-  const [industry, setIndustry] = useState("Retail & E-Commerce");
-  const [size, setSize] = useState("10-50 Employees");
-  const [website, setWebsite] = useState("");
-  const [description, setDescription] = useState("Three grocery shops in Mirpur and Pallabi. We need help with our order app screens and weekly social posts.");
+function BusinessForm() {
+  const router = useRouter();
+  const { currentUser, refreshData } = useApp();
+  const saved = currentUser ? mockStore.getBusinessProfile(currentUser.id) : null;
+
+  const [companyName, setCompanyName] = useState(saved?.companyName ?? "");
+  const [industry, setIndustry] = useState(saved?.industry ?? "Retail & E-Commerce");
+  const [size, setSize] = useState(saved?.size ?? "1-10 Employees");
+  const [location, setLocation] = useState(saved?.location ?? "");
+  const [website, setWebsite] = useState(saved?.website ?? "");
+  const [description, setDescription] = useState(saved?.description ?? "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentUser) return;
+    const profile: BusinessProfile = {
+      userId: currentUser.id,
+      companyName: companyName.trim(),
+      industry,
+      size,
+      location: location.trim(),
+      website: website.trim() || undefined,
+      description: description.trim(),
+    };
+    mockStore.saveBusinessProfile(profile);
+    refreshData();
     router.push("/business");
   };
 
@@ -64,6 +88,12 @@ export default function BusinessOnboardingPage() {
                   <option value="Agro & Food Processing">Agro and food</option>
                   <option value="Financial Services">Financial services</option>
                   <option value="Healthcare">Healthcare</option>
+                  <option value="Education & Training">Education and training</option>
+                  <option value="Fashion & Clothing">Fashion and clothing</option>
+                  <option value="Restaurant & Catering">Restaurant and catering</option>
+                  <option value="IT & Software">IT and software</option>
+                  <option value="NGO & Non-profit">NGO and non-profit</option>
+                  <option value="Other">Other</option>
                 </select>
               </div>
               <div>
@@ -76,6 +106,22 @@ export default function BusinessOnboardingPage() {
                   <option value="50+ Employees">More than 50 people</option>
                 </select>
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="bz-location" className={labelClass}>
+                Location
+              </label>
+              <input
+                id="bz-location"
+                type="text"
+                required
+                autoComplete="address-level2"
+                placeholder="For example Mirpur, Dhaka"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className={inputClass}
+              />
             </div>
 
             <div>
@@ -99,6 +145,9 @@ export default function BusinessOnboardingPage() {
               <textarea
                 id="bz-description"
                 rows={4}
+                required
+                minLength={30}
+                placeholder="What you sell or do, and what kind of help you might hire for"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="w-full rounded-xl bg-white px-4 py-3 text-[15px] leading-relaxed text-ink ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy"

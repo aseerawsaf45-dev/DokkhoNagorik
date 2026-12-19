@@ -561,7 +561,7 @@ export const initialPracticeProjects: PracticeProject[] = [
     ],
     status: "completed",
     submissionNotes: "Three screens at desktop and mobile sizes, with charts that pass contrast checks.",
-    submissionUrl: "https://figma.com/file/sample-saas-dashboard",
+    submissionUrl: "",
     addedToPortfolio: true
   },
   {
@@ -696,7 +696,7 @@ export const initialPortfolioProjects: PortfolioProject[] = [
     skillsUsed: ["UI/UX Design", "Figma", "Design Systems", "User Research", "Data Visualization"],
     toolsUsed: ["Figma", "FigJam", "Contrast Checker", "Notion"],
     imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80",
-    projectUrl: "https://dokkhonagorik.app/preview/logitrack",
+    projectUrl: "",
     githubUrl: "",
     completionDate: "2026-11-05",
     keyOutcomes: "Across 8 test tasks, median time to book a shipment fell from 4.2 to 1.8 minutes. Two operators still preferred the old search.",
@@ -712,7 +712,7 @@ export const initialPortfolioProjects: PortfolioProject[] = [
     skillsUsed: ["Figma", "Mobile UI", "Information Architecture", "Design Systems"],
     toolsUsed: ["Figma", "Whimsical"],
     imageUrl: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&auto=format&fit=crop&q=80",
-    projectUrl: "https://dokkhonagorik.app/preview/agrofresh",
+    projectUrl: "",
     githubUrl: "",
     completionDate: "2026-10-12",
     keyOutcomes: "Six-week pilot with 6 restaurants and 4 suppliers; about ৳3.2 lakh of orders went through it.",
@@ -728,7 +728,7 @@ export const initialPortfolioProjects: PortfolioProject[] = [
     skillsUsed: ["Fintech UX", "Mobile Design", "Figma", "Prototyping"],
     toolsUsed: ["Figma", "Lottie"],
     imageUrl: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=800&auto=format&fit=crop&q=80",
-    projectUrl: "https://dokkhonagorik.app/preview/finpulse",
+    projectUrl: "",
     completionDate: "2026-09-28",
     keyOutcomes: "Tested with 12 shop owners in Mirpur; 10 recorded a full day of sales without help.",
     isPublished: true
@@ -743,8 +743,8 @@ export const initialPortfolioProjects: PortfolioProject[] = [
     skillsUsed: ["React / Next.js", "TypeScript", "Tailwind CSS", "Performance Optimization"],
     toolsUsed: ["VS Code", "Vercel", "Chrome DevTools"],
     imageUrl: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&auto=format&fit=crop&q=80",
-    projectUrl: "https://bengalstore-demo.vercel.app",
-    githubUrl: "https://github.com/bengalstore/frontend",
+    projectUrl: "",
+    githubUrl: "",
     completionDate: "2026-10-02",
     keyOutcomes: "Mobile Lighthouse performance went from 41 to 92; checkout completion rose from 1.2% to 2.1% in the first month.",
     isPublished: true
@@ -1129,7 +1129,7 @@ export const initialActiveProjects: ActiveProject[] = [
         amountBDT: 10000,
         deadline: "2026-11-26",
         status: "approved",
-        deliverableUrl: "https://figma.com/file/dispatch-wireframes-sample",
+        deliverableUrl: "",
         submissionNotes: "Low-fidelity flows for desktop and tablet. Walked the dispatch manager through them on a call."
       },
       {
@@ -1139,7 +1139,7 @@ export const initialActiveProjects: ActiveProject[] = [
         amountBDT: 15000,
         deadline: "2026-12-07",
         status: "submitted",
-        deliverableUrl: "https://figma.com/file/dispatch-hifi-prototype",
+        deliverableUrl: "",
         submissionNotes: "High-fidelity prototype in Figma, filled with sample parcels from your October export."
       },
       {

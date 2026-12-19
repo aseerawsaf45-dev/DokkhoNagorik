@@ -2,6 +2,9 @@ import type { PublicRoadmap } from "./types";
 
 export const dataAiRoadmap: PublicRoadmap = {
   slug: "data-ai",
+  group: "Data and AI",
+  kind: "role",
+  interests: ["Data Analytics", "Research", "AI Tools"],
   title: "Data and AI engineer",
   bangla: "ডেটা ও এআই",
   audience:
@@ -26,6 +29,15 @@ export const dataAiRoadmap: PublicRoadmap = {
     "Git and GitHub",
     "FastAPI",
     "Docker",
+  ],
+  software: [
+    { name: "Google Sheets or Excel", stage: "start", free: true, phone: true, use: "First look at data" },
+    { name: "Python and pandas", stage: "start", free: true, use: "Cleaning and analysing data" },
+    { name: "Google Colab", stage: "start", free: true, use: "Notebooks in the browser" },
+    { name: "SQL", stage: "grow", free: true, use: "Asking questions of databases" },
+    { name: "Power BI or Looker Studio", stage: "grow", free: true, use: "Dashboards" },
+    { name: "scikit-learn", stage: "grow", free: true, use: "Classic machine learning" },
+    { name: "PyTorch", stage: "pro", free: true, use: "Deep learning models" },
   ],
   sections: [
     {
@@ -770,7 +782,7 @@ export const dataAiRoadmap: PublicRoadmap = {
             "Cluster a set of reviews and name each group by reading samples.",
           ],
           resources: [
-            { title: "Sentence Transformers documentation", url: "https://www.sbert.net/", kind: "Docs" },
+            { title: "Sentence Transformers documentation", url: "https://sbert.net/", kind: "Docs" },
             { title: "Hugging Face LLM course", url: "https://huggingface.co/learn/llm-course", kind: "Course" },
           ],
         },
@@ -865,7 +877,7 @@ export const dataAiRoadmap: PublicRoadmap = {
           ],
           resources: [
             { title: "Hugging Face LLM course", url: "https://huggingface.co/learn/llm-course", kind: "Course" },
-            { title: "Sentence Transformers documentation", url: "https://www.sbert.net/", kind: "Docs" },
+            { title: "Sentence Transformers documentation", url: "https://sbert.net/", kind: "Docs" },
           ],
         },
         {
