@@ -1,6 +1,7 @@
 import { getPublicRoadmap } from "@/lib/roadmaps";
 import { makeRateLimiter } from "@/lib/gemini";
 import { textHash, topicSpeech } from "@/lib/speech";
+import { explainCacheKey, explainSpeech, findExplain } from "@/lib/explainCache";
 
 // Reads a roadmap topic aloud with ElevenLabs. Only text from our own roadmaps can be spoken, so
 // nobody can use the site's ElevenLabs credits for their own text. Audio is cached (Cloudflare's
@@ -16,9 +17,9 @@ function plain(status: number, message: string) {
   return new Response(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
-type EdgeCache = { match(r: Request): Promise<Response | undefined>; put(r: Request, res: Response): Promise<void> };
-const edgeCache = (): EdgeCache | null =>
-  (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches?.default ?? null;
+const edgeCache = () => (globalThis as unknown as { caches?: { default?: { match(r: Request): Promise<Response | undefined>; put(r: Request, res: Response): Promise<void> } } }).caches?.default ?? null;
+// Bangla needs ElevenLabs v3: the faster models mispronounce it (checked by transcribing their audio back).
+const BANGLA_MODEL = "eleven_v3";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -36,11 +37,15 @@ export async function GET(req: Request) {
   if (hit) return hit;
 
   if (rateLimited(req)) return plain(429, "You've played a lot of audio in a short time. Try again in a few minutes.");
+  return speak(key, text, MODEL, cacheKey);
+}
 
+async function speak(key: string, text: string, model: string, cacheKey: Request) {
+  const cache = edgeCache();
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_64`, {
     method: "POST",
     headers: { "xi-api-key": key, "Content-Type": "application/json", Accept: "audio/mpeg" },
-    body: JSON.stringify({ text, model_id: MODEL }),
+    body: JSON.stringify({ text, model_id: model }),
   }).catch(() => null);
 
   if (!res?.ok) {
@@ -53,4 +58,44 @@ export async function GET(req: Request) {
   });
   await cache?.put(cacheKey, audio.clone()).catch(() => {});
   return audio;
+}
+
+const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+
+/**
+ * POST { roadmap, topic, lang, text }: reads part of a topic's AI explanation (or its own text)
+ * aloud. The text must appear in that explanation as the server stored it, so the voice can't be
+ * used for anything else.
+ */
+export async function POST(req: Request) {
+  let b: { roadmap?: unknown; topic?: unknown; lang?: unknown; text?: unknown };
+  try {
+    b = await req.json();
+  } catch {
+    return plain(400, "The request couldn't be read.");
+  }
+  const roadmap = getPublicRoadmap(typeof b.roadmap === "string" ? b.roadmap : "");
+  const topic = roadmap?.sections.flatMap((s) => s.topics).find((t) => t.id === b.topic);
+  if (!roadmap || !topic) return plain(404, "That topic doesn't exist.");
+  const lang = b.lang === "bn" ? "bn" : "en";
+  // A selection can span several blocks; drop the small headings and keep the lines to read.
+  const LABELS = new Set(["Example", "Common mistake", "Try it in 10 minutes", "উদাহরণ", "সাধারণ ভুল", "১০ মিনিটে চেষ্টা করো"]);
+  const parts = (typeof b.text === "string" ? b.text : "").split(/\n+/).map(norm).filter((l) => l && !LABELS.has(l));
+  const text = parts.join("\n").slice(0, 2500);
+  if (text.length < 2) return plain(400, "Select some text first.");
+
+  const key = process.env.ELEVENLABS_API_KEY?.trim();
+  if (!key) return plain(503, "Audio isn't set up on this server.");
+
+  const url = new URL(req.url);
+  const explain = await findExplain(explainCacheKey(url.origin, roadmap, topic, lang));
+  const allowed = norm([explain ? explainSpeech(explain) : "", topicSpeech(topic)].join(" "));
+  if (!parts.every((l) => allowed.includes(l))) return plain(403, "Only text from this lesson can be read aloud.");
+
+  const model = lang === "bn" ? BANGLA_MODEL : MODEL;
+  const cacheKey = new Request(`${url.origin}/api/listen/said/${roadmap.slug}/${topic.id}/${textHash(text + VOICE + model)}.mp3`);
+  const hit = await edgeCache()?.match(cacheKey).catch(() => undefined);
+  if (hit) return hit;
+  if (rateLimited(req)) return plain(429, "You've played a lot of audio in a short time. Try again in a few minutes.");
+  return speak(key, text, model, cacheKey);
 }

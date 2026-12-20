@@ -1,7 +1,7 @@
 import { ApiError, Type } from "@google/genai";
 import { GEMINI_MODEL, geminiClient, makeRateLimiter } from "@/lib/gemini";
 import { getPublicRoadmap } from "@/lib/roadmaps";
-import { textHash } from "@/lib/speech";
+import { edgeCache, explainCacheKey, explainMaterial, rememberExplain } from "@/lib/explainCache";
 
 // "Explain simply" for one topic of OUR roadmaps, in English or Bangla. Only catalogue topics are
 // accepted, and the AI explains only what the topic's own text covers. Answers are cached at the
@@ -31,8 +31,6 @@ Explain one roadmap topic simply. Stay within what the topic's text covers; do n
 ${lang === "bn" ? "Write in clear, simple, natural Bangla (not word-for-word translation). Keep software names, tool names and technical terms in English, and in 'terms' give the English term with its Bangla meaning." : "Write in plain English a Bangladeshi student understands. Short sentences."}
 No hype, no exclamation marks.`;
 
-type EdgeCache = { match(r: Request): Promise<Response | undefined>; put(r: Request, res: Response): Promise<void> };
-const edgeCache = (): EdgeCache | null => (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches?.default ?? null;
 const json = (status: number, body: unknown, cache = false) =>
   Response.json(body, { status, headers: { "Cache-Control": cache ? "public, max-age=604800" : "no-store" } });
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -44,11 +42,11 @@ export async function GET(req: Request) {
   if (!roadmap || !topic) return json(404, { status: "error", message: "That topic wasn't found." });
   const lang = url.searchParams.get("lang") === "bn" ? "bn" : "en";
 
-  const material = { roadmap: roadmap.title, topic: topic.title, summary: topic.summary, keyIdeas: topic.concepts ?? [], readyWhen: topic.checks ?? [], resources: (topic.resources ?? []).map((r) => r.title) };
-  const cacheKey = new Request(`${url.origin}/api/explain/${roadmap.slug}/${topic.id}/${lang}/${textHash(JSON.stringify(material) + GEMINI_MODEL)}.json`);
+  const material = explainMaterial(roadmap, topic);
+  const cacheKey = explainCacheKey(url.origin, roadmap, topic, lang);
   const cache = edgeCache();
   const hit = await cache?.match(cacheKey).catch(() => undefined);
-  if (hit) return hit;
+  if (hit) return new Response(hit.body, { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
   if (limited(req)) return json(429, { status: "busy", message: "Too many requests. Try again in a few minutes." });
   const ai = geminiClient();
@@ -69,9 +67,11 @@ export async function GET(req: Request) {
       tryIt: str(p.tryIt, 500),
     };
     if (!explain.simple) throw new Error("Empty explanation");
-    const out = json(200, { status: "ok", explain, lang }, true);
-    await cache?.put(cacheKey, out.clone()).catch(() => {});
-    return out;
+    rememberExplain(cacheKey, explain);
+    // The edge keeps it for a week; browsers always ask the server, so what a learner sees is the
+    // same copy the Listen route checks selections against.
+    await cache?.put(cacheKey, json(200, { status: "ok", explain, lang }, true)).catch(() => {});
+    return json(200, { status: "ok", explain, lang });
   } catch (error) {
     if (error instanceof ApiError && error.status === 429) return json(200, { status: "busy", message: "The AI is busy right now. Try again in a minute." });
     if (error instanceof ApiError && [400, 401, 403, 404].includes(error.status)) {

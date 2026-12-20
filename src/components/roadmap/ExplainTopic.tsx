@@ -1,9 +1,86 @@
 "use client";
 
-import { useState } from "react";
-import { Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Loader2, Pause, Sparkles, Volume2 } from "lucide-react";
 
 type Explain = { simple: string; example: string; terms: { term: string; meaning: string }[]; mistake: string; tryIt: string };
+
+const speechOf = (e: Explain) =>
+  [e.simple, e.example, ...e.terms.map((t) => `${t.term}: ${t.meaning}`), e.mistake, e.tryIt].filter(Boolean).join("\n");
+
+/**
+ * Reads the explanation, or just the text the learner has selected in it, in the site's ElevenLabs
+ * voice (v3 for Bangla). Falls back to the device's own voice if audio isn't available.
+ */
+function ExplainListen({ roadmapSlug, topicId, lang, full, box }: { roadmapSlug: string; topicId: string; lang: "en" | "bn"; full: string; box: React.RefObject<HTMLDivElement | null> }) {
+  const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
+  const [selected, setSelected] = useState("");
+  const audio = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const onSel = () => {
+      const sel = document.getSelection();
+      const inside = sel && sel.rangeCount > 0 && box.current?.contains(sel.getRangeAt(0).commonAncestorContainer);
+      setSelected(inside ? sel!.toString().trim() : "");
+    };
+    document.addEventListener("selectionchange", onSel);
+    return () => document.removeEventListener("selectionchange", onSel);
+  }, [box]);
+
+  const stop = () => {
+    audio.current?.pause();
+    audio.current = null;
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    setState("idle");
+  };
+  useEffect(() => stop, [lang, topicId]);
+
+  const device = (text: string) => {
+    if (typeof speechSynthesis === "undefined") return setState("idle");
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === "bn" ? "bn-BD" : "en";
+    u.onend = () => setState("idle");
+    u.onerror = () => setState("idle");
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    setState("playing");
+  };
+
+  const play = async () => {
+    if (state !== "idle") return stop();
+    const text = selected || full;
+    setState("loading");
+    try {
+      const res = await fetch("/api/listen", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roadmap: roadmapSlug, topic: topicId, lang, text }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const a = new Audio(URL.createObjectURL(await res.blob()));
+      audio.current = a;
+      a.onended = () => setState("idle");
+      await a.play();
+      setState("playing");
+    } catch {
+      device(text);
+    }
+  };
+
+  const label = state === "playing" ? "Stop" : state === "loading" ? "Loading…" : selected ? "Listen to selection" : "Listen";
+  return (
+    <button
+      type="button"
+      // Keep the selection when the button is pressed.
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={play}
+      className="press inline-flex h-10 items-center gap-2 rounded-full bg-white/70 px-4 text-[14px] font-semibold text-ink ring-1 ring-inset ring-ink/15 hover:bg-white"
+    >
+      {state === "loading" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : state === "playing" ? <Pause className="h-4 w-4" aria-hidden /> : <Volume2 className="h-4 w-4" aria-hidden />}
+      {label}
+    </button>
+  );
+}
 
 /** "Explain simply" in the topic drawer: an AI explanation of this topic in English or Bangla. */
 export function ExplainTopic({ roadmapSlug, topicId }: { roadmapSlug: string; topicId: string }) {
@@ -11,6 +88,7 @@ export function ExplainTopic({ roadmapSlug, topicId }: { roadmapSlug: string; to
   const [data, setData] = useState<Partial<Record<"en" | "bn", Explain>>>({});
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const box = useRef<HTMLDivElement | null>(null);
 
   const load = async (l: "en" | "bn") => {
     setLang(l);
@@ -18,7 +96,7 @@ export function ExplainTopic({ roadmapSlug, topicId }: { roadmapSlug: string; to
     if (data[l]) return;
     setBusy(true);
     try {
-      const res = await fetch(`/api/explain?roadmap=${encodeURIComponent(roadmapSlug)}&topic=${encodeURIComponent(topicId)}&lang=${l}`);
+      const res = await fetch(`/api/explain?roadmap=${encodeURIComponent(roadmapSlug)}&topic=${encodeURIComponent(topicId)}&lang=${l}&v=2`);
       const d = await res.json();
       if (d.status === "ok") setData((x) => ({ ...x, [l]: d.explain }));
       else setMsg(d.message || "The AI couldn't explain this right now.");
@@ -59,6 +137,11 @@ export function ExplainTopic({ roadmapSlug, topicId }: { roadmapSlug: string; to
         {msg && <p className="mt-3 text-[14px] text-ink-soft">{msg}</p>}
         {e && !busy && (
           <div className="mt-4 space-y-4 text-[15.5px] leading-[1.65]">
+            <div className="flex flex-wrap items-center gap-3">
+              <ExplainListen roadmapSlug={roadmapSlug} topicId={topicId} lang={lang!} full={speechOf(e)} box={box} />
+              <span className="text-[12.5px] text-ink-muted">{lang === "bn" ? "কিছু অংশ সিলেক্ট করলে শুধু সেটুকুই পড়বে।" : "Select part of the text to hear just that."}</span>
+            </div>
+            <div ref={box} className="space-y-4">
             <p>{e.simple}</p>
             <div>
               <p className="text-[13px] font-semibold uppercase tracking-wide text-paddy">{lang === "bn" ? "উদাহরণ" : "Example"}</p>
@@ -84,6 +167,7 @@ export function ExplainTopic({ roadmapSlug, topicId }: { roadmapSlug: string; to
                 <p className="mt-1 text-ink-soft">{e.tryIt}</p>
               </div>
             )}
+            </div>
             <p className="text-[12.5px] text-ink-muted">Written by Gemini from this topic. AI can make mistakes; the resources below are the reference.</p>
           </div>
         )}
