@@ -7,6 +7,8 @@ import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { getPlan, getStreak, TRACK_LABEL, useEngagementVersion } from "@/lib/engagement";
 import { publicRoadmaps, studyHours, weeksAt } from "@/lib/roadmaps";
+import { chosenCareerId, startedOn } from "@/lib/careers";
+import { AiCareerPlan } from "@/components/learner/AiCareerPlan";
 
 const card = "rounded-[20px] bg-white ring-1 ring-ink/10";
 const h2 = "font-display type-semicondensed text-[22px] leading-tight font-semibold text-ink";
@@ -158,6 +160,20 @@ export default function LearnerPlanPage() {
           ))}
         </dl>
       </section>
+
+      <AiCareerPlan
+        userId={currentUser.id}
+        roadmap={plan.roadmapSlug}
+        career={chosenCareerId(profile)}
+        hoursPerWeek={Math.max(1, profile.hoursPerWeek)}
+        fromWeek={(() => {
+          const d = startedOn(profile);
+          return d ? Math.max(1, Math.floor((Date.now() - d.getTime()) / (7 * 864e5)) + 1) : 1;
+        })()}
+        level={level}
+        scope={scope}
+        device={tagged(profile.goals, "Device")}
+      />
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Opportunities */}
