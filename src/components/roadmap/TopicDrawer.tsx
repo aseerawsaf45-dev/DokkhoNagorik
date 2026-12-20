@@ -14,6 +14,7 @@ import {
 } from "@/lib/roadmaps";
 import { topicSpeech } from "@/lib/speech";
 import { ListenButton } from "./ListenButton";
+import { ExplainTopic } from "./ExplainTopic";
 
 type Shared = {
   section: RoadmapSection;
@@ -235,6 +236,8 @@ export function TopicDrawer({ topic, roadmapSlug, section, status, onSetStatus, 
       </div>
 
       <p className="mt-7 text-[17px] leading-[1.65] text-ink-soft">{topic.summary}</p>
+
+      {roadmapSlug && <ExplainTopic key={topic.id} roadmapSlug={roadmapSlug} topicId={topic.id} />}
 
       {topic.concepts && topic.concepts.length > 0 && (
         <div className="mt-8">
