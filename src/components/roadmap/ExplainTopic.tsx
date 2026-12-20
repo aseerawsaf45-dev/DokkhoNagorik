@@ -12,7 +12,25 @@ const speechOf = (e: Explain) =>
  * Reads the explanation, or just the text the learner has selected in it, in the site's ElevenLabs
  * voice (v3 for Bangla). Falls back to the device's own voice if audio isn't available.
  */
-function ExplainListen({ roadmapSlug, topicId, lang, full, box }: { roadmapSlug: string; topicId: string; lang: "en" | "bn"; full: string; box: React.RefObject<HTMLDivElement | null> }) {
+function ExplainListen({
+  roadmapSlug,
+  topicId,
+  lang,
+  full,
+  box,
+  getSrc,
+  idle,
+}: {
+  roadmapSlug: string;
+  topicId: string;
+  lang: "en" | "bn";
+  full: string;
+  /** Text selected inside this box is read instead of `full`. */
+  box?: React.RefObject<HTMLDivElement | null>;
+  /** Cached audio to play instead of asking for `full` (the lesson before any explanation). */
+  getSrc?: string;
+  idle: string;
+}) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const [selected, setSelected] = useState("");
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -20,7 +38,7 @@ function ExplainListen({ roadmapSlug, topicId, lang, full, box }: { roadmapSlug:
   useEffect(() => {
     const onSel = () => {
       const sel = document.getSelection();
-      const inside = sel && sel.rangeCount > 0 && box.current?.contains(sel.getRangeAt(0).commonAncestorContainer);
+      const inside = box && sel && sel.rangeCount > 0 && box.current?.contains(sel.getRangeAt(0).commonAncestorContainer);
       setSelected(inside ? sel!.toString().trim() : "");
     };
     document.addEventListener("selectionchange", onSel);
@@ -51,6 +69,14 @@ function ExplainListen({ roadmapSlug, topicId, lang, full, box }: { roadmapSlug:
     const text = selected || full;
     setState("loading");
     try {
+      if (getSrc && !selected) {
+        const g = new Audio(getSrc);
+        audio.current = g;
+        g.onended = () => setState("idle");
+        await g.play();
+        setState("playing");
+        return;
+      }
       const res = await fetch("/api/listen", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -67,7 +93,7 @@ function ExplainListen({ roadmapSlug, topicId, lang, full, box }: { roadmapSlug:
     }
   };
 
-  const label = state === "playing" ? "Stop" : state === "loading" ? "Loading…" : selected ? "Listen to selection" : "Listen";
+  const label = state === "playing" ? "Stop" : state === "loading" ? "Loading…" : selected ? "Listen to selection" : idle;
   return (
     <button
       type="button"
@@ -83,7 +109,7 @@ function ExplainListen({ roadmapSlug, topicId, lang, full, box }: { roadmapSlug:
 }
 
 /** "Explain simply" in the topic drawer: an AI explanation of this topic in English or Bangla. */
-export function ExplainTopic({ roadmapSlug, topicId }: { roadmapSlug: string; topicId: string }) {
+export function ExplainTopic({ roadmapSlug, topicId, lesson }: { roadmapSlug: string; topicId: string; lesson: string }) {
   const [lang, setLang] = useState<"en" | "bn" | null>(null);
   const [data, setData] = useState<Partial<Record<"en" | "bn", Explain>>>({});
   const [busy, setBusy] = useState(false);
@@ -129,6 +155,15 @@ export function ExplainTopic({ roadmapSlug, topicId }: { roadmapSlug: string; to
         Explain it simply
       </h3>
       <div className="mt-2.5 flex flex-wrap gap-2">
+        <ExplainListen
+          key={`lesson-${lang}-${e ? 1 : 0}`}
+          roadmapSlug={roadmapSlug}
+          topicId={topicId}
+          lang={e && lang ? lang : "en"}
+          full={e ? `${lesson}\n${speechOf(e)}` : lesson}
+          getSrc={e ? undefined : `/api/listen?roadmap=${encodeURIComponent(roadmapSlug)}&topic=${encodeURIComponent(topicId)}`}
+          idle="Listen to full lesson"
+        />
         {btn("en", "In English")}
         {btn("bn", "বাংলায় বুঝিয়ে দাও")}
       </div>
@@ -138,7 +173,7 @@ export function ExplainTopic({ roadmapSlug, topicId }: { roadmapSlug: string; to
         {e && !busy && (
           <div className="mt-4 space-y-4 text-[15.5px] leading-[1.65]">
             <div className="flex flex-wrap items-center gap-3">
-              <ExplainListen roadmapSlug={roadmapSlug} topicId={topicId} lang={lang!} full={speechOf(e)} box={box} />
+              <ExplainListen roadmapSlug={roadmapSlug} topicId={topicId} lang={lang!} full={speechOf(e)} box={box} idle={lang === "bn" ? "Listen to explanation" : "Listen to explanation"} />
               <span className="text-[12.5px] text-ink-muted">{lang === "bn" ? "কিছু অংশ সিলেক্ট করলে শুধু সেটুকুই পড়বে।" : "Select part of the text to hear just that."}</span>
             </div>
             <div ref={box} className="space-y-4">

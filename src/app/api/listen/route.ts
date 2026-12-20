@@ -81,7 +81,7 @@ export async function POST(req: Request) {
   // A selection can span several blocks; drop the small headings and keep the lines to read.
   const LABELS = new Set(["Example", "Common mistake", "Try it in 10 minutes", "উদাহরণ", "সাধারণ ভুল", "১০ মিনিটে চেষ্টা করো"]);
   const parts = (typeof b.text === "string" ? b.text : "").split(/\n+/).map(norm).filter((l) => l && !LABELS.has(l));
-  const text = parts.join("\n").slice(0, 2500);
+  const text = parts.join("\n").slice(0, 3000);
   if (text.length < 2) return plain(400, "Select some text first.");
 
   const key = process.env.ELEVENLABS_API_KEY?.trim();

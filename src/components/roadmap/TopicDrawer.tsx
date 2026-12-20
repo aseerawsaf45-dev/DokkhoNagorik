@@ -200,10 +200,10 @@ export function TopicDrawer({ topic, roadmapSlug, section, status, onSetStatus, 
       </h2>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[14px] text-ink-muted">{[LEVEL_TEXT[level], topic.duration].filter(Boolean).join(", ")}</p>
-        <ListenButton
+        {!roadmapSlug && <ListenButton
           text={topicSpeech(topic)}
           src={roadmapSlug ? `/api/listen?roadmap=${encodeURIComponent(roadmapSlug)}&topic=${encodeURIComponent(topic.id)}` : undefined}
-        />
+        />}
       </div>
 
       <div
@@ -237,7 +237,7 @@ export function TopicDrawer({ topic, roadmapSlug, section, status, onSetStatus, 
 
       <p className="mt-7 text-[17px] leading-[1.65] text-ink-soft">{topic.summary}</p>
 
-      {roadmapSlug && <ExplainTopic key={topic.id} roadmapSlug={roadmapSlug} topicId={topic.id} />}
+      {roadmapSlug && <ExplainTopic key={topic.id} roadmapSlug={roadmapSlug} topicId={topic.id} lesson={topicSpeech(topic)} />}
 
       {topic.concepts && topic.concepts.length > 0 && (
         <div className="mt-8">
