@@ -94,6 +94,7 @@ export function AssistantWidget() {
   const launcherRef = useRef<HTMLButtonElement>(null);
 
   const onDashboard = DASHBOARD.test(pathname);
+  const onCoach = pathname === "/learner/coach"; // that page is already a chat: no second chat button over it
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -320,7 +321,7 @@ export function AssistantWidget() {
           aria-controls="assistant-panel"
           aria-label={open ? "Close the assistant" : "Ask the AI assistant a question"}
           title={open ? "Close" : "Ask a question"}
-          className="glass-strong glass-blur glass-button grid h-11 w-11 place-items-center rounded-full cursor-pointer"
+          className={`glass-strong glass-blur glass-button h-11 w-11 place-items-center rounded-full cursor-pointer ${onCoach && !open ? "hidden" : "grid"}`}
         >
           {open ? (
             <X className="relative z-[2] h-4.5 w-4.5" strokeWidth={1.75} aria-hidden />

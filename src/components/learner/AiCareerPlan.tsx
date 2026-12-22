@@ -68,6 +68,7 @@ export function AiCareerPlan(props: {
         setPlan(data.plan);
         setOpen(0);
         localStorage.setItem(key(props.userId), JSON.stringify(data.plan));
+        window.dispatchEvent(new Event("dn-coach")); // saves it to a real account
       } else setMsg(data.message || "The AI couldn't write a plan right now.");
     } catch {
       setMsg("Couldn't reach the AI. Check your connection and try again.");

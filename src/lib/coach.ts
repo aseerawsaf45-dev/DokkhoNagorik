@@ -1,0 +1,86 @@
+// AI career coach: shared types, and where a learner's coach chat and plan are kept.
+// The chat is personal. It is saved under one key per person, goes only into the private part of a
+// real account (see cloud.ts), never into the public profile, and is removed on sign-out.
+
+export const FACT_KEYS = ["about", "situation", "knowledge", "abilities", "strengths", "weaknesses", "time", "device", "limitations", "goal", "scope"] as const;
+export type FactKey = (typeof FACT_KEYS)[number];
+export type Facts = Partial<Record<FactKey, string>>;
+
+export const FACT_LABEL: Record<FactKey, string> = {
+  about: "Who you are",
+  situation: "Your situation now",
+  knowledge: "What you know",
+  abilities: "What you can do",
+  strengths: "Strengths",
+  weaknesses: "Weak points",
+  time: "Time you have",
+  device: "Device and internet",
+  limitations: "Limits",
+  goal: "Your goal",
+  scope: "How you want to work",
+};
+
+/** A plan can be made once one topic in each group is known. The rest make it better. */
+const REQUIRED: FactKey[][] = [["about", "situation"], ["knowledge", "abilities"], ["time"], ["device"], ["goal"]];
+export const canBuild = (f: Facts) => REQUIRED.every((g) => g.some((k) => f[k]));
+/** Topics still needed before a plan can be made. */
+export const neededFacts = (f: Facts): FactKey[] => REQUIRED.filter((g) => !g.some((k) => f[k])).map((g) => g[0]);
+
+export type ChatMessage = { role: "user" | "assistant"; content: string };
+
+export type CoachPlan = {
+  made: string;
+  careerId: string;
+  why: string;
+  alternative: { careerId: string; why: string } | null;
+  hoursPerWeek: number;
+  level: "new" | "basics" | "built";
+  scope: "freelance" | "job" | "business";
+  clients: "local" | "international" | "both";
+  device: "phone" | "computer" | "both";
+  totalWeeks: number;
+  summary: string;
+  strengths: { point: string; use: string }[];
+  limits: { point: string; plan: string }[];
+  checkpoints: { label: string; target: string; actions: string[]; proof: string }[];
+  stages: { id: string; title: string; startWeek: number; endWeek: number; topics: string[]; project: string | null; note: string }[];
+  firstWeek: string[];
+  exampleDay: { time: string; task: string }[];
+  exampleProject: { title: string; brief: string; steps: string[] };
+  exampleMessage: { to: string; text: string };
+};
+
+export type CoachState = { messages: ChatMessage[]; facts: Facts; options: string[]; plan: CoachPlan | null; applied: boolean };
+export const EMPTY_COACH: CoachState = { messages: [], facts: {}, options: [], plan: null, applied: false };
+
+export const COACH_EVENT = "dn-coach";
+const coachKey = (userId: string) => `dn-coach-${userId}`;
+const planKey = (userId: string) => `dn-ai-plan-${userId}`;
+
+export function readCoach(userId: string): CoachState {
+  try {
+    const saved = JSON.parse(localStorage.getItem(coachKey(userId)) ?? "null") as Partial<CoachState> | null;
+    return saved && Array.isArray(saved.messages) ? { ...EMPTY_COACH, ...saved } : EMPTY_COACH;
+  } catch {
+    return EMPTY_COACH;
+  }
+}
+
+export function writeCoach(userId: string, s: CoachState) {
+  try {
+    localStorage.setItem(coachKey(userId), JSON.stringify(s));
+  } catch {} // storage full or blocked: the chat still works until the page closes
+  window.dispatchEvent(new Event(COACH_EVENT));
+}
+
+// ---- Private account save (cloud.ts) ----
+export type AiSlice = { coach: string | null; plan: string | null };
+export const exportAi = (userId: string): AiSlice => ({ coach: localStorage.getItem(coachKey(userId)), plan: localStorage.getItem(planKey(userId)) });
+export function importAi(userId: string, s: AiSlice | null | undefined) {
+  if (s?.coach) localStorage.setItem(coachKey(userId), s.coach);
+  if (s?.plan) localStorage.setItem(planKey(userId), s.plan);
+}
+export function removeAi(userId: string) {
+  localStorage.removeItem(coachKey(userId));
+  localStorage.removeItem(planKey(userId));
+}

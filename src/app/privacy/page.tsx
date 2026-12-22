@@ -68,8 +68,10 @@ export default function PrivacyPolicyPage() {
                 <h2 className={h2}>4. AI features</h2>
                 <p>
                   When you use the AI assistant or ask for AI career advice, what you type, or your survey answers
-                  and top career matches, are sent to Google&apos;s Gemini API to write the reply. Your name, email
-                  and identity documents are never sent. Google processes this under its Gemini API terms. AI
+                  and top career matches, are sent to Google&apos;s Gemini API to write the reply. The career coach
+                  also sends your conversation with it and the notes it made about you. We don&apos;t add your account
+                  name, email or identity documents. The coach chat is saved privately with your account, never on
+                  your public profile, and you can delete it on the coach page. Google processes this under its Gemini API terms. AI
                   replies can be wrong, so check anything important.
                 </p>
               </section>

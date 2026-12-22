@@ -141,12 +141,20 @@ export default function LearnerOverviewPage() {
           </h1>
           <p className="mt-2 text-[15px] text-ink-soft">Your streak, roadmap and next steps in one place</p>
         </div>
-        <Link
-          href="/learner/plan"
-          className="inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold text-ink ring-1 ring-inset ring-ink/25 hover:ring-ink"
-        >
-          Your plan
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/learner/coach"
+            className="inline-flex h-11 items-center rounded-full bg-paddy px-5 text-[14.5px] font-semibold text-white hover:bg-paddy-deep"
+          >
+            Talk to the career coach
+          </Link>
+          <Link
+            href="/learner/plan"
+            className="inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold text-ink ring-1 ring-inset ring-ink/25 hover:ring-ink"
+          >
+            Your plan
+          </Link>
+        </div>
       </div>
 
       {/* Main: streak and activity */}

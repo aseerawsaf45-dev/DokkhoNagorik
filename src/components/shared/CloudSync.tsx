@@ -6,10 +6,11 @@ import { homeFor } from "@/lib/account";
 import { useApp } from "@/context/AppContext";
 import { mockStore, STORE_EVENT } from "@/lib/mockStore";
 import { ENGAGEMENT_EVENT } from "@/lib/engagement";
+import { COACH_EVENT } from "@/lib/coach";
 import { SHOWCASE_EVENT } from "@/lib/showcase";
 import { cloud, cloudEnabled, finishSignIn, forgetLocally, pushNow } from "@/lib/cloud";
 
-const EVENTS = [STORE_EVENT, ENGAGEMENT_EVENT, SHOWCASE_EVENT, "dn-roadmap-progress"];
+const EVENTS = [STORE_EVENT, ENGAGEMENT_EVENT, SHOWCASE_EVENT, "dn-roadmap-progress", COACH_EVENT];
 
 /**
  * Keeps a signed-in real account saved: any change is written to the database a moment later, and

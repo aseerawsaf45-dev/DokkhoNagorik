@@ -19,6 +19,7 @@ import {
 } from "@/lib/mockStore";
 import { exportEngagement, getPoints, importEngagement, topicsDone, type EngagementSlice, type RealLearner } from "@/lib/engagement";
 import { fieldOf } from "@/lib/field";
+import { exportAi, importAi, removeAi, type AiSlice } from "@/lib/coach";
 import { exportShowcase, importShowcase, type ShowcaseSlice } from "@/lib/showcase";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -73,6 +74,8 @@ type PrivateState = {
   engagement: EngagementSlice;
   showcase: ShowcaseSlice;
   roadmapProgress: Record<string, string>;
+  /** Career coach chat and AI plan. Private: never part of the public bundle. */
+  ai?: AiSlice;
 };
 export type PublicBundle = {
   v: 1;
@@ -107,6 +110,7 @@ function buildPrivate(user: User): PrivateState | null {
     engagement: exportEngagement(user.id, "private"),
     showcase: exportShowcase(user.id, user.name),
     roadmapProgress: readProgress(),
+    ai: exportAi(user.id),
   };
 }
 
@@ -185,6 +189,7 @@ function loadPrivate(state: PrivateState) {
   importEngagement(state.slices.user.id, state.engagement);
   importShowcase(state.slices.user.id, state.showcase);
   writeProgress(state.roadmapProgress ?? {});
+  importAi(state.slices.user.id, state.ai);
 }
 
 /** After Supabase says who this is: load their saved data, or start a new account from their sign-up details. */
@@ -267,6 +272,7 @@ export function forgetLocally(userId: string) {
   removeUserSlices(userId);
   importEngagement(userId, null);
   importShowcase(userId, null);
+  removeAi(userId);
   writeProgress({});
   mockStore.clearCurrentUser();
 }

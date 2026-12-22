@@ -38,6 +38,7 @@ import {
   Trophy,
   ThumbsUp,
   Sparkles,
+  MessageCircle,
   type LucideIcon,
 } from "lucide-react";
 
@@ -68,6 +69,7 @@ const learnerNav: NavSection[] = [
   {
     items: [
       { label: "Overview", href: "/learner", icon: LayoutDashboard },
+      { label: "Career coach", href: "/learner/coach", icon: MessageCircle, highlight: true },
       { label: "Your plan", href: "/learner/plan", icon: Route },
       { label: "Opportunities", href: "/learner/opportunities", icon: Sparkles },
       { label: "Careers", href: "/learner/careers", icon: Target },
