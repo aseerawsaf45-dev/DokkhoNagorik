@@ -4,6 +4,7 @@
 // stored by us; only the written-down words and the feedback are saved, privately, with the account.
 
 import { COACH_EVENT } from "@/lib/coach";
+import { textHash } from "@/lib/speech";
 
 export type SpeakingTask = {
   id: string;
@@ -162,6 +163,13 @@ export const SPEAKING_STAGES: SpeakingStage[] = [
 export const SPEAKING_TASKS = SPEAKING_STAGES.flatMap((s) => s.tasks);
 export const getSpeakingTask = (id: string) => SPEAKING_TASKS.find((t) => t.id === id);
 export const speakingTasksFor = (topicId: string) => SPEAKING_TASKS.filter((t) => t.topics.includes(topicId));
+
+/**
+ * The recorded ElevenLabs voice for a line, made by scripts/talk-voices.mjs and shipped with the site.
+ * The name holds a hash of the words: after an edit the old file no longer matches, and the device's
+ * own voice reads the line until the script is run again.
+ */
+export const talkAudio = (id: string, part: "client" | "example", text: string) => `/audio/talk/${id}-${part}-${textHash(text)}.mp3`;
 
 export const MIN_SECONDS = 3;
 export const MAX_SECONDS = 90;

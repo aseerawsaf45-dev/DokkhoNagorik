@@ -9,6 +9,25 @@ type Explain = { simple: string; example: string; terms: { term: string; meaning
 const speechOf = (e: Explain) =>
   [e.simple, e.example, ...e.terms.map((t) => `${t.term}: ${t.meaning}`), e.mistake, e.tryIt].filter(Boolean).join("\n");
 
+/** Text the server signed, needed to hear a learner's own AI-made roadmap (lib/voiceProof). */
+type Proof = { text: string; voice?: string };
+
+/**
+ * Bangla audio takes several seconds to make, so it is asked for in pieces: a short one starts
+ * quickly, and the next is made while it plays.
+ */
+function pieces(text: string, lang: "en" | "bn"): string[] {
+  if (lang === "en") return [text];
+  const out = [""];
+  for (const s of text.match(/[\s\S]*?(?:[।.!?]\s+|\n+|$)/g) ?? []) {
+    const size = out.length === 1 ? 50 : 200;
+    if (out[out.length - 1].length >= size) out.push("");
+    out[out.length - 1] += s;
+  }
+  if (out.length > 1 && out[out.length - 1].trim().length < 40) out[out.length - 2] += out.pop();
+  return out.filter((x) => x.trim());
+}
+
 /**
  * Reads the explanation, or just the text the learner has selected in it, in the site's ElevenLabs
  * voice (v3 for Bangla). Falls back to the device's own voice if audio isn't available.
@@ -20,6 +39,7 @@ function ExplainListen({
   full,
   box,
   getSrc,
+  proofs,
   idle,
 }: {
   roadmapSlug: string;
@@ -30,11 +50,14 @@ function ExplainListen({
   box?: React.RefObject<HTMLDivElement | null>;
   /** Cached audio to play instead of asking for `full` (the lesson before any explanation). */
   getSrc?: string;
+  /** For a learner's own roadmap, sent instead of the roadmap and topic. */
+  proofs?: Proof[];
   idle: string;
 }) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const [selected, setSelected] = useState("");
   const audio = useRef<HTMLAudioElement | null>(null);
+  const run = useRef(0); // goes up on every stop, so an old play can't carry on
 
   useEffect(() => {
     const onSel = () => {
@@ -47,6 +70,7 @@ function ExplainListen({
   }, [box]);
 
   const stop = () => {
+    run.current++;
     audio.current?.pause();
     audio.current = null;
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
@@ -68,30 +92,48 @@ function ExplainListen({
   const play = async () => {
     if (state !== "idle") return stop();
     const text = selected || full;
+    const mine = ++run.current;
+    const live = () => run.current === mine;
     setState("loading");
-    try {
-      if (getSrc && !selected) {
-        const g = new Audio(getSrc);
-        audio.current = g;
-        g.onended = () => setState("idle");
-        await g.play();
-        setState("playing");
-        return;
-      }
+    const a = new Audio();
+    audio.current = a;
+    const sound = async (part: string) => {
       const res = await fetch("/api/listen", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roadmap: roadmapSlug, topic: topicId, lang, text }),
+        body: JSON.stringify({ ...(proofs ? { proofs } : { roadmap: roadmapSlug, topic: topicId }), lang, text: part }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      const a = new Audio(URL.createObjectURL(await res.blob()));
-      audio.current = a;
-      a.onended = () => setState("idle");
-      await a.play();
-      setState("playing");
-    } catch {
-      device(text);
+      return URL.createObjectURL(await res.blob());
+    };
+    const parts = getSrc && !selected ? [text] : pieces(text, lang);
+    let next: Promise<string> = getSrc && !selected ? Promise.resolve(getSrc) : sound(parts[0]);
+    for (let i = 0; i < parts.length; i++) {
+      try {
+        const src = await next;
+        if (!live()) return;
+        if (i + 1 < parts.length) {
+          next = sound(parts[i + 1]);
+          next.catch(() => {}); // handled when its turn comes
+        }
+        const ended = new Promise<void>((done, fail) => {
+          a.onended = () => done();
+          a.onerror = () => fail(new Error("audio"));
+        });
+        ended.catch(() => {});
+        a.src = src;
+        await a.play();
+        if (!live()) return;
+        setState("playing");
+        await ended;
+        if (src.startsWith("blob:")) URL.revokeObjectURL(src);
+      } catch {
+        if (live()) device(parts.slice(i).join("")); // off, out of credits or offline
+        return;
+      }
+      if (!live()) return;
     }
+    setState("idle");
   };
 
   const label = state === "playing" ? "Stop" : state === "loading" ? "Loading…" : selected ? "Listen to selection" : idle;
@@ -110,9 +152,9 @@ function ExplainListen({
 }
 
 /** "Explain simply" in the topic drawer: an AI explanation of this topic in English or Bangla. */
-export function ExplainTopic({ roadmapSlug, topicId, lesson }: { roadmapSlug: string; topicId: string; lesson: string }) {
+export function ExplainTopic({ roadmapSlug, topicId, lesson, lessonVoice }: { roadmapSlug: string; topicId: string; lesson: string; lessonVoice?: string }) {
   const [lang, setLang] = useState<"en" | "bn" | null>(null);
-  const [data, setData] = useState<Partial<Record<"en" | "bn", Explain>>>({});
+  const [data, setData] = useState<Partial<Record<"en" | "bn", Explain & { voice?: string }>>>({});
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const box = useRef<HTMLDivElement | null>(null);
@@ -127,7 +169,7 @@ export function ExplainTopic({ roadmapSlug, topicId, lesson }: { roadmapSlug: st
         ? await fetch("/api/explain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...customPart(roadmapSlug), topic: topicId, lang: l }) })
         : await fetch(`/api/explain?roadmap=${encodeURIComponent(roadmapSlug)}&topic=${encodeURIComponent(topicId)}&lang=${l}&v=2`);
       const d = await res.json();
-      if (d.status === "ok") setData((x) => ({ ...x, [l]: d.explain }));
+      if (d.status === "ok") setData((x) => ({ ...x, [l]: { ...d.explain, voice: d.voice } }));
       else setMsg(d.message || "The AI couldn't explain this right now.");
     } catch {
       setMsg("Couldn't reach the AI. Check your connection and try again.");
@@ -137,6 +179,8 @@ export function ExplainTopic({ roadmapSlug, topicId, lesson }: { roadmapSlug: st
   };
 
   const e = lang ? data[lang] : undefined;
+  const own = isCustom(roadmapSlug);
+  const lessonProof: Proof = { text: lesson, voice: lessonVoice };
   const btn = (l: "en" | "bn", label: string) => (
     <button
       type="button"
@@ -164,7 +208,8 @@ export function ExplainTopic({ roadmapSlug, topicId, lesson }: { roadmapSlug: st
           topicId={topicId}
           lang={e && lang ? lang : "en"}
           full={e ? `${lesson}\n${speechOf(e)}` : lesson}
-          getSrc={e ? undefined : `/api/listen?roadmap=${encodeURIComponent(roadmapSlug)}&topic=${encodeURIComponent(topicId)}`}
+          proofs={own ? [lessonProof, ...(e ? [{ text: speechOf(e), voice: e.voice }] : [])] : undefined}
+          getSrc={e || own ? undefined : `/api/listen?roadmap=${encodeURIComponent(roadmapSlug)}&topic=${encodeURIComponent(topicId)}`}
           idle="Listen to full lesson"
         />
         {btn("en", "In English")}
@@ -176,7 +221,7 @@ export function ExplainTopic({ roadmapSlug, topicId, lesson }: { roadmapSlug: st
         {e && !busy && (
           <div className="mt-4 space-y-4 text-[15.5px] leading-[1.65]">
             <div className="flex flex-wrap items-center gap-3">
-              <ExplainListen roadmapSlug={roadmapSlug} topicId={topicId} lang={lang!} full={speechOf(e)} box={box} idle={lang === "bn" ? "Listen to explanation" : "Listen to explanation"} />
+              <ExplainListen roadmapSlug={roadmapSlug} topicId={topicId} lang={lang!} full={speechOf(e)} proofs={own ? [lessonProof, { text: speechOf(e), voice: e.voice }] : undefined} box={box} idle={lang === "bn" ? "Listen to explanation" : "Listen to explanation"} />
               <span className="text-[12.5px] text-ink-muted">{lang === "bn" ? "কিছু অংশ সিলেক্ট করলে শুধু সেটুকুই পড়বে।" : "Select part of the text to hear just that."}</span>
             </div>
             <div ref={box} className="space-y-4">

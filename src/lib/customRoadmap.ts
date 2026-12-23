@@ -5,6 +5,8 @@ import { Type } from "@google/genai";
 import { skillRoadmaps } from "@/lib/roadmaps/skills";
 import { cleanCustom } from "@/lib/roadmaps/custom";
 import type { PublicRoadmap, RoadmapTopic } from "@/lib/roadmaps/types";
+import { topicSpeech } from "@/lib/speech";
+import { signSpeech } from "@/lib/voiceProof";
 
 const TOPICS = new Map<string, RoadmapTopic>(skillRoadmaps.flatMap((r) => r.sections.flatMap((s) => s.topics.map((t) => [t.id, t] as const))));
 export const LIBRARY = skillRoadmaps.map((r) => `${r.title}: ${r.sections.flatMap((s) => s.topics.map((t) => `${t.id} = ${t.title}`)).join("; ")}`);
@@ -69,7 +71,7 @@ export const customComplete = (v: Raw) => Boolean(v.why) && (v.stages?.length ??
 
 export function toRoadmap(raw: Raw, title: string, bangla: string): PublicRoadmap | null {
   const used = new Set<string>();
-  return cleanCustom({
+  const made = cleanCustom({
     slug: `my-${crypto.randomUUID().slice(0, 8)}`,
     title,
     bangla,
@@ -99,4 +101,11 @@ export function toRoadmap(raw: Raw, title: string, bangla: string): PublicRoadma
       project: s.project && { ...s.project, duration: s.project.weeks === 2 ? "2 weeks" : "1 week" },
     })),
   });
+  // Cleaned twice, so the signed text is exactly what the browser will hold.
+  const roadmap = cleanCustom(made);
+  for (const t of roadmap?.sections.flatMap((s) => s.topics) ?? []) {
+    const voice = signSpeech(topicSpeech(t));
+    if (voice) t.voice = voice;
+  }
+  return roadmap;
 }

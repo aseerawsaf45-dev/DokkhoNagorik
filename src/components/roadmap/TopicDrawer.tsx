@@ -242,7 +242,7 @@ export function TopicDrawer({ topic, roadmapSlug, section, status, onSetStatus, 
 
       <p className="mt-7 text-[17px] leading-[1.65] text-ink-soft">{topic.summary}</p>
 
-      {roadmapSlug && <ExplainTopic key={topic.id} roadmapSlug={roadmapSlug} topicId={topic.id} lesson={topicSpeech(topic)} />}
+      {roadmapSlug && <ExplainTopic key={topic.id} roadmapSlug={roadmapSlug} topicId={topic.id} lesson={topicSpeech(topic)} lessonVoice={topic.voice} />}
 
       {topic.concepts && topic.concepts.length > 0 && (
         <div className="mt-8">

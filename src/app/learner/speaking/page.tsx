@@ -17,8 +17,7 @@ import {
   type SavedSpeaking,
   type SpeakingFeedback,
   type SpeakingState,
-  type SpeakingTask,
-} from "@/lib/speaking";
+  type SpeakingTask, talkAudio } from "@/lib/speaking";
 
 const subscribeNoop = () => () => {};
 const card = "rounded-[20px] bg-white ring-1 ring-ink/10";
@@ -95,18 +94,32 @@ function TaskList({ saved }: { saved: SpeakingState }) {
   );
 }
 
-/** Reads a line aloud with the device's own English voice. */
-function Hear({ text, label }: { text: string; label: string }) {
-  if (typeof speechSynthesis === "undefined") return null;
+let voice: HTMLAudioElement | null = null;
+/** One voice at a time, and none while the learner records. */
+function stopVoice() {
+  voice?.pause();
+  voice = null;
+  if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+}
+
+/** Plays a recorded line; the device's own English voice reads it if the recording can't play. */
+function Hear({ text, src, label }: { text: string; src: string; label: string }) {
   return (
     <button
       type="button"
-      onClick={() => {
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "en-US";
-        u.rate = 0.95;
-        speechSynthesis.speak(u);
+      onClick={async () => {
+        stopVoice();
+        const a = new Audio(src);
+        voice = a;
+        try {
+          await a.play();
+        } catch {
+          if (voice !== a || typeof speechSynthesis === "undefined") return; // stopped, or nothing else to use
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-US";
+          u.rate = 0.95;
+          speechSynthesis.speak(u);
+        }
       }}
       className={`${quiet} mt-3`}
     >
@@ -173,7 +186,7 @@ function Booth({ userId, task }: { userId: string; task: SpeakingTask }) {
       clearInterval(timer.current);
       if (recorder.current?.state === "recording") recorder.current.stop(); // onstop also switches the microphone off
       if (lastUrl.current) URL.revokeObjectURL(lastUrl.current);
-      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+      stopVoice();
     };
   }, []);
 
@@ -184,7 +197,7 @@ function Booth({ userId, task }: { userId: string; task: SpeakingTask }) {
       setError("This browser can't record. Open the page in Chrome or Safari.");
       return;
     }
-    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    stopVoice();
     setPhase("asking");
     let stream: MediaStream | undefined;
     try {
@@ -288,7 +301,7 @@ function Booth({ userId, task }: { userId: string; task: SpeakingTask }) {
               <figure className="mb-5 border-b border-ink/10 pb-5">
                 <figcaption className="text-[13.5px] font-medium text-ink-muted">{task.prompt.from}</figcaption>
                 <blockquote className="mt-1 text-[17px] leading-relaxed">{task.prompt.text}</blockquote>
-                <Hear text={task.prompt.text} label="Hear the client" />
+                <Hear text={task.prompt.text} src={talkAudio(task.id, "client", task.prompt.text)} label="Hear the client" />
               </figure>
             )}
             <div className="flex flex-wrap items-center gap-4">
@@ -378,7 +391,7 @@ function Booth({ userId, task }: { userId: string; task: SpeakingTask }) {
           <details className={`${card} p-5`}>
             <summary className="cursor-pointer text-[15px] font-semibold">See a good example</summary>
             <p className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">{task.example}</p>
-            <Hear text={task.example} label="Hear it" />
+            <Hear text={task.example} src={talkAudio(task.id, "example", task.example)} label="Hear it" />
           </details>
         </aside>
       </div>

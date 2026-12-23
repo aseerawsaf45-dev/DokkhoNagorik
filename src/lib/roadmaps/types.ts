@@ -30,6 +30,8 @@ export type RoadmapTopic = {
   resources?: RoadmapResource[];
   /** Learner roadmaps only: personal note saved with the topic. */
   notes?: string;
+  /** AI-made roadmaps only: the server's signature that it wrote this topic, so it may be read aloud. */
+  voice?: string;
 };
 
 export type StageProject = {

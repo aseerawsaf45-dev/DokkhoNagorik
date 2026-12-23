@@ -36,6 +36,7 @@ export function cleanCustom(v: unknown): PublicRoadmap | null {
         resources: list(t.resources, 6)
           .map((r) => ({ title: str(r.title, 140), url: str(r.url, 400), kind: KINDS.find((k) => k === r.kind) ?? "Article", ...(r.bangla === true ? { bangla: true } : {}) }))
           .filter((r) => r.title && r.url.startsWith("https://")),
+        ...(/^[a-f0-9]{32}$/.test(str(t.voice, 40)) ? { voice: str(t.voice, 40) } : {}),
       })).filter((t) => t.title),
       project: p && str(p.title, 120) ? { title: str(p.title, 120), brief: str(p.brief, 600), deliverables: strs(p.deliverables, 5, 200), duration: str(p.duration, 20) || "1 week" } : undefined,
     };

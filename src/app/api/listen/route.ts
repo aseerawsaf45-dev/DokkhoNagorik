@@ -2,8 +2,10 @@ import { getPublicRoadmap } from "@/lib/roadmaps";
 import { makeRateLimiter } from "@/lib/gemini";
 import { textHash, topicSpeech } from "@/lib/speech";
 import { explainCacheKey, explainSpeech, findExplain } from "@/lib/explainCache";
+import { isSigned, longHash } from "@/lib/voiceProof";
 
-// Reads a roadmap topic aloud with ElevenLabs. Only text from our own roadmaps can be spoken, so
+// Reads a roadmap topic aloud with ElevenLabs. Only text from our own roadmaps, or text this server
+// wrote and signed for a learner's own roadmap (lib/voiceProof), can be spoken, so
 // nobody can use the site's ElevenLabs credits for their own text. Audio is cached (Cloudflare's
 // edge cache plus the browser), so each topic is generated about once.
 // Set ELEVENLABS_API_KEY in .env.local or as a Cloudflare secret. ELEVENLABS_VOICE_ID and
@@ -65,18 +67,20 @@ const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 /**
  * POST { roadmap, topic, lang, text }: reads part of a topic's AI explanation (or its own text)
  * aloud. The text must appear in that explanation as the server stored it, so the voice can't be
- * used for anything else.
+ * used for anything else. For a learner's own roadmap, send proofs [{ text, voice }] instead: the
+ * text must appear in something this server signed.
  */
 export async function POST(req: Request) {
-  let b: { roadmap?: unknown; topic?: unknown; lang?: unknown; text?: unknown };
+  let b: { roadmap?: unknown; topic?: unknown; lang?: unknown; text?: unknown; proofs?: unknown };
   try {
     b = await req.json();
   } catch {
     return plain(400, "The request couldn't be read.");
   }
-  const roadmap = getPublicRoadmap(typeof b.roadmap === "string" ? b.roadmap : "");
+  const proofs = Array.isArray(b.proofs) ? (b.proofs.slice(0, 3) as { text?: unknown; voice?: unknown }[]) : null;
+  const roadmap = proofs ? null : getPublicRoadmap(typeof b.roadmap === "string" ? b.roadmap : "");
   const topic = roadmap?.sections.flatMap((s) => s.topics).find((t) => t.id === b.topic);
-  if (!roadmap || !topic) return plain(404, "That topic doesn't exist.");
+  if (!proofs && (!roadmap || !topic)) return plain(404, "That topic doesn't exist.");
   const lang = b.lang === "bn" ? "bn" : "en";
   // A selection can span several blocks; drop the small headings and keep the lines to read.
   const LABELS = new Set(["Example", "Common mistake", "Try it in 10 minutes", "উদাহরণ", "সাধারণ ভুল", "১০ মিনিটে চেষ্টা করো"]);
@@ -88,12 +92,18 @@ export async function POST(req: Request) {
   if (!key) return plain(503, "Audio isn't set up on this server.");
 
   const url = new URL(req.url);
-  const explain = await findExplain(explainCacheKey(url.origin, roadmap, topic, lang));
-  const allowed = norm([explain ? explainSpeech(explain) : "", topicSpeech(topic)].join(" "));
+  let ours: string[] = [];
+  if (roadmap && topic) {
+    const explain = await findExplain(explainCacheKey(url.origin, roadmap, topic, lang));
+    ours = [explain ? explainSpeech(explain) : "", topicSpeech(topic)];
+  } else {
+    ours = (proofs ?? []).flatMap((p) => (typeof p?.text === "string" && typeof p.voice === "string" && p.text.length < 12_000 && isSigned(p.text, p.voice) ? [p.text] : []));
+  }
+  const allowed = norm(ours.join(" "));
   if (!parts.every((l) => allowed.includes(l))) return plain(403, "Only text from this lesson can be read aloud.");
 
   const model = lang === "bn" ? BANGLA_MODEL : MODEL;
-  const cacheKey = new Request(`${url.origin}/api/listen/said/${roadmap.slug}/${topic.id}/${textHash(text + VOICE + model)}.mp3`);
+  const cacheKey = new Request(`${url.origin}/api/listen/said/${roadmap && topic ? `${roadmap.slug}/${topic.id}/${textHash(text + VOICE + model)}` : `own/${longHash(text + VOICE + model)}`}.mp3`);
   const hit = await edgeCache()?.match(cacheKey).catch(() => undefined);
   if (hit) return hit;
   if (rateLimited(req)) return plain(429, "You've played a lot of audio in a short time. Try again in a few minutes.");

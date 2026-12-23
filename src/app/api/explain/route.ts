@@ -2,7 +2,8 @@ import { ApiError, Type } from "@google/genai";
 import { GEMINI_MODEL, geminiClient, makeRateLimiter } from "@/lib/gemini";
 import { getPublicRoadmap, type PublicRoadmap } from "@/lib/roadmaps";
 import { cleanCustom } from "@/lib/roadmaps/custom";
-import { edgeCache, explainCacheKey, explainMaterial, rememberExplain } from "@/lib/explainCache";
+import { edgeCache, explainCacheKey, explainMaterial, explainSpeech, rememberExplain } from "@/lib/explainCache";
+import { signSpeech } from "@/lib/voiceProof";
 
 // "Explain simply" for one topic of OUR roadmaps, in English or Bangla. Only catalogue topics are
 // accepted, and the AI explains only what the topic's own text covers. Answers are cached at the
@@ -82,7 +83,7 @@ async function explainTopic(req: Request, roadmap: PublicRoadmap | null, topicId
     // The edge keeps it for a week; browsers always ask the server, so what a learner sees is the
     // same copy the Listen route checks selections against.
     await cache?.put(cacheKey, json(200, { status: "ok", explain, lang }, true)).catch(() => {});
-    return json(200, { status: "ok", explain, lang });
+    return json(200, { status: "ok", explain, lang, ...(!shared && { voice: signSpeech(explainSpeech(explain)) }) });
   } catch (error) {
     if (error instanceof ApiError && error.status === 429) return json(200, { status: "busy", message: "The AI is busy right now. Try again in a minute." });
     if (error instanceof ApiError && [400, 401, 403, 404].includes(error.status)) {
