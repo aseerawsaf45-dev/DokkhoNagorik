@@ -3,6 +3,7 @@
 import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { safeNext } from "@/lib/account";
+import { GoogleSignIn } from "@/components/shared/GoogleSignIn";
 import { landingFor } from "@/lib/guestTalk";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
@@ -23,6 +24,8 @@ function authMessage(e: unknown) {
 }
 
 const NOTICES: Record<string, string> = {
+  failed: "You're signed in, but your account couldn't be loaded. Check your connection and reload this page.",
+  google: "Signing you in…",
   confirmed: "Your email is confirmed. Sign in to continue.",
   expired: "You were signed out. Sign in again to continue.",
   reset: "Your password is changed. Sign in with the new one.",
@@ -41,7 +44,11 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const search = useSyncExternalStore(subscribeNoop, () => window.location.search, () => "");
   const noticeKey = Object.keys(NOTICES).find((k) => new URLSearchParams(search).has(k));
-  const notice = info || (noticeKey ? NOTICES[noticeKey] : "");
+  // Google or an email link can come back with an error instead of a session.
+  const hash = useSyncExternalStore(subscribeNoop, () => window.location.hash, () => "");
+  const came = [new URLSearchParams(search), new URLSearchParams(hash.slice(1))].find((p) => p.has("error"));
+  const returnError = came ? (came.get("error") === "access_denied" && !came.has("error_code") ? "Google sign-in was cancelled." : "That sign-in link didn't work. Try again, or use your email.") : "";
+  const notice = returnError || info || (noticeKey ? NOTICES[noticeKey] : "");
 
   const go = (user: User) => {
     setCurrentUser(user);
@@ -108,7 +115,10 @@ export default function LoginPage() {
                 {notice}
               </p>
             )}
-            <form onSubmit={handleLogin} className="mt-8 space-y-5">
+            <div className="mt-8">
+              <GoogleSignIn />
+            </div>
+            <form onSubmit={handleLogin} className="space-y-5">
               <div>
                 <label htmlFor="login-email" className="block text-[14px] font-medium text-ink mb-2">
                   Email

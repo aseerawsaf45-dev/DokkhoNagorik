@@ -7,6 +7,7 @@ import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { MailCheck } from "lucide-react";
+import { GoogleSignIn } from "@/components/shared/GoogleSignIn";
 import { waitingTalk } from "@/lib/guestTalk";
 import { cloudEnabled, handleIsFree, HANDLE_RULE, signUp, suggestHandle } from "@/lib/cloud";
 
@@ -87,6 +88,8 @@ function RegisterForm() {
   }
 
   return (
+    <>
+    <GoogleSignIn />
     <form onSubmit={handleRegister} className="space-y-5">
       <div>
         <label htmlFor="reg-name" className="block text-[14px] font-medium text-ink mb-2">
@@ -202,6 +205,7 @@ function RegisterForm() {
         <Link href="/privacy" className="underline underline-offset-2">privacy policy</Link>.
       </p>
     </form>
+    </>
   );
 }
 

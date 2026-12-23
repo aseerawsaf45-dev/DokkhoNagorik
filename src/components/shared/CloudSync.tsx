@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { safeNext } from "@/lib/account";
 import { landingFor, readGuest } from "@/lib/guestTalk";
 import { useApp } from "@/context/AppContext";
 import { mockStore, STORE_EVENT } from "@/lib/mockStore";
@@ -52,11 +53,15 @@ export function CloudSync() {
           if (cancelled) return;
           setCurrentUser(user);
           if (window.location.pathname === "/login" || window.location.pathname === "/register") {
-            router.push(landingFor(user));
+            router.push(safeNext(new URLSearchParams(window.location.search).get("next")) ?? landingFor(user));
           }
         } catch (e) {
           console.error("Couldn't load your account", e);
+          if (!cancelled && window.location.pathname === "/login") router.replace("/login?failed=1");
         }
+      } else if (session && local && new URLSearchParams(window.location.search).has("google")) {
+        // Came back from Google to an account that is already open here.
+        router.push(safeNext(new URLSearchParams(window.location.search).get("next")) ?? landingFor(local));
       } else if (!session && local?.cloud) {
         // Signed out elsewhere or the session expired: don't leave their data on this device.
         forgetLocally(local.id);

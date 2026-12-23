@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
                 <p>
                   DokkhoNagorik collects the information you give us when you create an account, answer
                   the survey, take a quiz or build your portfolio. This includes your name, email address, survey
-                  answers, progress and anything you add to your profile, projects or CV.
+                  answers, progress and anything you add to your profile, projects or CV. If you continue with Google, Google gives us your name, email address and profile picture link.
                 </p>
               </section>
 

@@ -207,13 +207,13 @@ export async function finishSignIn(auth: AuthUser): Promise<User> {
   }
 
   // First sign-in: build the account from what they entered when signing up.
-  const meta = (auth.user_metadata ?? {}) as { name?: string; role?: User["role"]; country?: string; handle?: string };
+  const meta = (auth.user_metadata ?? {}) as { name?: string; full_name?: string; role?: User["role"]; country?: string; handle?: string };
   const role: User["role"] = meta.role === "earner" || meta.role === "business" ? meta.role : "learner";
-  let handle = meta.handle && HANDLE_RULE.test(meta.handle) ? meta.handle : suggestHandle(meta.name ?? auth.email?.split("@")[0] ?? "");
+  let handle = meta.handle && HANDLE_RULE.test(meta.handle) ? meta.handle : suggestHandle(meta.name ?? meta.full_name ?? auth.email?.split("@")[0] ?? "");
   if (!(await handleIsFree(handle).catch(() => false))) handle = `${handle.slice(0, 33)}-${Math.floor(1000 + Math.random() * 9000)}`;
   const user: User = {
     id: auth.id,
-    name: meta.name?.trim() || auth.email?.split("@")[0] || "New learner",
+    name: meta.name?.trim() || meta.full_name?.trim() || auth.email?.split("@")[0] || "New learner",
     email: auth.email ?? "",
     country: meta.country || "Bangladesh",
     role,
@@ -253,6 +253,28 @@ export async function signIn(email: string, password: string): Promise<User> {
   const { data, error } = await db.auth.signInWithPassword({ email: email.trim(), password });
   if (error) throw error;
   return finishSignIn(data.user);
+}
+
+/** Is Google sign-in switched on in Supabase? Read from its public settings, so no deploy is needed. */
+export async function googleReady(): Promise<boolean> {
+  if (!cloudEnabled) return false;
+  try {
+    const res = await fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: KEY_! } });
+    return Boolean(((await res.json()) as { external?: { google?: boolean } }).external?.google);
+  } catch {
+    return false;
+  }
+}
+
+/** Leaves for Google. It comes back to /login, where CloudSync loads or creates the account. */
+export async function signInWithGoogle(next: string | null) {
+  const back = new URLSearchParams({ google: "1", ...(next ? { next } : {}) });
+  const { error } = await cloud()!.auth.signInWithOAuth({
+    provider: "google",
+    // Always ask which account: many people here share a computer.
+    options: { redirectTo: `${window.location.origin}/login?${back}`, queryParams: { prompt: "select_account" } },
+  });
+  if (error) throw error;
 }
 
 export async function sendPasswordReset(email: string) {
