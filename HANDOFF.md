@@ -111,7 +111,7 @@ Restart the dev server after changing it.
 
 ## Waiting on the founders
 
-- **Before the AI Battle: switch on Google sign-in** (Rohan chose it 2026-12-23; the button is built and shows by itself once Google is on in Supabase). Steps:
+- **PENDING (Rohan, 2026-12-23: got stuck on the setup, will return to it). Before the AI Battle: switch on Google sign-in** (quick fallback: Supabase > Email provider > turn off Confirm email; Rohan chose it 2026-12-23; the button is built and shows by itself once Google is on in Supabase). Steps:
   1. Supabase > Authentication > URL Configuration: Site URL `https://dokkho-nagorik.kirohan96.workers.dev`; Redirect URLs add `https://dokkho-nagorik.kirohan96.workers.dev/**`, `http://localhost:3010/**`, `http://localhost:3011/**`.
   2. Google Cloud > Google Auth Platform: External, publish the app (in Testing only listed testers can sign in), create a Web client with redirect URI `https://rtitnfjuejymzzesdkuw.supabase.co/auth/v1/callback`.
   3. Supabase > Authentication > Sign In / Providers > Google: paste the client ID and secret, enable. Never put the secret in the repo or chat.
