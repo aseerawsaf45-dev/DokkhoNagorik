@@ -11,7 +11,7 @@ export const WANTS = [
   { value: "certificates", label: "Certificates", hint: "Pass our skill checks and exams for a certificate anyone can verify" },
   { value: "projects", label: "Practice projects", hint: "Briefs to build real work for your portfolio" },
   { value: "challenges", label: "Challenges and showcase", hint: "Monthly challenges, votes and feedback from other learners" },
-  { value: "english", label: "English for work", hint: "Speaking and writing for clients and interviews" },
+  { value: "english", label: "English for work", hint: "Emails, proposals and client messages first, then speaking" },
   { value: "paid", label: "Freelancing", hint: "Learn to find clients, price your work and get paid" },
 ] as const;
 /** Shown in the survey: challenges need other learners' entries, so they wait until that part opens. */

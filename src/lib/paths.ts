@@ -46,7 +46,7 @@ export const BD_SOURCE = {
 };
 
 const FREELANCE: PathPart = { roadmap: "freelancing", why: "Find clients, price your work and get paid" };
-const ENGLISH: PathPart = { roadmap: "english-for-work", why: "Write to and speak with clients abroad" };
+const ENGLISH: PathPart = { roadmap: "english-for-work", why: "Write emails and proposals first, then speak with clients" };
 const AGENCY: PathPart = { roadmap: "running-agency", why: "Later: build a team and a business" };
 const SALES: PathPart = { roadmap: "sales-outreach", why: "Reach clients yourself instead of waiting" };
 const AI_WORK: PathPart = { roadmap: "ai-at-work", why: "Work faster and check what AI gives you" };

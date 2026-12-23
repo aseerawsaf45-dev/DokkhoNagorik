@@ -74,13 +74,17 @@ export function writeCoach(userId: string, s: CoachState) {
 }
 
 // ---- Private account save (cloud.ts) ----
-export type AiSlice = { coach: string | null; plan: string | null };
-export const exportAi = (userId: string): AiSlice => ({ coach: localStorage.getItem(coachKey(userId)), plan: localStorage.getItem(planKey(userId)) });
+/** Writing practice (src/lib/writing.ts) is saved here too: same private rules. */
+const writingKey = (userId: string) => `dn-writing-${userId}`;
+export type AiSlice = { coach: string | null; plan: string | null; writing?: string | null };
+export const exportAi = (userId: string): AiSlice => ({ coach: localStorage.getItem(coachKey(userId)), plan: localStorage.getItem(planKey(userId)), writing: localStorage.getItem(writingKey(userId)) });
 export function importAi(userId: string, s: AiSlice | null | undefined) {
   if (s?.coach) localStorage.setItem(coachKey(userId), s.coach);
   if (s?.plan) localStorage.setItem(planKey(userId), s.plan);
+  if (s?.writing) localStorage.setItem(writingKey(userId), s.writing);
 }
 export function removeAi(userId: string) {
   localStorage.removeItem(coachKey(userId));
   localStorage.removeItem(planKey(userId));
+  localStorage.removeItem(writingKey(userId));
 }

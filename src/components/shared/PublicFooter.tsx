@@ -10,6 +10,7 @@ const columns = [
       ["Skills", "/roadmaps"],
       ["Career coach", "/learner/coach"],
       ["Practice projects", "/learner/practice"],
+      ["Writing practice", "/learner/writing"],
     ],
   },
   {

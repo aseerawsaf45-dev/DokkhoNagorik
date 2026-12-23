@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   topicLevel,
   type RoadmapResource,
@@ -12,7 +12,9 @@ import {
   type TopicLevel,
   type TopicStatus,
 } from "@/lib/roadmaps";
+import Link from "next/link";
 import { topicSpeech } from "@/lib/speech";
+import { writingTasksFor } from "@/lib/writing";
 import { ListenButton } from "./ListenButton";
 import { ExplainTopic } from "./ExplainTopic";
 
@@ -193,6 +195,7 @@ function Resources({ items }: { items: RoadmapResource[] }) {
 
 export function TopicDrawer({ topic, roadmapSlug, section, status, onSetStatus, onSaveNote, onClose, onPrev, onNext }: TopicProps) {
   const level = topicLevel(topic);
+  const writing = writingTasksFor(topic.id);
   return (
     <DrawerShell eyebrow={section.title} onClose={onClose} onPrev={onPrev} onNext={onNext}>
       <h2 id="topic-title" className="font-display type-semicondensed text-[34px] leading-[1.05] font-semibold text-balance">
@@ -253,6 +256,23 @@ export function TopicDrawer({ topic, roadmapSlug, section, status, onSetStatus, 
       )}
 
       {topic.checks && topic.checks.length > 0 && <Checklist title="You're ready when you can" items={topic.checks} />}
+
+      {writing.length > 0 && (
+        <div className="mt-8">
+          <h3 className="text-[15px] font-semibold">Write it yourself</h3>
+          <p className="mt-1 text-[14px] text-ink-soft">Write a real message and AI shows you what to fix.</p>
+          <ul className="mt-3 space-y-2">
+            {writing.map((t) => (
+              <li key={t.id}>
+                <Link href={`/learner/writing?task=${t.id}`} className="flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-paddy-wash px-4 py-2.5 text-[15px] font-medium text-paddy-deep hover:ring-1 hover:ring-paddy/40">
+                  {t.title}
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {topic.resources && topic.resources.length > 0 && <Resources items={topic.resources} />}
 

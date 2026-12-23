@@ -10,11 +10,12 @@ export const englishForWorkRoadmap: PublicRoadmap = {
   audience:
     "For people who can read basic English but feel unsure writing emails, joining calls or talking to clients and employers in English.",
   summary:
-    "Everyday work grammar, vocabulary and listening, then emails, chat messages and short documents, then calls, meetings and interviews, ending with a client communication pack you can reuse.",
+    "Writing first: work grammar and vocabulary, then emails, proposals and client messages. After that come listening, calls, meetings and interviews, ending with a client communication pack you can reuse.",
   prerequisites:
     "Able to read simple English sentences; this roadmap starts from lower-intermediate level.",
   outcomes: [
     "Write clear, polite work emails and chat messages without long delays",
+    "Write a proposal letter with the work, time and price",
     "Understand spoken English on calls well enough to confirm details and ask questions",
     "Take part in a video meeting and give a short update",
     "Introduce yourself and your work confidently in an interview or client call",
@@ -32,7 +33,7 @@ export const englishForWorkRoadmap: PublicRoadmap = {
     {
       id: "ew-start",
       title: "Foundations",
-      summary: "Build the grammar, words and listening that work English depends on.",
+      summary: "Build the grammar and words that work English depends on.",
       topics: [
         {
           id: "ew-grammar",
@@ -80,29 +81,6 @@ export const englishForWorkRoadmap: PublicRoadmap = {
             { title: "BBC Learning English: The English We Speak", url: "https://www.bbc.co.uk/learningenglish/english/features/the-english-we-speak", kind: "Video" },
           ],
         },
-        {
-          id: "ew-listening",
-          title: "Listening practice",
-          summary:
-            "Regular listening to different accents and speeds. Most problems on client calls come from not catching details, not from speaking.",
-          duration: "8 hours",
-          level: "core",
-          concepts: [
-            "Listening for the main idea",
-            "Listening for details: numbers, dates, names",
-            "Different English accents",
-            "Shadowing",
-          ],
-          checks: [
-            "Listen to a six-minute programme and write down the main points",
-            "Catch numbers, dates and names correctly from a recording",
-            "Repeat a short recording at the same speed (shadowing)",
-          ],
-          resources: [
-            { title: "BBC Learning English: 6 Minute English", url: "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english", kind: "Video" },
-            { title: "BBC Learning English: Intermediate course", url: "https://www.bbc.co.uk/learningenglish/english/course/intermediate", kind: "Course" },
-          ],
-        },
       ],
       project: {
         title: "My work in 200 words",
@@ -113,8 +91,8 @@ export const englishForWorkRoadmap: PublicRoadmap = {
     },
     {
       id: "ew-writing",
-      title: "Writing at work",
-      summary: "Write the messages and documents you send every week.",
+      title: "Writing to clients and employers",
+      summary: "Learn formal writing before you speak: emails, proposals, client messages and letters.",
       topics: [
         {
           id: "ew-email",
@@ -136,6 +114,11 @@ export const englishForWorkRoadmap: PublicRoadmap = {
             "Decline a request politely and offer an alternative",
           ],
           resources: [
+            {
+              title: "Purdue OWL: Email etiquette",
+              url: "https://owl.purdue.edu/owl/general_writing/academic_writing/email_etiquette.html",
+              kind: "Article",
+            },
             {
               title: "Purdue OWL: Tone in business writing",
               url: "https://owl.purdue.edu/owl/subject_specific_writing/professional_technical_writing/tone_in_business_writing.html",
@@ -175,6 +158,54 @@ export const englishForWorkRoadmap: PublicRoadmap = {
           ],
         },
         {
+          id: "ew-proposals",
+          title: "Proposals and proposal letters",
+          summary:
+            "A proposal shows that you understood the client's need, how you will do the work, how long it takes and what it costs. A short one answers a job post; a full letter comes when the client is seriously interested.",
+          duration: "5 hours",
+          level: "core",
+          concepts: [
+            "Start with the client's need",
+            "What you will deliver, as a list",
+            "Time, price and payment",
+            "What isn't included",
+            "A clear next step",
+          ],
+          checks: [
+            "Answer a job post in under 170 words",
+            "Write a one-page proposal letter with work, time and price",
+            "Reply to a client who asks for a lower price",
+          ],
+          resources: [
+            { title: "UNC Writing Center: Business letters", url: "https://writingcenter.unc.edu/tips-and-tools/business-letters/", kind: "Article" },
+            { title: "GCFGlobal LearnFree: Business communication", url: "https://www.learnfree.org/series/business-communication", kind: "Course" },
+          ],
+        },
+        {
+          id: "ew-clients",
+          title: "Talking to clients in writing",
+          summary:
+            "The messages between yes and paid: asking for details, sending updates, admitting a delay, saying no to free extra work and calming an unhappy client. These messages keep a client's trust.",
+          duration: "5 hours",
+          level: "core",
+          concepts: [
+            "Questions before you start",
+            "Updates: done, next, needed",
+            "Bad news early, with a new date",
+            "Polite but firm limits",
+            "Asking for payment and a review",
+          ],
+          checks: [
+            "Turn an unclear request into numbered questions",
+            "Tell a client about a delay before the deadline",
+            "Decline unpaid extra work and offer a price",
+          ],
+          resources: [
+            { title: "Purdue OWL: Effective workplace writing", url: "https://owl.purdue.edu/owl/subject_specific_writing/professional_technical_writing/effective_workplace_writing/index.html", kind: "Article" },
+            { title: "GCFGlobal LearnFree: Communication skills", url: "https://www.learnfree.org/series/communication-skills", kind: "Course" },
+          ],
+        },
+        {
           id: "ew-docs",
           title: "Short documents in plain English",
           summary:
@@ -201,6 +232,28 @@ export const englishForWorkRoadmap: PublicRoadmap = {
             },
           ],
         },
+        {
+          id: "ew-letters",
+          title: "Cover letters",
+          summary:
+            "A one-page formal letter for a job: which post, why you fit, one piece of proof and when you can talk. It shows an employer your writing before they meet you.",
+          duration: "3 hours",
+          level: "core",
+          concepts: [
+            "Formal greeting and close",
+            "One skill with proof",
+            "Honest about experience",
+            "Matching the letter to the post",
+          ],
+          checks: [
+            "Write a cover letter for a real job post",
+            "Support one skill with an example from your own work",
+            "Change one letter to fit a second job",
+          ],
+          resources: [
+            { title: "Purdue OWL: Job search letters", url: "https://owl.purdue.edu/owl/job_search_writing/job_search_letters/index.html", kind: "Article" },
+          ],
+        },
       ],
       project: {
         title: "One day of work messages",
@@ -212,8 +265,31 @@ export const englishForWorkRoadmap: PublicRoadmap = {
     {
       id: "ew-speaking",
       title: "Speaking at work",
-      summary: "Join calls and meetings, and speak clearly about yourself and your work.",
+      summary: "Once your writing is steady, join calls and meetings and speak clearly about your work.",
       topics: [
+        {
+          id: "ew-listening",
+          title: "Listening practice",
+          summary:
+            "Regular listening to different accents and speeds. Most problems on client calls come from not catching details, not from speaking.",
+          duration: "8 hours",
+          level: "core",
+          concepts: [
+            "Listening for the main idea",
+            "Listening for details: numbers, dates, names",
+            "Different English accents",
+            "Shadowing",
+          ],
+          checks: [
+            "Listen to a six-minute programme and write down the main points",
+            "Catch numbers, dates and names correctly from a recording",
+            "Repeat a short recording at the same speed (shadowing)",
+          ],
+          resources: [
+            { title: "BBC Learning English: 6 Minute English", url: "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english", kind: "Video" },
+            { title: "BBC Learning English: Intermediate course", url: "https://www.bbc.co.uk/learningenglish/english/course/intermediate", kind: "Course" },
+          ],
+        },
         {
           id: "ew-calls",
           title: "Calls and video meetings",

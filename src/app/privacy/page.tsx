@@ -62,14 +62,15 @@ export default function PrivacyPolicyPage() {
                 </ul>
               </section>
 
-              <section id="identity-documents" className="space-y-3">
+              <section id="ai-features" className="space-y-3">
                 <h2 className={h2}>4. AI features</h2>
                 <p>
                   When you use the AI assistant or ask for AI career advice, what you type, or your survey answers
                   and top career matches, are sent to Google&apos;s Gemini API to write the reply. The career coach
-                  also sends your conversation with it and the notes it made about you. We don&apos;t add your account
-                  name or email. The coach chat is saved privately with your account, never on
-                  your public profile, and you can delete it on the coach page. Google processes this under its Gemini API terms. AI
+                  also sends your conversation with it and the notes it made about you. Writing practice sends the
+                  message you ask it to check, so leave out passwords and other people&apos;s private details. We don&apos;t add your account
+                  name or email. The coach chat and your writing are saved privately with your account, never on
+                  your public profile, and you can delete the chat on the coach page. Google processes this under its Gemini API terms. AI
                   replies can be wrong, so check anything important.
                 </p>
               </section>

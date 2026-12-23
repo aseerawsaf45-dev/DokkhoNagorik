@@ -15,7 +15,6 @@ import {
   BookOpen,
   FolderGit2,
   Briefcase,
-  Award,
   Target,
   Search,
   Wallet,
@@ -40,6 +39,7 @@ import {
   ThumbsUp,
   Sparkles,
   MessageCircle,
+  PenLine,
   type LucideIcon,
 } from "lucide-react";
 
@@ -86,6 +86,7 @@ const learnerNav: NavSection[] = [
     label: "Build proof",
     items: [
       { label: "Practice projects", href: "/learner/practice", icon: FolderGit2 },
+      { label: "Writing practice", href: "/learner/writing", icon: PenLine },
       { label: "Portfolio", href: "/learner/portfolio", icon: Briefcase },
       { label: "My CV", href: "/learner/cv", icon: FileText },
       { label: "Become an earner", href: "/learner/become-earner", icon: TrendingUp, highlight: true },
