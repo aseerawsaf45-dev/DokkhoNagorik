@@ -9,6 +9,8 @@ import { mockStore } from "@/lib/mockStore";
 import { fieldOf } from "@/lib/field";
 import { PAY_CHECKED, chosenCareerId, matchCareers, withCareer, type Career, type CareerMatch } from "@/lib/careers";
 import { ROADMAP_GROUPS } from "@/lib/roadmaps";
+import { pathOfCareer } from "@/lib/paths";
+import { PathStrip } from "@/components/careers/PathProgress";
 import { CareerAdvice } from "@/components/learner/CareerAdvice";
 
 const subscribeNoop = () => () => {};
@@ -106,6 +108,8 @@ export default function CareersPage() {
         with the source. Pick one to get your timeline.
       </p>
 
+      <PathStrip careerId={chosen} current={field.slug} />
+
       <CareerAdvice profile={profile} matches={matches} />
 
       <ol className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -161,6 +165,12 @@ export default function CareersPage() {
                 </p>
                 <PayFacts pay={m.career.pay} />
               </div>
+
+              {pathOfCareer(m.career.id) && (
+                <Link href={`/careers/${pathOfCareer(m.career.id)!.id}`} className="mt-4 w-fit text-[14px] font-semibold text-paddy underline underline-offset-4">
+                  See every skill this career needs
+                </Link>
+              )}
 
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
                 <p className="flex items-center gap-1.5 text-[13.5px] text-ink-muted">

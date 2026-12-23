@@ -23,15 +23,24 @@ import { gitGithubRoadmap } from "./git-github";
 import { aiAtWorkRoadmap } from "./ai-at-work";
 import { autocadDraftingRoadmap } from "./autocad-drafting";
 import { freelancingRoadmap } from "./freelancing";
+import { scriptingFilmingRoadmap } from "./scripting-filming";
+import { presentationDesignRoadmap } from "./presentation-design";
+import { salesOutreachRoadmap } from "./sales-outreach";
+import { projectManagementRoadmap } from "./project-management";
+import { softwareTestingRoadmap } from "./software-testing";
+import { aiAutomationRoadmap } from "./ai-automation";
+import { runningAgencyRoadmap } from "./running-agency";
 
 export const skillRoadmaps: PublicRoadmap[] = [
   videoEditingRoadmap,
+  scriptingFilmingRoadmap,
   motionGraphicsRoadmap,
   aiVideoRoadmap,
   mobilePhotographyRoadmap,
   photoEditingRoadmap,
   voiceOverRoadmap,
   graphicDesignRoadmap,
+  presentationDesignRoadmap,
   contentWritingRoadmap,
   translationSubtitlingRoadmap,
   englishForWorkRoadmap,
@@ -39,13 +48,18 @@ export const skillRoadmaps: PublicRoadmap[] = [
   socialMediaManagementRoadmap,
   seoRoadmap,
   ecommerceRoadmap,
+  salesOutreachRoadmap,
   spreadsheetsRoadmap,
   virtualAssistantRoadmap,
+  projectManagementRoadmap,
   webBasicsRoadmap,
   wordpressRoadmap,
   pythonBasicsRoadmap,
   gitGithubRoadmap,
+  softwareTestingRoadmap,
   aiAtWorkRoadmap,
+  aiAutomationRoadmap,
   autocadDraftingRoadmap,
   freelancingRoadmap,
+  runningAgencyRoadmap,
 ];

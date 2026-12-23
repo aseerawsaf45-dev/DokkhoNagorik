@@ -198,6 +198,27 @@ export const CAREERS: Career[] = [
     why: "Architecture, construction and engineering firms need people who can draw and update plans accurately.",
     pay: { sources: [] },
     interests: ["Engineering Drawing (CAD)", "Engineering and Technical Skills"] },
+  // Careers without a reliable public pay figure yet: the page says so instead of guessing.
+  { id: "presentation-designer", title: "Presentation designer", bn: "প্রেজেন্টেশন ডিজাইনার", roadmap: "presentation-design", alsoLearn: ["graphic-design"], category: "Design", kind: "freelance",
+    why: "Companies, founders and trainers pay to turn crowded documents into slides people follow.",
+    pay: { sources: [] },
+    interests: ["Graphic Design"] },
+  { id: "lead-specialist", title: "Sales and lead generation specialist", bn: "সেলস ও লিড জেনারেশন স্পেশালিস্ট", roadmap: "sales-outreach", alsoLearn: ["english-for-work", "spreadsheets"], category: "Marketing and sales", kind: "freelance",
+    why: "Companies need people who find the right customers and start honest conversations.",
+    pay: { sources: [] },
+    interests: ["Digital Marketing", "Business and Entrepreneurship"] },
+  { id: "project-coordinator", title: "Digital project coordinator", bn: "ডিজিটাল প্রজেক্ট কোঅর্ডিনেটর", roadmap: "project-management", alsoLearn: ["virtual-assistant", "spreadsheets"], category: "Office and admin", kind: "job",
+    why: "Websites, campaigns and content teams need someone who keeps work, people and clients on track.",
+    pay: { sources: [] },
+    interests: ["Business and Entrepreneurship"] },
+  { id: "qa-tester", title: "Software tester (QA)", bn: "সফটওয়্যার টেস্টার", roadmap: "software-testing", alsoLearn: ["web-basics", "git-github"], category: "Web and software", kind: "job",
+    why: "A way into software teams for careful people: find problems by hand first, then automate the checks.",
+    pay: { sources: [] },
+    interests: ["Programming", "Engineering and Technical Skills"] },
+  { id: "automation-specialist", title: "AI automation specialist", bn: "এআই অটোমেশন স্পেশালিস্ট", roadmap: "ai-automation", alsoLearn: ["spreadsheets", "ai-at-work"], category: "Data and AI", kind: "freelance",
+    why: "Small businesses copy orders, messages and reports by hand. You connect their apps and add AI where it is safe.",
+    pay: { sources: [] },
+    interests: ["AI Tools", "Programming"] },
 ];
 
 export function getCareer(id: string | undefined): Career | undefined {
@@ -280,7 +301,7 @@ export function matchCareers(profile: LearnerProfile, fieldSlug: string): Career
     const weeks = roadmap ? buildTimeline(roadmap.sections, perWeek).totalWeeks : 0;
     if (weeks > 0 && weeks <= 26) {
       score += 5;
-      reasons.push(`Ready for paid work in about ${Math.max(1, Math.round(weeks / 4.3))} months at your pace`);
+      reasons.push(`Its main skill takes about ${Math.max(1, Math.round(weeks / 4.3))} month${Math.round(weeks / 4.3) > 1 ? "s" : ""} at your pace`);
     }
 
     return { career, score: Math.min(98, score), reasons, weeks, hours };

@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { PathStrip } from "@/components/careers/PathProgress";
+import { chosenCareerId } from "@/lib/careers";
 import Link from "next/link";
 import { Pause, Play } from "lucide-react";
 import { useApp } from "@/context/AppContext";
@@ -122,6 +124,8 @@ export default function MyRoadmapPage() {
         </div>
       </div>
 
+      <PathStrip careerId={chosenCareerId(mockStore.getLearnerProfile(currentUser.id))} current="" />
+
       <div className="mt-8 rounded-2xl bg-white px-5 py-4 ring-1 ring-line">
         <RoadmapProgress total={total} statuses={shownStatuses} />
       </div>
@@ -167,6 +171,7 @@ function FieldRoadmap({ userId }: { userId: string }) {
           Browse other roadmaps
         </Link>
       </p>
+      <PathStrip careerId={chosenCareerId(profile)} current={roadmap.slug} />
       <div className="mt-8">
         {roadmap.software && roadmap.software.length > 0 && <SoftwareLadder software={roadmap.software} />}
         <PublicRoadmapView roadmap={roadmap} />

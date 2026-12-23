@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { CAREER_PATHS } from "@/lib/paths";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
@@ -38,6 +39,8 @@ async function RoadmapContent({ params }: { params: Promise<{ slug: string }> })
   const roadmap = getPublicRoadmap(slug);
   if (!roadmap) notFound();
   const related = relatedRoadmaps(roadmap);
+  // The careers built on this skill; for skills every career needs, only the first few.
+  const inPaths = CAREER_PATHS.filter((p) => p.craft.some((x) => x.roadmap === slug)).slice(0, 5);
 
   return (
     <>
@@ -121,6 +124,21 @@ async function RoadmapContent({ params }: { params: Promise<{ slug: string }> })
 
         {roadmap.software && roadmap.software.length > 0 && <SoftwareLadder software={roadmap.software} />}
 
+        {inPaths.length > 0 && (
+          <p className="mb-8 text-[15px] leading-relaxed text-ink-soft">
+            Learn this on its own, or as part of a career:{" "}
+            {inPaths.map((p, i) => (
+              <span key={p.id}>
+                {i > 0 && ", "}
+                <Link href={`/careers/${p.id}`} className="font-semibold text-paddy underline underline-offset-4">
+                  {p.title}
+                </Link>
+              </span>
+            ))}
+            .
+          </p>
+        )}
+
         <PublicRoadmapView roadmap={roadmap} />
 
         {related.length > 0 && (
@@ -133,7 +151,7 @@ async function RoadmapContent({ params }: { params: Promise<{ slug: string }> })
                     href={`/roadmaps/${r.slug}`}
                     className="group flex h-full flex-col rounded-[18px] bg-white/80 p-5 ring-1 ring-ink/10 hover:bg-white hover:ring-paddy/40"
                   >
-                    <span className="text-[12.5px] text-ink-muted">{r.kind === "skill" ? "Skill roadmap" : "Career roadmap"}</span>
+                    <span className="text-[12.5px] text-ink-muted">{r.kind === "skill" ? "Skill" : "In-depth skill"}</span>
                     <span className="mt-1 text-[17px] font-semibold group-hover:text-paddy">{r.title}</span>
                     <span className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-ink-soft">{r.summary}</span>
                   </Link>

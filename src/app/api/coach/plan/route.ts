@@ -98,6 +98,9 @@ Write every field in the language given as "language" (if Bangla: natural Bangla
 If the roadmap runs past the learner's own deadline, say so plainly in the summary and what they can already do by that date.
 Use only the stages, topics and projects given; the weeks are fixed by the platform. Only list strengths and limits the learner stated themselves. If they named no strength or ability, return an empty strengths list: being a student, or owning a device, is not a strength. The example message must say they are learning or new to this (in Bangla "শিখছি" or "নতুন", never "হিসেবে কাজ করছি" for the new career), and must not claim a job title or experience they don't have. The proof for each checkpoint must be in the learner's own control, such as finished work, never winning a client or a job. The platform offers roadmaps of free resources, AI practice quizzes, practice briefs, a portfolio and a CV builder.`;
 
+/** Does an example message admit the sender is still learning or new? */
+const saysLearning = (t: unknown) => /\b(learning|student|new to|practi[cs]ing|starting out|beginner)\b|শিখছি|শিখতে|নতুন|শিক্ষার্থী/i.test(str(t, 2000));
+
 export async function POST(req: Request) {
   if (limited(req)) return json(429, { status: "busy", message: "You've made several plans in a short time. Try again in a few minutes." });
   let body: { messages?: unknown; facts?: unknown };
@@ -175,7 +178,7 @@ export async function POST(req: Request) {
       },
       write(marks.map((m) => m.id), stages.map((s) => s.id)),
       12288,
-      (v) => marks.every((m) => arr(v.checkpoints).some((x) => x.id === m.id)) && stages.every((s) => arr(v.stageNotes).some((x) => x.id === s.id && x.note))
+      (v) => marks.every((m) => arr(v.checkpoints).some((x) => x.id === m.id)) && stages.every((s) => arr(v.stageNotes).some((x) => x.id === s.id && x.note)) && saysLearning((v.exampleMessage as Record<string, unknown> | undefined)?.text)
     );
 
     const project = (w.exampleProject ?? {}) as Record<string, unknown>;
@@ -210,7 +213,8 @@ export async function POST(req: Request) {
       firstWeek: strs(w.firstWeek, 4, 300),
       exampleDay: arr(w.exampleDay).map((x) => ({ time: str(x.time, 40), task: str(x.task, 300) })).filter((x) => x.time && x.task).slice(0, 6),
       exampleProject: { title: str(project.title, 150), brief: str(project.brief, 700), steps: strs(project.steps, 6, 300) },
-      exampleMessage: { to: str(message.to, 120), text: str(message.text, 900) },
+      // A message that hides the learner is new is left out rather than shown.
+      exampleMessage: { to: str(message.to, 120), text: choice.level === "built" || saysLearning(message.text) ? str(message.text, 900) : "" },
     };
     if (!plan.summary || !plan.checkpoints.length) throw new Error("Empty plan");
     return json(200, { status: "ok", plan });

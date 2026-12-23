@@ -4,16 +4,15 @@ import Link from "next/link";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import { RoadmapCardProgress } from "@/components/roadmap/PublicRoadmapView";
-import { ROADMAP_GROUPS, countTopics, publicRoadmaps, studyHours, weeksAt } from "@/lib/roadmaps";
+import { ROADMAP_GROUPS, countTopics, publicRoadmaps, studyHours } from "@/lib/roadmaps";
 
 export const metadata: Metadata = {
-  title: "Roadmaps",
+  title: "Skills",
   description:
-    "Free, step-by-step roadmaps: career paths for web, design and data, plus skill roadmaps for video, motion graphics, photography, voice-over, design, writing, marketing, office work, CAD and AI tools.",
+    "Learn one digital skill at a time with a free, step-by-step roadmap: web, data, AI, video, motion graphics, photography, voice-over, design, writing, marketing, office work, CAD and AI tools.",
 };
 
-const roles = publicRoadmaps.filter((r) => (r.kind ?? "role") === "role");
-const skills = publicRoadmaps.filter((r) => r.kind === "skill");
+const skills = publicRoadmaps;
 const groups = ROADMAP_GROUPS.filter((g) => skills.some((r) => r.group === g));
 
 export default function RoadmapsIndexPage() {
@@ -24,83 +23,34 @@ export default function RoadmapsIndexPage() {
         <div className="max-w-[760px]">
           <h1 className="font-display type-condensed text-[clamp(52px,8vw,104px)] leading-[0.9] font-semibold tracking-[-0.01em]">
             <span className="mask-line">
-              <span style={{ "--i": 0 } as CSSProperties}>Know what to learn</span>
+              <span style={{ "--i": 0 } as CSSProperties}>Learn one skill,</span>
             </span>
             <span className="mask-line">
-              <span style={{ "--i": 1 } as CSSProperties}>and in what order</span>
+              <span style={{ "--i": 1 } as CSSProperties}>step by step</span>
             </span>
           </h1>
           <p data-reveal style={{ "--i": 3 } as CSSProperties} className="mt-7 text-[19px] leading-[1.6] text-ink-soft max-w-[58ch] text-pretty">
-            Career roadmaps take you from zero to job-ready in one field. Skill roadmaps are shorter: one skill
-            you can add to any path. Every topic links to free material, you mark topics done as you go, and
-            stages end with a project for your portfolio.
+            Pick one useful skill and finish it. Every topic links to free material, you mark topics done as you
+            go, and stages end with a project for your portfolio. If you choose a career later, the skills you
+            finished already count.
           </p>
-          <nav aria-label="Roadmap types" className="mt-8 flex flex-wrap gap-2 text-[14.5px] font-medium">
-            <a href="#careers" className="rounded-full bg-ink px-4 py-2 text-field">
-              Career roadmaps <span className="tabular-nums opacity-70">{roles.length}</span>
-            </a>
-            <a href="#skills" className="rounded-full bg-white/70 px-4 py-2 text-ink ring-1 ring-inset ring-ink/10 hover:bg-white">
-              Skill roadmaps <span className="tabular-nums text-ink-muted">{skills.length}</span>
-            </a>
+          <nav aria-label="Other ways to start" className="mt-8 flex flex-wrap gap-2 text-[14.5px] font-medium">
+            <Link href="/careers" className="rounded-full bg-ink px-4 py-2 text-field">
+              Want a full career instead?
+            </Link>
             <Link href="/register?role=learner" className="rounded-full px-4 py-2 text-paddy hover:underline underline-offset-4">
               Not sure? Take the 3-minute survey
             </Link>
           </nav>
         </div>
 
-        <h2 id="careers" className="mt-16 scroll-mt-28 font-display type-semicondensed text-[28px] font-semibold">
-          Career roadmaps
-        </h2>
-        <ul className="mt-6 grid grid-cols-1 gap-4">
-          {roles.map((r, n) => {
-            const total = countTopics(r.sections);
-            const hours = studyHours(r.sections);
-            return (
-              <li key={r.slug} data-reveal style={{ "--i": n } as CSSProperties} className="glass-strong rounded-[28px]">
-                <Link
-                  href={`/roadmaps/${r.slug}`}
-                  className="relative z-[2] group grid grid-cols-12 gap-x-6 gap-y-3 p-7 sm:p-9 items-baseline rounded-[28px] transition-colors hover:bg-white/30"
-                >
-                  <div className="col-span-12 lg:col-span-5">
-                    <p lang="bn" className="font-display text-[17px] text-paddy">
-                      {r.bangla}
-                    </p>
-                    <h2 className="font-display type-semicondensed text-[clamp(30px,3.4vw,44px)] leading-[1.02] font-semibold mt-1 group-hover:text-paddy transition-colors">
-                      {r.title}
-                    </h2>
-                  </div>
-                  <p className="col-span-12 lg:col-span-4 text-[16px] leading-relaxed text-ink-soft">{r.summary}</p>
-                  <dl className="col-span-12 lg:col-span-3 grid grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-1.5 text-[14.5px]">
-                    <div className="flex gap-1.5">
-                      <dt className="sr-only">Length</dt>
-                      <dd className="text-ink-soft tabular-nums">
-                          {hours} hours of study, about {weeksAt(hours)} weeks at 10 hours a week
-                        </dd>
-                    </div>
-                    <div className="flex gap-1.5">
-                      <dt className="sr-only">Your progress</dt>
-                      <dd>
-                        <RoadmapCardProgress slug={r.slug} total={total} />
-                      </dd>
-                    </div>
-                    <div className="flex gap-1.5">
-                      <dt className="sr-only">Final step</dt>
-                      <dd className="text-ink-soft">Each stage ends with a practice project</dd>
-                    </div>
-                  </dl>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-
         {skills.length > 0 && (
           <>
-            <h2 id="skills" className="mt-20 scroll-mt-28 font-display type-semicondensed text-[28px] font-semibold">
-              Skill roadmaps
+            <h2 id="skills" className="mt-16 scroll-mt-28 font-display type-semicondensed text-[28px] font-semibold">
+              {skills.length} skills
             </h2>
             <p className="mt-2 max-w-[60ch] text-[16px] text-ink-soft">
-              Short paths, a few weeks each. Good next to a career roadmap, or on their own for freelance work.
+              Most take a few weeks. Frontend, backend, data and UI/UX go deeper and take months.
             </p>
             {groups.map((g) => (
               <section key={g} className="mt-10">
