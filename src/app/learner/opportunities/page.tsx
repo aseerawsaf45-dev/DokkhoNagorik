@@ -37,7 +37,7 @@ function RoadmapCard({ r, label }: { r: PublicRoadmap; label?: string }) {
       className="group flex flex-col rounded-[18px] bg-white p-5 ring-1 ring-ink/10 transition-shadow hover:shadow-[0_12px_30px_-12px_rgb(18_38_30/0.3)]"
     >
       <span className="flex items-center justify-between gap-2 text-[12.5px] text-ink-muted">
-        <span>{label ?? (r.kind === "skill" ? "Skill roadmap" : "Career roadmap")}</span>
+        <span>{label ?? (r.kind === "skill" ? "Skill" : "In-depth skill")}</span>
         <span lang="bn" className="font-display text-paddy">
           {r.bangla}
         </span>
@@ -137,7 +137,7 @@ export default function OpportunitiesPage() {
       )}
 
       {o.moreRoles.length > 0 && (
-        <Section icon={Map} title="Other career roadmaps you might like">
+        <Section icon={Map} title="Other in-depth skills you might like">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {o.moreRoles.map((r) => (
               <RoadmapCard key={r.slug} r={r} />

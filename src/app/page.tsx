@@ -172,10 +172,10 @@ export default function LandingPage() {
                   Start learning free
                 </Link>
                 <Link
-                  href="/roadmaps"
+                  href="/careers"
                   className="glass glass-button inline-flex h-[52px] items-center rounded-full px-7 text-[16px] font-semibold text-ink"
                 >
-                  <span className="relative z-[2]">Explore roadmaps</span>
+                  <span className="relative z-[2]">Career or skill?</span>
                 </Link>
               </div>
             </div>
@@ -233,7 +233,7 @@ export default function LandingPage() {
                 title="Top skills to learn now"
                 lede="Picked for what Bangladeshi businesses and online clients hire for. Each one has a free, step-by-step roadmap."
               />
-              <Link href="/explore-skills" className="inline-flex items-center gap-1.5 text-[16px] font-semibold text-paddy hover:text-paddy-deep">
+              <Link href="/roadmaps" className="inline-flex items-center gap-1.5 text-[16px] font-semibold text-paddy hover:text-paddy-deep">
                 All skills <ArrowUpRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>
@@ -539,10 +539,10 @@ export default function LandingPage() {
                     Start learning free
                   </Link>
                   <Link
-                    href="/roadmaps"
+                    href="/careers"
                     className="glass-dark glass-button inline-flex h-[52px] items-center rounded-full px-6 text-[16px] font-semibold text-white"
                   >
-                    <span className="relative z-[2]">See roadmaps</span>
+                    <span className="relative z-[2]">See careers</span>
                   </Link>
                 </div>
               </div>

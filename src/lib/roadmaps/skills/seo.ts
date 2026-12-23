@@ -128,6 +128,12 @@ export const seoRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "What do people search for?",
+        brief: "Choose a local service, such as laptop repair in your town, and find out what people type and what they want.",
+        deliverables: ["List of 20 searches grouped by purpose", "Notes on the first page of results for three of them", "One helpful page, outlined"],
+        duration: "1 week",
+      },
     },
     {
       id: "seo-site",

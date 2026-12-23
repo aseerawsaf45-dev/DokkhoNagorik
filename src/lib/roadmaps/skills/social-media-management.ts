@@ -57,7 +57,7 @@ export const socialMediaManagementRoadmap: PublicRoadmap = {
           ],
           resources: [
             { title: "Meta Blueprint (free courses)", url: "https://www.facebookblueprint.com/", kind: "Course" },
-            { title: "TikTok for Business: Learning Center", url: "https://www.tiktok.com/business/en/learning-center", kind: "Course" },
+            { title: "TikTok for Business: Resource Center", url: "https://ads.tiktok.com/resources/", kind: "Article" },
             { title: "YouTube for Creators", url: "https://www.youtube.com/creators/", kind: "Article" },
           ],
         },
@@ -159,6 +159,12 @@ export const socialMediaManagementRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Two-week content pack",
+        brief: "Create two weeks of content for a practice bookshop page.",
+        deliverables: ["Calendar with ten post ideas", "Four finished posts with captions", "One short vertical video or storyboard"],
+        duration: "1 week",
+      },
     },
     {
       id: "smm-run",

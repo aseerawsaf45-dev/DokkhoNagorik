@@ -104,6 +104,12 @@ export const englishForWorkRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "My work in 200 words",
+        brief: "Write and record a short description of your work or studies using words from your field.",
+        deliverables: ["200-word text, corrected", "List of 20 field words with meanings", "Two-minute recording"],
+        duration: "1 week",
+      },
     },
     {
       id: "ew-writing",
@@ -196,6 +202,12 @@ export const englishForWorkRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "One day of work messages",
+        brief: "Write the messages for one practice workday: a request, a late-delivery apology, a quick chat update and a short report.",
+        deliverables: ["Two emails and two chat messages", "One-page report", "Second drafts with your corrections"],
+        duration: "1 week",
+      },
     },
     {
       id: "ew-speaking",

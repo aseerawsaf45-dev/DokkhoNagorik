@@ -219,7 +219,7 @@ export function TopicDrawer({ topic, roadmapSlug, section, status, onSetStatus, 
               type="button"
               aria-pressed={active}
               onClick={() => onSetStatus(o.value)}
-              className={`press h-10 rounded-full text-[13.5px] font-semibold cursor-pointer ${
+              className={`press h-10 rounded-full whitespace-nowrap text-[12px] sm:text-[13.5px] font-semibold cursor-pointer ${
                 active
                   ? o.value === "done"
                     ? "bg-paddy text-white"

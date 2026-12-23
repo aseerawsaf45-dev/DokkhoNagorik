@@ -114,6 +114,12 @@ export const graphicDesignRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Redesign a shop notice",
+        brief: "Find a crowded printed notice near you and redesign it with clear order, two fonts and three colours.",
+        deliverables: ["Photo of the original without personal details", "Your redesign in Bangla", "Short note on what people see first, second and third"],
+        duration: "1 week",
+      },
     },
     {
       id: "gd-make",
@@ -218,6 +224,12 @@ export const graphicDesignRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "One poster, three tools",
+        brief: "Make a small event poster: edit the photo in GIMP, draw one icon in Inkscape and lay it out in Canva or Inkscape.",
+        deliverables: ["Poster for print and for Facebook", "Vector icon file", "Note on which tool suited each step"],
+        duration: "1 week",
+      },
     },
     {
       id: "gd-client",

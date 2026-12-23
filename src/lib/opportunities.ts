@@ -6,7 +6,7 @@ import { fieldOf } from "@/lib/field";
 
 /** Kinds of learning opportunity we can show. Every one maps to something that exists on the site. */
 export const WANTS = [
-  { value: "skills", label: "Short skill roadmaps", hint: "Add skills like design, marketing or Excel next to your main path" },
+  { value: "skills", label: "Short skills", hint: "Add skills like design, marketing or Excel next to your main path" },
   { value: "bangla", label: "Lessons in Bangla", hint: "Show Bangla-language courses first where there are good ones" },
   { value: "certificates", label: "Certificates", hint: "Pass our skill checks and exams for a certificate anyone can verify" },
   { value: "projects", label: "Practice projects", hint: "Briefs to build real work for your portfolio" },

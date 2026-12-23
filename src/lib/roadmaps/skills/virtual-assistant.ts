@@ -252,8 +252,8 @@ export const virtualAssistantRoadmap: PublicRoadmap = {
           resources: [
             { title: "Google Sheets function list", url: "https://support.google.com/docs/table/25273", kind: "Docs" },
             {
-              title: "Microsoft Support: Excel video training",
-              url: "https://support.microsoft.com/en-us/office/excel-video-training-9bc05390-e94c-46af-a5b3-d7c22f6990bb",
+              title: "GCFGlobal LearnFree: Excel foundations",
+              url: "https://www.learnfree.org/series/excel-foundations",
               kind: "Video",
             },
           ],

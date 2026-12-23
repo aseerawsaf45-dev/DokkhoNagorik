@@ -157,6 +157,12 @@ export const mobilePhotographyRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "One object, ten photos",
+        brief: "Photograph one object from home in ten ways, changing only light, angle and framing.",
+        deliverables: ["Ten photos in one album", "Your best two, with reasons", "Note on the light in each photo"],
+        duration: "1 week",
+      },
     },
     {
       id: "mp-shoots",
@@ -183,7 +189,6 @@ export const mobilePhotographyRoadmap: PublicRoadmap = {
             "Show size and texture with a detail shot and a scale shot",
           ],
           resources: [
-            { title: "Canva Learn: Product photography", url: "https://www.canva.com/learn/product-photography/", kind: "Article" },
             { title: "Shopify: Ecommerce photography guide", url: "https://www.shopify.com/blog/product-photography", kind: "Article" },
           ],
         },

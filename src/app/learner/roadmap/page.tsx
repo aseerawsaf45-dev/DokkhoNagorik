@@ -119,7 +119,7 @@ export default function MyRoadmapPage() {
             href="/roadmaps"
             className="inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold text-paddy hover:bg-paddy-wash"
           >
-            Browse other roadmaps
+            Browse other skills
           </Link>
         </div>
       </div>
@@ -168,7 +168,7 @@ function FieldRoadmap({ userId }: { userId: string }) {
           </Link>
         )}
         <Link href="/roadmaps" className="font-semibold text-paddy underline underline-offset-4">
-          Browse other roadmaps
+          Browse other skills
         </Link>
       </p>
       <PathStrip careerId={chosenCareerId(profile)} current={roadmap.slug} />

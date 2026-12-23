@@ -114,6 +114,12 @@ export const aiAtWorkRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Catch the AI being wrong",
+        brief: "Ask an AI assistant ten questions about a subject you know well and check each answer.",
+        deliverables: ["Table of answers: right, partly right or wrong", "Source you used to check each one", "Your own five rules for using AI"],
+        duration: "1 week",
+      },
     },
     {
       id: "aw-prompting",
@@ -199,6 +205,12 @@ export const aiAtWorkRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Improve one prompt",
+        brief: "Take a real task, such as writing a notice, and improve the prompt over four tries.",
+        deliverables: ["All four prompts and answers", "What changed each time", "Final text, checked and corrected by you"],
+        duration: "1 week",
+      },
     },
     {
       id: "aw-workflow",

@@ -25,8 +25,11 @@ export default function NotFound() {
           <Link href="/" className="press inline-flex h-12 items-center rounded-full bg-paddy px-6 text-[15px] font-semibold text-white hover:bg-paddy-deep">
             Home
           </Link>
+          <Link href="/careers" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-semibold ring-1 ring-inset ring-ink/15 hover:ring-paddy">
+            Careers
+          </Link>
           <Link href="/roadmaps" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-semibold ring-1 ring-inset ring-ink/15 hover:ring-paddy">
-            Roadmaps
+            Skills
           </Link>
           <Link href="/showcase" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-semibold ring-1 ring-inset ring-ink/15 hover:ring-paddy">
             Showcase

@@ -160,6 +160,12 @@ export const photoEditingRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Rescue five dull photos",
+        brief: "Take five of your own photos that are too dark, too bright or the wrong colour, and correct them without losing the originals.",
+        deliverables: ["Five before and after pairs", "Editable files with separate layers", "List of the changes for each photo"],
+        duration: "1 week",
+      },
     },
     {
       id: "pe-shop",

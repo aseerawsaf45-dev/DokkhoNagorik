@@ -132,6 +132,12 @@ export const ecommerceRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Open a practice shop",
+        brief: "Prepare a small Facebook shop for one product you could really make or buy. Don't take orders yet.",
+        deliverables: ["Cost and price sheet", "Five honest product photos", "Three complete product listings"],
+        duration: "1 week",
+      },
     },
     {
       id: "ec-orders",

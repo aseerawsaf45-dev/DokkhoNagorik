@@ -108,6 +108,12 @@ export const pythonBasicsRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Mobile recharge calculator",
+        brief: "Write a small program that asks for amounts, adds them up and warns when a budget is passed.",
+        deliverables: ["Working script", "Three test runs with different inputs", "Comment above each part saying what it does"],
+        duration: "1 week",
+      },
     },
     {
       id: "py-blocks",
@@ -187,6 +193,12 @@ export const pythonBasicsRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Phone book in the terminal",
+        brief: "Build a small contact book that can add, find and list sample contacts, and doesn't crash on wrong input.",
+        deliverables: ["Script split into functions", "Clear messages for wrong input", "Note on one bug you found and fixed"],
+        duration: "1 week",
+      },
     },
     {
       id: "py-scripts",

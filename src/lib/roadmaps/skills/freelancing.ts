@@ -105,6 +105,12 @@ export const freelancingRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Your first service page",
+        brief: "Turn one skill you have into a clear service, and prepare the profile a client would read.",
+        deliverables: ["Service with what's included and what isn't", "Profile text, honest about your experience", "Three practice samples, labelled as practice"],
+        duration: "1 week",
+      },
     },
     {
       id: "fl-work",
@@ -218,6 +224,12 @@ export const freelancingRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Answer a practice job post",
+        brief: "Find a public job post that fits you and prepare a full reply without sending it.",
+        deliverables: ["Proposal under 200 words", "Price with your hours and costs", "One-page scope with milestones"],
+        duration: "1 week",
+      },
     },
     {
       id: "fl-business",

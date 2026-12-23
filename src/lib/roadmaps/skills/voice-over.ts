@@ -61,7 +61,7 @@ export const voiceOverRoadmap: PublicRoadmap = {
             "Plan recording around noisy times such as traffic or call to prayer",
           ],
           resources: [
-            { title: "Shure: How to record vocals at home", url: "https://www.shure.com/en-US/insights/how-to-record-vocals-at-home", kind: "Article" },
+            { title: "Audacity Manual: Your first recording", url: "https://manual.audacityteam.org/man/tutorial_your_first_recording.html", kind: "Docs" },
             { title: "Transom: Tools and techniques for audio storytelling", url: "https://transom.org/tools/", kind: "Article" },
           ],
         },
@@ -90,7 +90,7 @@ export const voiceOverRoadmap: PublicRoadmap = {
               url: "https://support.audacityteam.org/basics/recording-your-voice-and-microphone",
               kind: "Docs",
             },
-            { title: "Shure: How to record vocals at home", url: "https://www.shure.com/en-US/insights/how-to-record-vocals-at-home", kind: "Article" },
+            { title: "Audacity Manual: Your first recording", url: "https://manual.audacityteam.org/man/tutorial_your_first_recording.html", kind: "Docs" },
           ],
         },
         {
@@ -117,6 +117,12 @@ export const voiceOverRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Find your best recording spot",
+        brief: "Record the same 20-second script in three places at home and compare the sound.",
+        deliverables: ["Three labelled recordings", "Your chosen spot, with reasons", "Final clean take in the right file format"],
+        duration: "1 week",
+      },
     },
     {
       id: "vo-voice",
@@ -359,7 +365,7 @@ export const voiceOverRoadmap: PublicRoadmap = {
           resources: [
             { title: "Descript Help Center", url: "https://help.descript.com/hc/en-us", kind: "Docs" },
             { title: "Reaper video tutorials", url: "https://www.reaper.fm/videos.php", kind: "Video" },
-            { title: "Spotify for Creators: Audio file guidelines", url: "https://support.spotify.com/us/creators/article/audio-file-guidelines/", kind: "Docs" },
+            { title: "Apple Podcasts: Audio requirements", url: "https://podcasters.apple.com/support/893-audio-requirements", kind: "Docs" },
           ],
         },
         {

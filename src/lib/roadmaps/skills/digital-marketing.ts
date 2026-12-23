@@ -105,6 +105,12 @@ export const digitalMarketingRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Marketing plan for a pickle seller",
+        brief: "Plan one month of marketing for a practice home pickle business with almost no budget.",
+        deliverables: ["One-paragraph customer description", "Two chosen channels, with reasons", "Four-week content calendar"],
+        duration: "1 week",
+      },
     },
     {
       id: "dm-channels-section",
@@ -219,6 +225,12 @@ export const digitalMarketingRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Set up a practice launch",
+        brief: "Prepare everything a practice shop needs to go live. Build drafts only: publish nothing and spend no money.",
+        deliverables: ["Page description and three posts", "Search and Google profile text", "Ad plan with audience, budget and stop rule"],
+        duration: "1 week",
+      },
     },
     {
       id: "dm-measure",

@@ -116,6 +116,12 @@ export const gitGithubRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Track your own notes",
+        brief: "Keep a folder of study notes in Git for a week and commit every change with a clear message.",
+        deliverables: ["At least eight commits", "A readable history", "Note on one change you looked up with diff"],
+        duration: "1 week",
+      },
     },
     {
       id: "gh-branching",
@@ -200,6 +206,12 @@ export const gitGithubRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Make a conflict, then fix it",
+        brief: "Change the same line on two branches on purpose, merge them and solve the conflict.",
+        deliverables: ["Repository with both branches merged", "Screenshot of the conflict", "Steps you used to fix it"],
+        duration: "1 week",
+      },
     },
     {
       id: "gh-github",

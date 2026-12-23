@@ -6,8 +6,9 @@ const columns = [
   {
     title: "Learn",
     links: [
+      ["Careers", "/careers"],
+      ["Skills", "/roadmaps"],
       ["Skill check", "/learner/assessment"],
-      ["Roadmaps", "/roadmaps"],
       ["My roadmap", "/learner/roadmap"],
       ["Practice briefs", "/learner/practice"],
       ["Portfolio", "/learner/portfolio"],

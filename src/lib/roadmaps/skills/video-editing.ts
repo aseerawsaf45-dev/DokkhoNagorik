@@ -120,6 +120,12 @@ export const videoEditingRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Tea stall morning, 45 seconds",
+        brief: "Film ten short clips of an everyday place, such as a tea stall or your kitchen, with permission. Cut them into a 45-second video that makes sense without words.",
+        deliverables: ["45-second video with at least eight cuts", "Clean background sound or music you may use", "Notes on two cuts you changed and why"],
+        duration: "1 week",
+      },
     },
     {
       id: "ve-polish",
@@ -207,6 +213,12 @@ export const videoEditingRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Finish a rough cut",
+        brief: "Take your first video and make it ready to publish: even colour, readable Bangla captions and the right export settings.",
+        deliverables: ["Before and after of the same three shots", "Captioned video, checked on a phone", "Vertical and horizontal exports"],
+        duration: "1 week",
+      },
     },
     {
       id: "ve-client",

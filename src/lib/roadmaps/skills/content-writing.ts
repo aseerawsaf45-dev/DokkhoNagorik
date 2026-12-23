@@ -107,6 +107,12 @@ export const contentWritingRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Make a hard notice easy",
+        brief: "Rewrite a long official notice so a 14-year-old can follow it, without changing its meaning.",
+        deliverables: ["Original and rewritten text", "List of sentences you split or removed", "Feedback from one reader"],
+        duration: "1 week",
+      },
     },
     {
       id: "cw-web-section",
@@ -217,6 +223,12 @@ export const contentWritingRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Web page for a home tutor",
+        brief: "Write a one-page website text for a practice home tutor: headline, services, questions and a clear next step.",
+        deliverables: ["Page text with headings", "Page title and search description", "Three product or service captions"],
+        duration: "1 week",
+      },
     },
     {
       id: "cw-client",

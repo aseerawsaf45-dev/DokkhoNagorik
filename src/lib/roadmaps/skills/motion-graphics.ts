@@ -124,6 +124,12 @@ export const motionGraphicsRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Animated Bangla greeting",
+        brief: "Make a 10-second animated text greeting for Pohela Boishakh or another occasion, using easing rather than straight movement.",
+        deliverables: ["10-second animation", "A second version with different timing", "Short note on which timing works better"],
+        duration: "1 week",
+      },
     },
     {
       id: "mg-design",

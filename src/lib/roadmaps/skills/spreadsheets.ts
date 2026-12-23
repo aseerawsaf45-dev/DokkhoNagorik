@@ -113,6 +113,12 @@ export const spreadsheetsRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Family monthly budget",
+        brief: "Build a sheet that tracks one month of income and spending, with sample numbers if you prefer.",
+        deliverables: ["Tidy table with dates and categories", "Totals that update by themselves", "Summary by category"],
+        duration: "1 week",
+      },
     },
     {
       id: "ss-data",
@@ -229,6 +235,12 @@ export const spreadsheetsRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Clean a messy order list",
+        brief: "Make or copy a messy list of 50 sample orders with duplicates and spelling mistakes, then clean it and answer questions from it.",
+        deliverables: ["Original and cleaned sheets", "Price lookup from a second sheet", "Pivot table of sales by product and month"],
+        duration: "1 week",
+      },
     },
     {
       id: "ss-report",

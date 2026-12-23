@@ -124,6 +124,12 @@ export const webBasicsRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Your page in plain HTML",
+        brief: "Build a one-page profile with only HTML: headings, a list, links, a picture and a contact form.",
+        deliverables: ["HTML file that opens in a browser", "Form with a label for every field", "Note on what each main tag is for"],
+        duration: "1 week",
+      },
     },
     {
       id: "wb-css-section",
@@ -221,6 +227,12 @@ export const webBasicsRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Style it for a phone",
+        brief: "Turn your plain page into a clean layout that works on a phone first, then on a computer.",
+        deliverables: ["Page at phone and computer sizes", "One flexbox and one grid layout", "Text that is easy to read against its background"],
+        duration: "1 week",
+      },
     },
     {
       id: "wb-js-section",

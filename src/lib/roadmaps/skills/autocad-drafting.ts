@@ -142,6 +142,12 @@ export const autocadDraftingRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "Measure and sketch a room",
+        brief: "Measure one room at home and draw its plan by hand to a clear scale, with correct symbols.",
+        deliverables: ["Scaled hand drawing", "Sizes of walls, doors and windows", "List of symbols you used"],
+        duration: "1 week",
+      },
     },
     {
       id: "cad-2d",

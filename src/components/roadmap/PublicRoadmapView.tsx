@@ -11,7 +11,7 @@ export function PublicRoadmapView({ roadmap }: { roadmap: PublicRoadmap }) {
 
   return (
     <>
-      <div className="glass-strong sticky top-[84px] z-30 rounded-[22px] px-5 sm:px-7 py-4">
+      <div className="glass-strong !bg-field sticky top-[84px] z-30 rounded-[22px] px-5 sm:px-7 py-4">
         <div className="relative z-[2]">
           <RoadmapProgress total={total} statuses={statuses} onReset={reset} />
         </div>

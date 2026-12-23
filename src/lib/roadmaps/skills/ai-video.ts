@@ -128,6 +128,12 @@ export const aiVideoRoadmap: PublicRoadmap = {
           ],
         },
       ],
+      project: {
+        title: "One idea, three prompts",
+        brief: "Pick one simple scene, such as a rickshaw in the rain, and write three prompts that improve step by step.",
+        deliverables: ["Three prompts with their results", "Notes on what each change did", "List of mistakes you saw in the AI images"],
+        duration: "1 week",
+      },
     },
     {
       id: "ai-craft",
