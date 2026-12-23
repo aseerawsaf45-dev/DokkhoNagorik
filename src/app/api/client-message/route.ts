@@ -17,14 +17,14 @@ const SCHEMA = {
   type: Type.OBJECT,
   properties: {
     scam: { type: Type.BOOLEAN, description: "true only if the client's post or message is clearly a scam, so the writer should not answer at all. Then leave message empty and list the signs in warnings." },
-    notOk: S("Only about what the WRITER wants to send, never about the client. If it would deceive or harm someone (lies about who they are, fake reviews or documents, threats, cheating in exams): one sentence saying why not. Otherwise empty."),
-    wants: { type: Type.ARRAY, maxItems: "4", items: { type: Type.STRING }, description: "What the client really needs or asks, most important first. Short lines." },
-    ask: { type: Type.ARRAY, maxItems: "3", items: { type: Type.STRING }, description: "Questions worth asking before agreeing: only what is truly unclear." },
+    notOk: S("Only about what the WRITER wants to send, never about the client. If it would deceive or harm someone (lies about who they are, fake reviews or documents, threats, cheating in exams): one sentence in adviceLanguage saying why not. Otherwise empty."),
+    wants: { type: Type.ARRAY, maxItems: "4", items: { type: Type.STRING }, description: "What the client really needs or asks, most important first. Short lines, in adviceLanguage." },
+    ask: { type: Type.ARRAY, maxItems: "3", items: { type: Type.STRING }, description: "Questions worth asking before agreeing: only what is truly unclear. In adviceLanguage." },
     warnings: {
       type: Type.ARRAY,
       maxItems: "4",
       description: "Real warning signs only: paying to get work, moving pay or chat off the platform, free sample work, asking for passwords, codes, ID or bank logins, cheques to pass on, pay far too high for the work. Empty for a normal post. A low budget or a tight deadline is not a scam.",
-      items: { type: Type.OBJECT, properties: { quote: S("The client's exact words, copied, 2 to 15 words."), why: S("One sentence: the risk and what to do.") }, required: ["quote", "why"] },
+      items: { type: Type.OBJECT, properties: { quote: S("The client's exact words, copied, 2 to 15 words."), why: S("One sentence in adviceLanguage: the risk and what to do.") }, required: ["quote", "why"] },
     },
     message: S("The message in English, ready to edit."),
   },
@@ -127,7 +127,7 @@ export async function POST(req: Request) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const p = (await ask(
         system(lang),
-        { write: kind.ask, clientText: incoming || "none", note: note || "none", about, ...(change ? { draft, change: `Change the draft, keep its facts: ${change.ask}` } : {}), ...(lost.length ? { mustKeepExactly: lost } : {}) },
+        { adviceLanguage: lang === "bn" ? "Bangla (বাংলা script)" : "English", write: kind.ask, clientText: incoming || "none", note: note || "none", about, ...(change ? { draft, change: `Change the draft, keep its facts: ${change.ask}` } : {}), ...(lost.length ? { mustKeepExactly: lost } : {}) },
         SCHEMA,
         0.5
       )) as { scam?: boolean; notOk?: string; wants?: unknown; ask?: unknown; warnings?: { quote?: string; why?: string }[]; message?: string };
