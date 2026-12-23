@@ -205,7 +205,7 @@ export default function PortfolioBuilderPage() {
           <Briefcase className="mx-auto h-6 w-6 text-ink-muted" strokeWidth={1.5} aria-hidden />
           <h2 className="mt-3 font-display type-semicondensed text-[20px] font-semibold">No case studies yet</h2>
           <p className="mx-auto mt-1 max-w-sm text-[14.5px] text-ink-soft">
-            Finish a practice project from your roadmap, or add a case study by hand.
+            Finish a real task from your roadmap, or add a case study by hand.
           </p>
           <button
             type="button"

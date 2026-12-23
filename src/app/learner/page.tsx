@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { fieldOf } from "@/lib/field";
+import { JourneyCard } from "@/components/learner/JourneyCard";
 import {
   getActivityDays,
   getBadges,
@@ -151,6 +152,8 @@ export default function LearnerOverviewPage() {
           </Link>
         </div>
       </div>
+
+      <JourneyCard userId={currentUser.id} />
 
       {/* Main: streak and activity */}
       <section aria-labelledby="streak-title" className={`${card} mt-8 p-5 sm:p-6`}>
@@ -314,10 +317,11 @@ export default function LearnerOverviewPage() {
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 pb-10">
         <div className="lg:col-span-2 flex flex-col gap-6">
+          {roadmap && (
           <section className={`${card} p-6`}>
             <div className="flex items-start justify-between gap-4 border-b border-ink/10 pb-4">
               <div>
-                <h2 className="font-display type-semicondensed text-[20px] font-semibold leading-tight">{roadmap?.title}</h2>
+                <h2 className="font-display type-semicondensed text-[20px] font-semibold leading-tight">{roadmap.title}</h2>
                 <p className="mt-1 text-[14px] text-ink-muted">
                   <span className="tabular-nums">{progressPercent}%</span> done, {completedTasks} of {totalTasks} topics
                 </p>
@@ -331,7 +335,7 @@ export default function LearnerOverviewPage() {
               </Link>
             </div>
 
-            {roadmap?.phases.map((phase) => {
+            {roadmap.phases.map((phase) => {
               if (phase.status !== "in_progress") return null;
               const done = phase.tasks.filter((t) => t.completed).length;
               return (
@@ -373,42 +377,8 @@ export default function LearnerOverviewPage() {
               );
             })}
           </section>
+          )}
 
-          <section className={`${card} p-6`}>
-            <div className="flex items-start justify-between gap-4 border-b border-ink/10 pb-4">
-              <div>
-                <h2 className="font-display type-semicondensed text-[20px] font-semibold leading-tight">
-                  Practice project in progress
-                </h2>
-                <p className="mt-1 text-[14px] text-ink-muted">Built against a real client brief</p>
-              </div>
-              <Link
-                href="/learner/practice"
-                className="inline-flex shrink-0 items-center gap-1 text-[14px] font-medium text-paddy hover:underline"
-              >
-                All projects
-                <ChevronRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              </Link>
-            </div>
-
-            <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span className="inline-flex rounded-full bg-[#fbecc4] px-2.5 py-0.5 text-[12.5px] font-medium text-[#8a6410]">
-                  In progress
-                </span>
-                <h3 className="mt-2 text-[15px] font-medium text-ink">Local artisan checkout flow</h3>
-                <p className="mt-1 max-w-lg text-[14px] leading-relaxed text-ink-soft">
-                  A 3-step mobile checkout for a Bangladeshi handicrafts shop, with bKash and Nagad payment options.
-                </p>
-              </div>
-              <Link
-                href="/learner/practice"
-                className="inline-flex h-10 shrink-0 items-center justify-center rounded-full px-4 text-[14px] font-medium text-ink ring-1 ring-inset ring-ink/20 transition-colors hover:ring-ink/40"
-              >
-                Continue project
-              </Link>
-            </div>
-          </section>
         </div>
 
         <div className="flex flex-col gap-6">

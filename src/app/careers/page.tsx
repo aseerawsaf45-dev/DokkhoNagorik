@@ -46,7 +46,7 @@ export default function CareersIndexPage() {
         </div>
         <p className="mt-5 text-[15.5px] text-ink-soft">
           Not sure?{" "}
-          <Link href="/learner/coach" className="font-semibold text-paddy underline underline-offset-4">
+          <Link href="/talk" className="font-semibold text-paddy underline underline-offset-4">
             Talk it through with the AI career coach
           </Link>
           .

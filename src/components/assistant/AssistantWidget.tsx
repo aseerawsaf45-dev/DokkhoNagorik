@@ -94,7 +94,7 @@ export function AssistantWidget() {
   const launcherRef = useRef<HTMLButtonElement>(null);
 
   const onDashboard = DASHBOARD.test(pathname);
-  const onCoach = pathname === "/learner/coach"; // that page is already a chat: no second chat button over it
+  const onCoach = pathname === "/learner/coach" || pathname === "/talk"; // that page is already a chat: no second chat button over it
 
   useEffect(() => {
     if (open) inputRef.current?.focus();

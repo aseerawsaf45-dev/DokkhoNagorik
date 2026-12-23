@@ -18,7 +18,7 @@ interface PublicNavbarProps {
 const links = [
   { label: "Careers", href: "/careers" },
   { label: "Skills", href: "/roadmaps" },
-  { label: "Career coach", href: "/learner/coach" },
+  { label: "Talk to AI", href: "/talk" },
   { label: "How it works", href: "/how-it-works" },
   { label: "About", href: "/about" },
 ];
@@ -125,12 +125,12 @@ function NavbarInner({ pathname }: { pathname: string }) {
             </>
           ) : (
             <div className="hidden sm:flex items-center gap-1">
-              <Link href="/login" className="rounded-full px-4 py-2 text-[15px] font-medium text-ink-soft hover:text-ink">
+              <Link href="/login" className="whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium text-ink-soft hover:text-ink">
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="press inline-flex h-11 items-center rounded-full bg-paddy px-5 text-[15px] font-semibold text-white hover:bg-paddy-deep transition-colors"
+                className="press inline-flex h-11 items-center whitespace-nowrap rounded-full bg-paddy px-5 text-[15px] font-semibold text-white hover:bg-paddy-deep transition-colors"
               >
                 Get started
               </Link>

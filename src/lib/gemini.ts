@@ -19,7 +19,7 @@ export function geminiClient(): GoogleGenAI | null {
 export function makeRateLimiter(windowMs: number, max: number) {
   const hits = new Map<string, number[]>();
   return (req: Request) => {
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+    const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
     const now = Date.now();
     const recent = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
     recent.push(now);

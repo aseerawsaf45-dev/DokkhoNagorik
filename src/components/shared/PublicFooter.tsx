@@ -8,8 +8,8 @@ const columns = [
     links: [
       ["Careers", "/careers"],
       ["Skills", "/roadmaps"],
-      ["Career coach", "/learner/coach"],
-      ["Practice projects", "/learner/practice"],
+      ["Talk to AI", "/talk"],
+      ["Real tasks", "/learner/practice"],
       ["Writing practice", "/learner/writing"],
       ["Talk to clients", "/learner/speaking"],
     ],

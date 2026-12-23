@@ -82,13 +82,12 @@ export default function OpportunitiesPage() {
 
   const o = opportunitiesFor(profile);
   const want = (w: (typeof o.wants)[number]) => o.wants.includes(w);
-  const practice = mockStore.getPracticeProjects().slice(0, 4);
   const openBriefs = mockStore.getMarketplaceProjects().filter((p) => p.status === "open").length;
   const sample = isSample(currentUser);
   const challenges = now && sample ? getChallenges(now).filter((c) => challengeStatus(c, now) !== "ended").slice(0, 3) : [];
   const resources = o.resources.slice(0, 12);
   const total =
-    (o.main ? 1 : 0) + o.skills.length + o.moreRoles.length + resources.length + o.projects.length + practice.length + challenges.length;
+    (o.main ? 1 : 0) + o.skills.length + o.moreRoles.length + resources.length + o.projects.length + challenges.length;
 
   return (
     <div className="max-w-5xl text-ink">
@@ -181,7 +180,7 @@ export default function OpportunitiesPage() {
         </Section>
       )}
 
-      {want("projects") && (o.projects.length > 0 || practice.length > 0) && (
+      {want("projects") && o.projects.length > 0 && (
         <Section icon={FolderGit2} title="Projects to build" note="Finished work goes in your portfolio">
           <div className="grid gap-4 sm:grid-cols-2">
             {o.projects.slice(0, 4).map((p) => (
@@ -191,15 +190,6 @@ export default function OpportunitiesPage() {
                 </span>
                 <span className="mt-1 block text-[16px] font-semibold">{p.title}</span>
                 <span className="mt-1 line-clamp-2 block text-[13.5px] leading-relaxed text-ink-soft">{p.brief}</span>
-              </Link>
-            ))}
-            {practice.map((p) => (
-              <Link key={p.id} href="/learner/practice" className="rounded-[18px] bg-white p-5 ring-1 ring-ink/10 hover:ring-paddy/40">
-                <span className="text-[12.5px] text-ink-muted">
-                  Practice brief · {p.difficulty} · {p.estimatedTime}
-                </span>
-                <span className="mt-1 block text-[16px] font-semibold">{p.title}</span>
-                <span className="mt-1 line-clamp-2 block text-[13.5px] leading-relaxed text-ink-soft">{p.description}</span>
               </Link>
             ))}
           </div>

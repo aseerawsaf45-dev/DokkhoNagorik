@@ -68,9 +68,9 @@ export default function PrivacyPolicyPage() {
                   When you use the AI assistant or ask for AI career advice, what you type, or your survey answers
                   and top career matches, are sent to Google&apos;s Gemini API to write the reply. The career coach
                   also sends your conversation with it and the notes it made about you. Writing practice sends the
-                  message you ask it to check, so leave out passwords and other people&apos;s private details. Talk to clients sends the recording you make to be written down and checked. We don&apos;t keep the recording, only the words and the feedback. We don&apos;t add your account
-                  name or email. The coach chat, your writing and your speaking feedback are saved privately with your account, never on
-                  your public profile, and you can delete the chat on the coach page. Google processes this under its Gemini API terms. AI
+                  message you ask it to check, so leave out passwords and other people&apos;s private details. Talk to clients sends the recording you make to be written down and checked. We don&apos;t keep the recording, only the words and the feedback. Real tasks sends the text and pictures you hand in to be reviewed, and we keep only the text and the review. We don&apos;t add your account
+                  name or email. The coach chat, your writing, your speaking feedback and your task work are saved privately with your account, never on
+                  your public profile, and you can delete the chat on the coach page. If you chat without an account, the chat stays in your browser, is deleted after a day without use, and moves to your account only if you ask for your plan and sign in. Google processes this under its Gemini API terms. AI
                   replies can be wrong, so check anything important.
                 </p>
               </section>

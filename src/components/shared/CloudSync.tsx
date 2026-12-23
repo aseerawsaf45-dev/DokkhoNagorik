@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { homeFor } from "@/lib/account";
+import { landingFor, readGuest } from "@/lib/guestTalk";
 import { useApp } from "@/context/AppContext";
 import { mockStore, STORE_EVENT } from "@/lib/mockStore";
 import { ENGAGEMENT_EVENT } from "@/lib/engagement";
@@ -22,6 +22,7 @@ export function CloudSync() {
   const { setCurrentUser } = useApp();
 
   useEffect(() => {
+    readGuest(); // deletes a visitor's chat that hasn't been used for a day
     const db = cloud();
     if (!cloudEnabled || !db) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -51,7 +52,7 @@ export function CloudSync() {
           if (cancelled) return;
           setCurrentUser(user);
           if (window.location.pathname === "/login" || window.location.pathname === "/register") {
-            router.push(homeFor(user));
+            router.push(landingFor(user));
           }
         } catch (e) {
           console.error("Couldn't load your account", e);

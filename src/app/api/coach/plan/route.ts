@@ -12,7 +12,7 @@ import { aiFailure, cleanFacts, cleanMessages, json, languageOf, str, strs } fro
 // Stages, topics, weeks and pay never come from the AI.
 // POST { messages, facts } → { status: "ok", plan } or { status, message }.
 
-const limited = makeRateLimiter(10 * 60 * 1000, 8);
+const limited = makeRateLimiter(10 * 60 * 1000, 30); // many people share one address on mobile networks
 const IDS = CAREERS.map((c) => c.id);
 const LIST = CAREERS.map((c) => {
   const r = getPublicRoadmap(c.roadmap);

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Sparkles, X } from "lucide-react";
 import { getPublicRoadmap } from "@/lib/roadmaps";
 import { logActivity } from "@/lib/engagement";
+import { saveQuiz, stageKey } from "@/lib/journey";
 
 type Q = { question: string; options: string[]; answer: number; explanation: string; topic: string };
 
@@ -14,7 +15,11 @@ type Q = { question: string; options: string[]; answer: number; explanation: str
  */
 export function AiQuiz({ userId, roadmapSlug }: { userId: string; roadmapSlug: string }) {
   const roadmap = getPublicRoadmap(roadmapSlug);
-  const [section, setSection] = useState(roadmap?.sections[0]?.id ?? "");
+  const [section, setSection] = useState(() => {
+    // Links from a stage open its own quiz: /learner/assessments?stage=<id>
+    const asked = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("stage");
+    return roadmap?.sections.find((s) => s.id === asked)?.id ?? roadmap?.sections[0]?.id ?? "";
+  });
   const [lang, setLang] = useState<"en" | "bn">("en");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -50,6 +55,7 @@ export function AiQuiz({ userId, roadmapSlug }: { userId: string; roadmapSlug: s
   const submit = () => {
     setDone(true);
     logActivity(userId);
+    if (qs) saveQuiz(userId, stageKey(roadmapSlug, section), qs.filter((q, i) => picked[i] === q.answer).length, qs.length);
     document.getElementById("ai-quiz-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -63,8 +69,8 @@ export function AiQuiz({ userId, roadmapSlug }: { userId: string; roadmapSlug: s
       </h2>
       <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
         Pick a stage of your {roadmap.title} roadmap. The AI writes 5 questions from that stage&apos;s topics, then answers them
-        again on its own and drops any it gets differently. It still can be wrong, so it&apos;s practice: it counts as a learning
-        day, not toward exams, certificates or points.
+        again on its own and drops any it gets differently. It still can be wrong, so it doesn&apos;t count toward exams, certificates
+        or points. Get 4 of 5 right to pass this stage&apos;s quiz.
       </p>
 
       {!qs && (

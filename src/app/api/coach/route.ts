@@ -8,7 +8,7 @@ import { aiFailure, cleanFacts, cleanMessages, json, languageOf, quotedFacts, st
 // /api/coach/plan. Nothing is stored on the server.
 // POST { messages, facts } → { status: "ok", reply, facts, options } or { status, message }.
 
-const limited = makeRateLimiter(10 * 60 * 1000, 60);
+const limited = makeRateLimiter(10 * 60 * 1000, 200); // open to visitors, and many share one address on mobile networks
 
 const SCHEMA = {
   type: Type.OBJECT,

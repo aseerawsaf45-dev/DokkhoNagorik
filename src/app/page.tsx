@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowUpRight, FileText, FolderOpen, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, FileText, FolderOpen, ShieldCheck } from "lucide-react";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import DotField from "@/components/landing/DotField";
 import { IntroVideo } from "@/components/landing/IntroVideo";
+import { HeroTalk } from "@/components/landing/HeroTalk";
 import { aboutStats, homeFaqs, journey, roadmapWeeks, topSkills } from "@/components/landing/home";
 import { CAREER_PATHS, getPath, pathParts, type CareerPath } from "@/lib/paths";
 import { encodeCert } from "@/lib/certVerify";
@@ -112,19 +113,12 @@ export default function LandingPage() {
 
       <main id="main">
         {/* Hero */}
-        <section aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-32 sm:pt-36 lg:pt-40 pb-16 lg:pb-24">
+        <section aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-28 lg:pt-32 pb-16 lg:pb-24">
           <div className={`${shell} relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center`}>
             <div className="lg:col-span-6">
-              <p
-                data-reveal
-                className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-medium text-paddy-deep"
-              >
-                <Sparkles className="relative z-[2] h-4 w-4" aria-hidden />
-                <span className="relative z-[2]">AI-guided digital career skills, built for Bangladesh</span>
-              </p>
               <h1
                 id="hero-title"
-                className="font-display type-condensed font-semibold text-[clamp(52px,8.2vw,118px)] leading-[0.9] tracking-[-0.015em] mt-6"
+                className="font-display type-condensed font-semibold text-[clamp(44px,6vw,88px)] leading-[0.92] tracking-[-0.015em]"
               >
                 <span className="mask-line">
                   <span style={i(1)}>Learn the skill.</span>
@@ -138,32 +132,18 @@ export default function LandingPage() {
                   </span>
                 </span>
               </h1>
-              <p lang="bn" data-reveal style={i(4)} className="mt-6 font-display text-[22px] text-ink-soft">
+              <p lang="bn" className="mt-4 font-display text-[20px] text-ink-soft">
                 দক্ষতা গড়ো, ভবিষ্যৎ গড়ো
               </p>
               <p
-                data-reveal
-                style={i(5)}
-                className="mt-4 text-[18px] sm:text-[19px] leading-[1.6] text-ink-soft max-w-[50ch] text-pretty"
+                className="mt-3 text-[17px] sm:text-[18px] leading-[1.55] text-ink-soft max-w-[50ch] text-pretty"
               >
-                Answer a short survey, get matched to careers that fit your interests and time, and get AI advice
-                on where to start. Follow a week-by-week roadmap of free resources, with an AI assistant for your
-                questions, and turn
-                what you learn into badges, verifiable certificates, a portfolio and an ATS-friendly CV.
+                Tell our AI about yourself. It finds the career that fits your time, device and goals, makes your
+                plan and roadmap, and checks the real work you do.
               </p>
-              <div data-reveal style={i(6)} className="mt-9 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/register?role=learner"
-                  className="press inline-flex h-[52px] items-center rounded-full bg-paddy px-7 text-[16px] font-semibold text-white hover:bg-paddy-deep"
-                >
-                  Start learning free
-                </Link>
-                <Link
-                  href="/careers"
-                  className="glass glass-button inline-flex h-[52px] items-center rounded-full px-7 text-[16px] font-semibold text-ink"
-                >
-                  <span className="relative z-[2]">Career or skill?</span>
-                </Link>
+              {/* No reveal animation here: the chat must be usable as soon as the page shows. */}
+              <div className="mt-5">
+                <HeroTalk />
               </div>
             </div>
 

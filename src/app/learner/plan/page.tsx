@@ -114,9 +114,9 @@ export default function LearnerPlanPage() {
     {
       icon: FolderGit2,
       title: "Practice",
-      body: "Work through client-style briefs and turn the results into case studies.",
+      body: "Each roadmap stage ends with something to make. AI checks your work against the brief.",
       href: "/learner/practice",
-      cta: "Practice briefs",
+      cta: "Real tasks",
     },
     {
       icon: ClipboardCheck,

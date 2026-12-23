@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const publicRoutes = [
     { path: "/", priority: 1.0, changeFrequency: "weekly" as const },
+    { path: "/talk", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/how-it-works", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/roadmaps", priority: 0.9, changeFrequency: "weekly" as const },
     ...CAREER_PATHS.map((p) => ({ path: `/careers/${p.id}`, priority: 0.8, changeFrequency: "monthly" as const })),

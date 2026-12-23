@@ -86,7 +86,7 @@ const learnerNav: NavSection[] = [
   {
     label: "Build proof",
     items: [
-      { label: "Practice projects", href: "/learner/practice", icon: FolderGit2 },
+      { label: "Real tasks", href: "/learner/practice", icon: FolderGit2 },
       { label: "Writing practice", href: "/learner/writing", icon: PenLine },
       { label: "Talk to clients", href: "/learner/speaking", icon: Mic },
       { label: "Portfolio", href: "/learner/portfolio", icon: Briefcase },

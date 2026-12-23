@@ -7,6 +7,7 @@ import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { MailCheck } from "lucide-react";
+import { waitingTalk } from "@/lib/guestTalk";
 import { cloudEnabled, handleIsFree, HANDLE_RULE, signUp, suggestHandle } from "@/lib/cloud";
 
 const inputClass =
@@ -50,7 +51,7 @@ function RegisterForm() {
           return;
         }
         setCurrentUser(res.user);
-        router.push("/onboarding/learner");
+        router.push(waitingTalk() ? "/talk" : "/onboarding/learner");
       } catch (err) {
         const m = err instanceof Error ? err.message : "";
         setError(
@@ -68,7 +69,7 @@ function RegisterForm() {
     const newUser = mockStore.registerUser(name, email, country, role);
     setCurrentUser(newUser);
 
-    router.push("/onboarding/learner");
+    router.push(waitingTalk() ? "/talk" : "/onboarding/learner");
   };
 
   if (sentTo) {
@@ -79,6 +80,7 @@ function RegisterForm() {
         <p className="mt-2 text-[15px] leading-relaxed">
           We sent a link to <strong>{sentTo}</strong>. Open it to confirm your account, then sign in. It can take a
           minute; check spam if you don&apos;t see it.
+          {waitingTalk() && " Open it in this same browser and your plan will be made from the chat you had."}
         </p>
       </div>
     );
@@ -214,7 +216,7 @@ export default function RegisterPage() {
               Create your account
             </h1>
             <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-              Free. A 3-minute survey comes next, then your first lesson.
+              Free. Tell the AI or a short survey about yourself, then start your first lesson.
             </p>
 
             <div className="mt-8">
