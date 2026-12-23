@@ -12,7 +12,7 @@ export function AccountStatus() {
 
   if (!currentUser) return null;
   if (!currentUser.cloud) {
-    return <p className="px-2 pb-1 text-[12px] text-ink-muted">Demo account, saved in this browser</p>;
+    return <p className="px-2 pb-1 text-[12px] text-ink-muted">Sample account, saved in this browser</p>;
   }
 
   return (

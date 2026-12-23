@@ -79,7 +79,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://dokkhonagorik.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://dokkho-nagorik.kirohan96.workers.dev"),
   title: {
     default: "DokkhoNagorik | AI-guided digital career skills",
     template: "%s | DokkhoNagorik",

@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dokkhonagorik.vercel.app";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dokkho-nagorik.kirohan96.workers.dev";
 
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/how-it-works", "/explore-skills", "/for-businesses", "/about", "/privacy", "/terms"],
+        allow: ["/"],
         disallow: ["/admin", "/api/"],
       },
     ],

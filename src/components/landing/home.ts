@@ -1,5 +1,5 @@
-// Front page content (skills first). Numbers are counted from the platform's own content, and every
-// person shown is a demo account that opens and works. Nothing here is an invented user or result.
+// Front page content. Numbers are counted from the platform's own content. Nothing here is an
+// invented user, result or quote.
 import { CAREERS } from "@/lib/careers";
 import { countTopics, publicRoadmaps, studyHours, weeksAt } from "@/lib/roadmaps";
 
@@ -15,7 +15,7 @@ function freeResources() {
 /** Counted from what is actually on the platform. */
 export const aboutStats = [
   { value: CAREERS.length, suffix: "", label: "careers to choose from, with sourced pay" },
-  { value: publicRoadmaps.length, suffix: "", label: "full step-by-step roadmaps" },
+  { value: publicRoadmaps.length, suffix: "", label: "skills with a full roadmap" },
   { value: publicRoadmaps.reduce((n, r) => n + countTopics(r.sections), 0), suffix: "", label: "roadmap topics, each with a skill check" },
   { value: freeResources(), suffix: "", label: "free learning resources linked" },
 ];
@@ -46,23 +46,6 @@ export const topSkills: TopSkill[] = [
   { name: "AI tools at work", bn: "কাজে এআই", blurb: "Prompt AI assistants well for writing, research and code, and check what they give you.", weeks: "", href: "/roadmaps/ai-at-work" },
 ];
 
-export type Talent = {
-  name: string;
-  handle: string;
-  city: string;
-  skill: string;
-  level: number;
-  badges: string[];
-};
-
-/** Linked to the demo profiles at /u/[handle]. */
-export const topTalents: Talent[] = [
-  { name: "Maliha Chowdhury", handle: "maliha", city: "Dhaka", skill: "Frontend development", level: 7, badges: ["Beast", "Certified"] },
-  { name: "Sabbir Hossain", handle: "sabbir-hossain", city: "Dhaka", skill: "UI/UX design", level: 6, badges: ["Rapid learner", "30-day streak"] },
-  { name: "Arifur Rahman", handle: "arif", city: "Dhaka", skill: "Backend development", level: 5, badges: ["Certified"] },
-  { name: "Tanvir Ahmed", handle: "tanvir-ahmed", city: "Dhaka", skill: "AI video making", level: 3, badges: ["First step"] },
-];
-
 export const journey = [
   { title: "Tell us about you", body: "A 3-minute survey about your interests, the time you have and the goal you want to reach.", bn: "সার্ভে" },
   { title: "Pick a career", body: "See the careers that fit you, what each one typically pays and how long it takes to learn.", bn: "ক্যারিয়ার" },
@@ -85,15 +68,10 @@ export const homeFaqs = [
   },
   {
     q: "What do I get at the end?",
-    a: "Badges and levels as you go, a certificate with a public validation link for each skill you pass, a portfolio page and an ATS-friendly CV you can download.",
+    a: "Badges and levels as you go, plus a portfolio page and an ATS-friendly CV you can download. Frontend, UI/UX, backend, and data and AI also have exams, with a certificate anyone can check.",
   },
   {
     q: "Can I earn while I learn?",
-    a: "As a bonus, small businesses can post paid projects with milestone payments. Once your skill is verified you can apply. In this prototype the businesses and payments are demo accounts and simulated payments.",
+    a: "Often, yes, once your first projects are good enough to show. Every career includes finding clients, pricing your work and writing to clients in English. We don\u2019t promise work or income, and we don\u2019t take a share of what you earn.",
   },
 ];
-
-export const faqPrototype = {
-  q: "Is this a live service?",
-  a: "This is a working prototype for the Little Hope AI competition. Learning, career matching, roadmaps, badges, certificates, the CV and the showcase all work. You can create a real account today. Payments are simulated, and some learner profiles and business projects are samples.",
-};

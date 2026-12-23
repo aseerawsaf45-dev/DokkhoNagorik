@@ -7,7 +7,7 @@ import { PublicFooter } from "@/components/shared/PublicFooter";
 export const metadata: Metadata = {
   title: "Privacy Policy | DokkhoNagorik",
   description:
-    "How DokkhoNagorik collects, uses and protects your personal information, portfolio data and escrow records.",
+    "How DokkhoNagorik collects, uses and protects your personal information, progress and portfolio.",
 };
 
 const shell = "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12";
@@ -25,7 +25,7 @@ export default function PrivacyPolicyPage() {
             <h1 className="mt-3 font-display type-condensed text-[clamp(44px,6vw,80px)] leading-[0.95] font-semibold tracking-[-0.01em]">
               Privacy policy
             </h1>
-            <p className="mt-4 text-[15px] text-ink-muted">Last updated 1 December 2026</p>
+            <p className="mt-4 text-[15px] text-ink-muted">Last updated 23 December 2026</p>
           </div>
 
           <div className="mt-12 max-w-[820px] glass-strong rounded-[28px] p-6 sm:p-10">
@@ -33,23 +33,21 @@ export default function PrivacyPolicyPage() {
               <section className="space-y-3">
                 <h2 className={h2}>1. Information we collect</h2>
                 <p>
-                  DokkhoNagorik collects the information you give us when you create an account, take a
-                  skill check, build portfolio case studies or post a project brief as a business. This
-                  includes your name, email address, role (learner, earner or business) and anything you
-                  submit for a project.
+                  DokkhoNagorik collects the information you give us when you create an account, answer
+                  the survey, take a quiz or build your portfolio. This includes your name, email address, survey
+                  answers, progress and anything you add to your profile, projects or CV.
                 </p>
               </section>
 
               <section className="space-y-3">
                 <h2 className={h2}>2. Where your data is kept</h2>
                 <p>
-                  In the current version of the app, your session, demo role, roadmap progress and cookie
-                  choices are stored in your browser&apos;s{" "}
+                  Your session, progress and cookie choices are stored in your browser&apos;s{" "}
                   <code className="px-1.5 py-0.5 bg-field rounded text-[15px] text-ink">localStorage</code>.
-                  Demo accounts stay there. If you create a real account, your profile and progress are also
+                  A sample account stays only there. When you create an account, your profile and progress are also
                   saved in our database (hosted by Supabase) so they follow you to any device, and your public
                   profile and CV (name, profile link, skills, portfolio, certificates, badges and level) can be
-                  opened by anyone with the link. Your email address and identity documents are never public.
+                  opened by anyone with the link. Your email address is never public.
                   Signing out removes your data from that browser. We do not sell your personal data to anyone.
                 </p>
               </section>
@@ -57,9 +55,9 @@ export default function PrivacyPolicyPage() {
               <section className="space-y-3">
                 <h2 className={h2}>3. How we use information</h2>
                 <ul className="list-disc pl-5 space-y-2 marker:text-ink-muted">
-                  <li>To match verified earners with relevant business projects</li>
-                  <li>To track roadmap progress and skill check scores</li>
-                  <li>To verify milestone escrow and keep payout records</li>
+                  <li>To suggest careers, skills and lessons that fit you</li>
+                  <li>To keep your progress, quiz results and certificates</li>
+                  <li>To build your public profile and CV</li>
                   <li>To keep the platform secure and prevent unauthorised access</li>
                 </ul>
               </section>
@@ -70,34 +68,17 @@ export default function PrivacyPolicyPage() {
                   When you use the AI assistant or ask for AI career advice, what you type, or your survey answers
                   and top career matches, are sent to Google&apos;s Gemini API to write the reply. The career coach
                   also sends your conversation with it and the notes it made about you. We don&apos;t add your account
-                  name, email or identity documents. The coach chat is saved privately with your account, never on
+                  name or email. The coach chat is saved privately with your account, never on
                   your public profile, and you can delete it on the coach page. Google processes this under its Gemini API terms. AI
                   replies can be wrong, so check anything important.
                 </p>
               </section>
 
               <section className="space-y-3">
-                <h2 className={h2}>5. Identity documents</h2>
+                <h2 className={h2}>5. Data security and contact</h2>
                 <p>
-                  To get a Verified badge you send a photo or scan of a Bangladeshi student ID card or your national
-                  ID (NID) card. We never ask you to type your NID number. One reviewer checks that the name and photo
-                  match your account; businesses and other users never see the document.
-                </p>
-                <p>
-                  The document is stored encrypted and deleted 30 days after review. We then keep only the result,
-                  the review date and the type of document. In the current prototype nothing is uploaded: only the
-                  file name is saved in your browser.{" "}
-                  <Link href="/about#verification" className="font-medium text-paddy underline-offset-4 hover:underline">
-                    Why we ask for ID
-                  </Link>
-                </p>
-              </section>
-
-              <section className="space-y-3">
-                <h2 className={h2}>6. Data security and contact</h2>
-                <p>
-                  All traffic is sent over HTTPS. In the prototype your data stays in your browser, so you can
-                  delete it at any time by clearing this site&apos;s data. If you have questions about your
+                  All traffic is sent over HTTPS. You can clear what is kept in your browser at any time by
+                  deleting this site&apos;s data. To delete your account, or if you have questions about your
                   data, {CONTACT_EMAIL ? (
                     <>
                       email{" "}

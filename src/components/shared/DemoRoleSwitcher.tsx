@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import Link from "next/link";
 import { RotateCcw, ChevronDown, Check } from "lucide-react";
 
 export function DemoRoleSwitcher() {
@@ -48,11 +49,11 @@ export function DemoRoleSwitcher() {
           >
             <div className="relative z-[2]">
               <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-ink/10">
-                <span className="text-[14px] font-semibold">Demo view</span>
+                <span className="text-[14px] font-semibold">Sample account</span>
                 <button
                   type="button"
                   onClick={resetDemoData}
-                  title="Reset all demo data"
+                  title="Put the sample data back as it was"
                   className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] text-ink-muted transition-colors hover:bg-white/70 hover:text-shapla"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden />
@@ -61,7 +62,7 @@ export function DemoRoleSwitcher() {
               </div>
 
               <p className="text-[13.5px] leading-relaxed text-ink-soft mb-3">
-                Switch accounts to try the learner path and the business milestone flow. All data is sample data.
+                The people, projects, reviews and payments you see here are examples.
               </p>
 
               <div className="space-y-1">
@@ -94,9 +95,13 @@ export function DemoRoleSwitcher() {
                 })}
               </div>
 
-              <p className="mt-3 pt-3 border-t border-ink/10 text-[13px] text-ink-muted">
-                Demo password: <span className="font-medium text-ink">demo1234</span>
-              </p>
+              <Link
+                href="/register"
+                onClick={() => setIsOpen(false)}
+                className="mt-3 flex h-11 items-center justify-center rounded-full bg-paddy text-[14px] font-semibold text-white hover:bg-paddy-deep"
+              >
+                Create your own account
+              </Link>
             </div>
           </div>
         )}

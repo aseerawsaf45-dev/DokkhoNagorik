@@ -11,7 +11,7 @@ const STARTERS = [
   "What should I charge for a 5-page business website in Dhaka?",
   "How do I turn a practice project into a strong case study?",
   "ফ্রন্টএন্ড শেখা শুরু করব কীভাবে?",
-  "How does escrow protect me as a freelancer?",
+  "Which skill should I learn first if I only have a phone?",
 ];
 
 const DASHBOARD = /^\/(learner|earner|business|admin)(\/|$)/;

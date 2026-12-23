@@ -7,7 +7,7 @@ import { mockStore } from "@/lib/mockStore";
 import { fieldOf } from "@/lib/field";
 import { ROADMAP_GROUPS, getPublicRoadmap, publicRoadmaps } from "@/lib/roadmaps";
 import { LearnerProfile } from "@/types";
-import { DEVICES, WANTS, type Device, type Want } from "@/lib/opportunities";
+import { DEVICES, SURVEY_WANTS, type Device, type Want } from "@/lib/opportunities";
 import { ArrowLeft, X } from "lucide-react";
 import confetti from "canvas-confetti";
 import { AiFieldFinder } from "@/components/onboarding/AiFieldFinder";
@@ -92,7 +92,7 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
   const [field, setField] = useState<string | null>(initialField);
   const savedWants = initialGoals.filter((g) => g.startsWith("Want: ")).map((g) => g.slice(6) as Want);
   // New learners get every kind of opportunity switched on; they can untick what they don't want.
-  const [wants, setWants] = useState<Want[]>(initial && savedWants.length ? savedWants : WANTS.map((w) => w.value));
+  const [wants, setWants] = useState<Want[]>(initial && savedWants.length ? savedWants : SURVEY_WANTS.map((w) => w.value));
   const [device, setDevice] = useState<Device>(readGoal<Device>(initialGoals, "Device", ["phone", "computer", "both"], "both"));
   const [scope, setScope] = useState<Scope>(readGoal<Scope>(initialGoals, "Scope", ["freelance", "job", "business"], "freelance"));
   const [clients, setClients] = useState<Clients>(readGoal<Clients>(initialGoals, "Clients", ["local", "international", "both"], "local"));
@@ -499,7 +499,7 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
               <fieldset>
                 <legend className={legendClass}>Show me</legend>
                 <div className="space-y-2">
-                  {WANTS.map((w) => (
+                  {SURVEY_WANTS.map((w) => (
                     <label key={w.value} className={radioCard(wants.includes(w.value))}>
                       <input
                         type="checkbox"
@@ -700,7 +700,7 @@ function OnboardingForm({ initial }: { initial: LearnerProfile | null }) {
                   ["Goal", scopeInfo.label],
                   ["Clients", clientsInfo.label],
                   ["Pace", `${hoursPerWeek} hours a week`],
-                  ["Opportunities", WANTS.filter((w) => wants.includes(w.value)).map((w) => w.label).join(", ")],
+                  ["Opportunities", SURVEY_WANTS.filter((w) => wants.includes(w.value)).map((w) => w.label).join(", ")],
                   ["Learning on", DEVICES.find((d) => d.value === device)!.label],
                   ["Level", levelInfo.label],
                   ["Skills", skills.map((s) => s.name).join(", ") || "None yet"],

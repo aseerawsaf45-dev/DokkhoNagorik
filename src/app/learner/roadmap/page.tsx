@@ -144,7 +144,7 @@ export default function MyRoadmapPage() {
           statuses={statuses}
           onSetStatus={setStatus}
           onSaveNote={saveNote}
-          finish={{ label: "Check if you're ready to earn", href: "/learner/become-earner" }}
+          finish={{ label: "Add your work to your portfolio", href: "/learner/portfolio" }}
         />
       </div>
     </div>

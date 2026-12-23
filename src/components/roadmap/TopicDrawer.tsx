@@ -272,7 +272,7 @@ export function ProjectDrawer({ project, section, onClose }: ProjectProps) {
       <Checklist title="What to hand in" items={project.deliverables} />
       <p className="mt-8 rounded-2xl bg-white/60 px-4 py-3.5 text-[14.5px] leading-relaxed text-ink-soft">
         Build it after the topics in this stage. Publish it as a case study from your portfolio when it&apos;s done, so
-        businesses can see the work.
+        employers and clients can see the work.
       </p>
     </DrawerShell>
   );

@@ -12,7 +12,6 @@ import {
   Check,
   FileText,
   Globe,
-  Heart,
   Link2,
   MapPin,
   ShieldCheck,
@@ -21,12 +20,14 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
+import { isSample } from "@/lib/sample";
 import { mockStore } from "@/lib/mockStore";
 import {
   SOCIAL_LABEL,
   TRACK_LABEL,
   getBadges,
   getCertificates,
+  getDetails,
   getLevel,
   getProfileCompletion,
   getSocial,
@@ -98,7 +99,6 @@ function ProfileView() {
   const username = (params?.username as string | undefined)?.toLowerCase() ?? "";
   const isClient = useIsClient();
   const [tab, setTab] = useState<"completed" | "active">("completed");
-  const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [openCase, setOpenCase] = useState<PortfolioProject | null>(null);
@@ -137,11 +137,10 @@ function ProfileView() {
       <div className="mx-auto max-w-xl py-24 text-center">
         <h1 className="font-display type-semicondensed text-[34px] font-semibold">No profile here</h1>
         <p className="mt-3 text-[16px] text-ink-soft">
-          Nobody uses the link <span className="font-medium text-ink">/u/{username}</span>. Check the spelling, or
-          browse the project showcase.
+          Nobody uses the link <span className="font-medium text-ink">/u/{username}</span>. Check the spelling and try again.
         </p>
-        <Link href="/showcase" className="press mt-6 inline-flex h-11 items-center rounded-full bg-paddy px-5 text-[15px] font-semibold text-white hover:bg-paddy-deep">
-          Open the showcase
+        <Link href="/careers" className="press mt-6 inline-flex h-11 items-center rounded-full bg-paddy px-5 text-[15px] font-semibold text-white hover:bg-paddy-deep">
+          See careers
         </Link>
       </div>
     );
@@ -152,7 +151,9 @@ function ProfileView() {
 
   const { user, profile, portfolio, reviews, earned, earnedByProject, active } = data;
   const verification = getVerification(user.id);
-  const isVerified = verification?.status === "verified";
+  const sample = isSample(user);
+  const isVerified = sample && verification?.status === "verified";
+  const city = getDetails(user.id).city || (sample ? "Dhaka" : "");
   const social = getSocial(user.id);
   const links = SOCIAL_ORDER.filter((k) => social[k]).map((k) => ({ key: k, href: social[k]! }));
   const completion = getProfileCompletion(user.id);
@@ -166,7 +167,7 @@ function ProfileView() {
   const title = profile?.title ?? "Learner on DokkhoNagorik";
   const bio =
     profile?.bio ??
-    `${firstName} is working through a DokkhoNagorik roadmap and building verified case studies.`;
+    `${firstName} is working through a DokkhoNagorik roadmap and building a portfolio.`;
   const avgRating = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : profile?.rating ?? 0;
   const readiness = profile?.readinessScore ?? 0;
   const skills = profile?.skills ?? [];
@@ -213,7 +214,7 @@ function ProfileView() {
               <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-ink-soft">
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-4 w-4 text-ink-muted" aria-hidden />
-                  Dhaka, {user.country}
+                  {[city, user.country].filter(Boolean).join(", ")}
                 </span>
                 {localTime && <span className="text-ink-muted">{localTime} local time</span>}
               </p>
@@ -234,7 +235,10 @@ function ProfileView() {
                       Complete profile
                     </span>
                   )}
-                  {profile && (
+                  {sample && (
+                    <span className="inline-flex items-center rounded-full bg-field px-3 py-1 text-[13px] font-medium text-ink-soft">Sample profile</span>
+                  )}
+                  {sample && profile && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-field px-3 py-1 text-[13px] font-medium text-ink-soft">
                       {readiness}% readiness score
                     </span>
@@ -268,15 +272,6 @@ function ProfileView() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setSaved((s) => !s)}
-              aria-pressed={saved}
-              aria-label={saved ? "Remove from saved talent" : "Save to your talent list"}
-              className="glass glass-button grid h-11 w-11 place-items-center rounded-full cursor-pointer"
-            >
-              <Heart className={`h-5 w-5 ${saved ? "fill-shapla text-shapla" : "text-ink-soft"}`} aria-hidden />
-            </button>
-            <button
-              type="button"
               onClick={copyLink}
               className="glass glass-button inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14.5px] font-semibold cursor-pointer"
             >
@@ -290,21 +285,21 @@ function ProfileView() {
               <FileText className="h-4 w-4" aria-hidden />
               CV
             </Link>
-            <button
+            {sample && <button
               type="button"
               onClick={() => setHireOpen(true)}
               aria-haspopup="dialog"
               className="press inline-flex h-11 items-center rounded-full bg-paddy px-5 text-[14.5px] font-semibold text-white hover:bg-paddy-deep cursor-pointer"
             >
               Hire or contact
-            </button>
+            </button>}
           </div>
         </header>
 
         <div className="relative z-[2] grid grid-cols-1 lg:grid-cols-[320px_1fr]">
           {/* Left rail */}
           <aside className="order-2 lg:order-1 border-t lg:border-t-0 lg:border-r border-ink/10 p-6 sm:p-8 space-y-9">
-            <dl className="grid grid-cols-3 gap-4">
+            {sample && profile && <dl className="grid grid-cols-3 gap-4">
               {[
                 [earned ? taka(earned) : "৳0", "Total earned"],
                 [String(reviews.length + active.length), "Projects"],
@@ -316,9 +311,9 @@ function ProfileView() {
                   <dd className="text-[13px] text-ink-muted mt-1.5">{l}</dd>
                 </div>
               ))}
-            </dl>
+            </dl>}
 
-            {profile && (
+            {sample && profile && (
               <section aria-labelledby="readiness-h">
                 <div className="flex items-baseline justify-between">
                   <h2 id="readiness-h" className="text-[15px] font-semibold">
@@ -354,23 +349,6 @@ function ProfileView() {
                     : "Prefers solo projects"}
                 </p>
               )}
-            </section>
-
-            <section aria-labelledby="verif-h">
-              <h2 id="verif-h" className="text-[15px] font-semibold">
-                Verification
-              </h2>
-              {isVerified && verification ? (
-                <p className="mt-2 flex items-center gap-2.5 text-[14.5px] text-ink-soft">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-paddy" aria-hidden />
-                  Identity checked with a {verification.method === "nid" ? "national ID card" : "student ID card"}
-                </p>
-              ) : (
-                <p className="mt-2 text-[14.5px] text-ink-muted">Identity not verified yet</p>
-              )}
-              <Link href="/about#verification" className="mt-1.5 inline-block text-[13.5px] font-medium text-paddy underline-offset-4 hover:underline">
-                How verification works
-              </Link>
             </section>
 
             <section aria-labelledby="level-h">
@@ -428,8 +406,7 @@ function ProfileView() {
                 )}
               </div>
               <p className={`mt-4 text-[16.5px] leading-[1.7] text-ink-soft max-w-[68ch] ${expanded ? "" : "line-clamp-3"}`}>
-                {bio} Typical projects start at {taka(profile?.expectedProjectBudgetBDT ?? 15000)} and run through
-                DokkhoNagorik milestone escrow, so every payment is tied to approved work.
+                {bio}
                 {profile && ` Most interested in ${profile.preferredProjectTypes.join(", ").toLowerCase()}.`}
               </p>
               <button
@@ -442,8 +419,8 @@ function ProfileView() {
               </button>
             </section>
 
-            {/* Work history */}
-            <section aria-labelledby="history-h" className="p-6 sm:p-8 border-b border-ink/10">
+            {/* Work history: paid projects exist only for sample accounts so far */}
+            {sample && profile && <section aria-labelledby="history-h" className="p-6 sm:p-8 border-b border-ink/10">
               <h2 id="history-h" className="font-display text-[24px] font-semibold">
                 Work history
               </h2>
@@ -523,7 +500,7 @@ function ProfileView() {
                   <p className="py-8 text-[15px] text-ink-muted">Nothing in progress right now. {firstName} is open to invites.</p>
                 )}
               </div>
-            </section>
+            </section>}
 
             {/* Portfolio */}
             <section aria-labelledby="portfolio-h" className="p-6 sm:p-8 border-b border-ink/10">

@@ -1,21 +1,19 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
-import { ArrowUpRight, BadgeCheck, FileText, FolderOpen, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import type { CSSProperties } from "react";
+import { ArrowUpRight, FileText, FolderOpen, ShieldCheck, Sparkles } from "lucide-react";
 import { PublicNavbar } from "@/components/shared/PublicNavbar";
 import { PublicFooter } from "@/components/shared/PublicFooter";
 import DotField from "@/components/landing/DotField";
 import { IntroVideo } from "@/components/landing/IntroVideo";
-import { taka } from "@/components/landing/data";
-import { aboutStats, faqPrototype, homeFaqs, journey, roadmapWeeks, topSkills, topTalents } from "@/components/landing/home";
-import { initialMarketplaceProjects } from "@/lib/seedData";
+import { aboutStats, homeFaqs, journey, roadmapWeeks, topSkills } from "@/components/landing/home";
+import { CAREER_PATHS, getPath, pathParts, type CareerPath } from "@/lib/paths";
 import { encodeCert } from "@/lib/certVerify";
-import { TrendingChallenges } from "@/components/landing/TrendingChallenges";
 
 const shell = "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12";
 
-const smeOpportunities = initialMarketplaceProjects.filter((p) => p.status === "open").slice(0, 3);
+const homeCareers = ["video", "brand", "marketing", "web", "data", "automation"].map(getPath).filter((p): p is CareerPath => !!p);
 
-// A real certificate of the demo account Maliha Chowdhury (see DEMO_STANDING in lib/engagement.ts).
+// The certificate of the sample account Maliha Chowdhury (see DEMO_STANDING in lib/engagement.ts).
 const malihaCert = encodeCert({
   id: "cert-demo-maliha-frontend",
   name: "Maliha Chowdhury",
@@ -29,21 +27,21 @@ const proof = [
     icon: ShieldCheck,
     title: "A certificate anyone can verify",
     body: "Pass a month's two timed exams with an average of 7 or more and the certificate comes with a public validation link. Change one detail in the link and it says so.",
-    cta: "Verify a certificate",
+    cta: "See a sample certificate",
     href: `/verify/${malihaCert}`,
   },
   {
     icon: FileText,
     title: "An ATS-friendly CV, built for you",
     body: "Skills, projects, certificates with their links, and achievements, written in one column with standard headings so job portals can read every line. Download as PDF or text.",
-    cta: "Open a CV",
+    cta: "See a sample CV",
     href: "/u/maliha/cv",
   },
   {
     icon: FolderOpen,
     title: "A public profile with real work",
-    body: "Level, badges, portfolio case studies by category, certificates and reviews, with a button for employers to make an offer.",
-    cta: "See a profile",
+    body: "Your level, badges, portfolio case studies and certificates on one page with its own link, ready to send to an employer or client.",
+    cta: "See a sample profile",
     href: "/u/maliha",
   },
 ];
@@ -90,17 +88,6 @@ function SectionHeading({
     </div>
   );
 }
-
-function SampleNote({ children, tone = "light" }: { children: ReactNode; tone?: "light" | "dark" }) {
-  return <p className={`mt-6 text-[13px] ${tone === "dark" ? "text-field/55" : "text-ink-muted"}`}>{children}</p>;
-}
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2);
 
 export default function LandingPage() {
   return (
@@ -218,7 +205,6 @@ export default function LandingPage() {
                   ))}
                 </dl>
               </div>
-              <SampleNote>Counted from the content on the platform today.</SampleNote>
             </div>
           </div>
         </section>
@@ -248,15 +234,7 @@ export default function LandingPage() {
                       <span lang="bn" className="font-display text-[15px] text-paddy">
                         {s.bn}
                       </span>
-                      {roadmapWeeks(s.href) ? (
-                        <span className="inline-flex items-center rounded-full bg-paddy-wash px-2.5 py-1 text-[12px] font-semibold text-paddy-deep">
-                          Full roadmap
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center rounded-full bg-ink/5 px-2.5 py-1 text-[12px] font-semibold text-ink-muted">
-                          Roadmap coming
-                        </span>
-                      )}
+                      
                     </div>
                     <h3 className="relative z-[2] mt-3 font-display type-semicondensed text-[25px] leading-tight font-semibold">
                       {s.name}
@@ -273,55 +251,37 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Top talents */}
-        <section id="talents" aria-labelledby="talents-title" className="pb-20 lg:pb-28">
+        {/* Careers */}
+        <section id="careers" aria-labelledby="careers-title" className="pb-20 lg:pb-28">
           <div className={shell}>
-            <SectionHeading
-              id="talents-title"
-              bn="সেরা প্রতিভা"
-              title="Meet the talents"
-              lede="Working profiles with levels, badges, certificates, portfolio and CV. Open one to see what a learner builds here."
-            />
-            <ul className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {topTalents.map((t, n) => (
-                <li key={t.handle} data-reveal style={i(n)}>
-                  <Link href={`/u/${t.handle}`} className="glass-strong group flex h-full flex-col rounded-[26px] p-6">
-                    <div className="relative z-[2] flex items-center gap-4">
-                      <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-paddy font-display text-[20px] font-semibold text-white">
-                        {initials(t.name)}
-                        <span className="absolute -bottom-1 -right-1 grid h-6 min-w-6 place-items-center rounded-full bg-haldi px-1 text-[11px] font-bold text-ink ring-2 ring-white">
-                          {n + 1}
-                        </span>
-                      </span>
-                      <div className="min-w-0">
-                        <p className="font-display text-[20px] leading-tight font-semibold truncate">{t.name}</p>
-                        <p className="mt-1 flex items-center gap-1 text-[13.5px] text-ink-muted">
-                          <MapPin className="h-3.5 w-3.5" aria-hidden /> {t.city}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="relative z-[2] mt-5 text-[15px] font-medium text-ink">{t.skill}</p>
-                    <div className="relative z-[2] mt-2 flex items-center gap-3">
-                      <span className="text-[13px] font-semibold text-paddy">Level {t.level}</span>
-                      <span aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10">
-                        <span className="block h-full rounded-full bg-paddy" style={{ width: `${t.level * 10}%` }} />
-                      </span>
-                    </div>
-                    <ul className="relative z-[2] mt-4 flex flex-wrap gap-1.5" aria-label="Badges">
-                      {t.badges.map((b) => (
-                        <li key={b} className="inline-flex items-center gap-1 rounded-full bg-paddy-wash px-2.5 py-1 text-[12px] font-medium text-paddy-deep">
-                          <BadgeCheck className="h-3 w-3" aria-hidden /> {b}
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="relative z-[2] mt-auto pt-5 text-[13.5px] text-ink-muted">
-                      <span className="font-medium text-paddy group-hover:underline">View profile, certificates and CV</span>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <SectionHeading
+                id="careers-title"
+                bn="পুরো ক্যারিয়ার"
+                title="Or choose a whole career"
+                lede="Every skill the work needs, in order: the craft, finding clients and growing into a business of your own."
+              />
+              <Link href="/careers" className="inline-flex shrink-0 items-center gap-1.5 text-[16px] font-semibold text-paddy hover:text-paddy-deep">
+                All {CAREER_PATHS.length} careers <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </div>
+            <ul className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {homeCareers.map((p, n) => (
+                <li key={p.id} data-reveal style={i(n % 3)}>
+                  <Link href={`/careers/${p.id}`} className="glass-strong group flex h-full flex-col rounded-[26px] p-6">
+                    <span lang="bn" className="relative z-[2] font-display text-[15px] text-paddy">
+                      {p.bn}
+                    </span>
+                    <h3 className="relative z-[2] mt-2 font-display type-semicondensed text-[25px] leading-tight font-semibold">{p.title}</h3>
+                    <p className="relative z-[2] mt-3 flex-1 text-[15px] leading-relaxed text-ink-soft">{p.line}</p>
+                    <p className="relative z-[2] mt-5 flex items-center justify-between text-[14px] font-medium text-ink-muted">
+                      {pathParts(p).length} skills
+                      <ArrowUpRight className="h-4 w-4 text-paddy transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
                     </p>
                   </Link>
                 </li>
               ))}
             </ul>
-            <SampleNote>Ranked by level points.</SampleNote>
           </div>
         </section>
 
@@ -357,7 +317,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Proof you can click: real links into working demo accounts */}
+        {/* Proof: links into the sample account */}
         <section id="stories" aria-labelledby="stories-title" className="relative overflow-hidden bg-ink text-field py-20 lg:py-32">
           <div className={shell}>
             <SectionHeading
@@ -365,7 +325,7 @@ export default function LandingPage() {
               tone="dark"
               bn="প্রমাণ"
               title="Proof you can click"
-              lede="What a learner walks away with. Every card opens a working page, so you can check it yourself."
+              lede="What you walk away with. Open each one to see how it looks."
             />
             <ul className="mt-14 grid grid-cols-1 lg:grid-cols-3 gap-5">
               {proof.map((p, n) => (
@@ -381,85 +341,6 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        {/* Trending */}
-        <section id="trending" aria-labelledby="trending-title" className="py-20 lg:py-28">
-          <div className={shell}>
-            <SectionHeading
-              id="trending-title"
-              bn="এখন ট্রেন্ডিং"
-              title="Trending challenges and campaigns"
-              lede="Join a challenge, ship something real, and let other learners vote and comment on it."
-            />
-            <div data-reveal className="mt-12">
-              <TrendingChallenges />
-            </div>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/challenges"
-                className="press inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white hover:bg-paddy-deep"
-              >
-                All challenges <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </Link>
-              <Link
-                href="/showcase"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold ring-1 ring-inset ring-ink/15 hover:ring-paddy"
-              >
-                Vote in the project showcase
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* SME bonus */}
-        <section id="opportunities" aria-labelledby="sme-title" className="pb-20 lg:pb-28">
-          <div className={shell}>
-            <div className="glass rounded-[36px] px-6 py-14 sm:px-12 lg:px-16 lg:py-16">
-              <div className="relative z-[2] grid grid-cols-1 lg:grid-cols-12 gap-12">
-                <div className="lg:col-span-5">
-                  <p className="inline-flex rounded-full bg-haldi/40 px-3 py-1 text-[13px] font-semibold">Bonus</p>
-                  <h2
-                    id="sme-title"
-                    className="mt-4 font-display type-semicondensed text-[clamp(30px,3.6vw,46px)] leading-[1.05] font-semibold text-balance"
-                  >
-                    Earn while you learn, with local businesses
-                  </h2>
-                  <p className="mt-4 text-[17px] leading-relaxed text-ink-soft max-w-[48ch]">
-                    Small businesses post short paid projects. Once a skill is verified, you can apply, and get
-                    paid per approved milestone.
-                  </p>
-                  <p className="mt-6 text-[15px] leading-relaxed text-ink-muted max-w-[48ch]">
-                    Payments are simulated while we are in the prototype stage, so no real money moves yet.
-                  </p>
-                  <Link
-                    href="/for-businesses"
-                    className="mt-8 inline-flex items-center gap-1.5 text-[15px] font-semibold text-paddy hover:text-paddy-deep"
-                  >
-                    For businesses <ArrowUpRight className="h-4 w-4" aria-hidden />
-                  </Link>
-                </div>
-                <ul className="lg:col-span-7 space-y-3">
-                  {smeOpportunities.map((o, n) => (
-                    <li key={o.title} data-reveal style={i(n)} className="glass-strong rounded-[22px] p-5 sm:p-6">
-                      <div className="relative z-[2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                          <h3 className="font-display text-[20px] leading-snug font-semibold">{o.title}</h3>
-                          <p className="mt-1 text-[14px] text-ink-muted">
-                            {o.businessName} · {o.category}
-                          </p>
-                        </div>
-                        <p className="font-display text-[24px] font-semibold text-paddy tabular-nums">{taka(o.budgetBDT)}</p>
-                      </div>
-                    </li>
-                  ))}
-                  <li>
-                    <SampleNote>Open projects on the platform now.</SampleNote>
-                  </li>
-                </ul>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -483,7 +364,7 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="lg:col-span-8 space-y-3">
-              {[faqPrototype, ...homeFaqs].map((f, n) => (
+              {homeFaqs.map((f, n) => (
                 <details
                   key={f.q}
                   data-reveal

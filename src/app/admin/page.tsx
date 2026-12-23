@@ -64,7 +64,7 @@ export default function AdminDashboardPage() {
               className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-semibold ring-1 ring-inset ring-ink/25 hover:ring-ink transition-shadow cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" aria-hidden />
-              Reset demo data
+              Reset sample data
             </button>
             <Link
               href="/learner"
@@ -81,7 +81,7 @@ export default function AdminDashboardPage() {
           <h1 className="font-display type-semicondensed text-[clamp(30px,3.6vw,44px)] leading-[1.04] font-semibold">
             Platform
           </h1>
-          <p className="mt-2 text-[15px] text-ink-muted">Figures come from the demo data in this browser</p>
+          <p className="mt-2 text-[15px] text-ink-muted">Figures come from the sample data in this browser</p>
         </div>
 
         <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl bg-ink/10 border border-ink/10">
@@ -141,9 +141,9 @@ export default function AdminDashboardPage() {
             </section>
 
             <section className="rounded-2xl bg-white border border-ink/10 p-6">
-              <h2 className="font-display type-semicondensed text-[22px] font-semibold">Demo data</h2>
+              <h2 className="font-display type-semicondensed text-[22px] font-semibold">Sample data</h2>
               <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-                This prototype keeps its data in localStorage. It currently holds {users.length} accounts and{" "}
+                Sample data is kept in this browser. It currently holds {users.length} accounts and{" "}
                 {projects.length} briefs. Resetting restores the original seed and clears your changes.
               </p>
               <button
@@ -151,7 +151,7 @@ export default function AdminDashboardPage() {
                 onClick={resetDemoData}
                 className="mt-5 inline-flex h-11 items-center rounded-full px-5 text-[14.5px] font-semibold ring-1 ring-inset ring-ink/25 hover:ring-ink transition-shadow cursor-pointer"
               >
-                Reset demo data
+                Reset sample data
               </button>
             </section>
           </div>

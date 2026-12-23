@@ -8,38 +8,31 @@ const columns = [
     links: [
       ["Careers", "/careers"],
       ["Skills", "/roadmaps"],
-      ["Skill check", "/learner/assessment"],
-      ["My roadmap", "/learner/roadmap"],
-      ["Practice briefs", "/learner/practice"],
+      ["Career coach", "/learner/coach"],
+      ["Practice projects", "/learner/practice"],
+    ],
+  },
+  {
+    title: "Your account",
+    links: [
+      ["Dashboard", "/learner"],
+      ["Assessments", "/learner/assessments"],
       ["Portfolio", "/learner/portfolio"],
-      ["Become an earner", "/learner/become-earner"],
+      ["CV", "/learner/cv"],
     ],
   },
   {
-    title: "Earn",
-    links: [
-      ["Funded projects", "/earner/find-projects"],
-      ["Earnings", "/earner/earnings"],
-      ["Teams", "/earner/teams"],
-      ["Reviews", "/earner/reviews"],
-    ],
-  },
-  {
-    title: "Hire",
-    links: [
-      ["Post a brief", "/business/post-project"],
-      ["Browse earners", "/business/browse-earners"],
-      ["Escrow and payments", "/business/payments"],
-      ["For businesses", "/for-businesses"],
-    ],
-  },
-  {
-    title: "Company",
+    title: "DokkhoNagorik",
     links: [
       ["How it works", "/how-it-works"],
-      ["Explore skills", "/explore-skills"],
       ["About", "/about"],
       ["Founders", "/founders"],
+      ["Sample account", "/demo"],
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
       ["Privacy", "/privacy"],
       ["Terms", "/terms"],
     ],
@@ -108,7 +101,7 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-8 pb-14 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[13.5px] text-field/55">
-          <p>© 2026 DokkhoNagorik. A working prototype for the Little Hope AI competition. Some profiles and projects are samples, and payments are simulated.</p>
+          <p>© 2026 DokkhoNagorik</p>
         </div>
       </div>
     </footer>

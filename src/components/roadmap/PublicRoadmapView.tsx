@@ -29,7 +29,7 @@ export function PublicRoadmapView({ roadmap }: { roadmap: PublicRoadmap }) {
           sections={roadmap.sections}
           statuses={statuses}
           onSetStatus={setStatus}
-          finish={{ label: "Browse open briefs", href: "/earner/find-projects" }}
+          finish={{ label: "See careers that use this skill", href: "/careers" }}
         />
       </div>
       <p className="mt-10 text-[13.5px] text-ink-muted text-center">

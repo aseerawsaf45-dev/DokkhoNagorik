@@ -6,12 +6,9 @@ import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import {
   SOCIAL_LABEL,
-  approveVerification,
   getProfileCompletion,
   getSocial,
-  getVerification,
   saveSocial,
-  submitVerification,
   useEngagementVersion,
   type SocialKey,
   type Verification,
@@ -59,7 +56,6 @@ export default function LearnerSettingsPage() {
         <CompletionCard userId={currentUser.id} />
         <AccountForm key={currentUser.id} user={currentUser} />
         <SocialForm key={`social-${currentUser.id}`} userId={currentUser.id} />
-        <VerificationSection userId={currentUser.id} />
       </div>
     </div>
   );
@@ -82,7 +78,7 @@ function CompletionCard({ userId }: { userId: string }) {
           </h2>
           <p className="mt-1 text-[14.5px] text-ink-soft">
             {left === 0
-              ? "Everything is done. Businesses see the Complete profile badge on your public page."
+              ? "Everything is done. Your public page shows the Complete profile badge."
               : `${left} ${left === 1 ? "step" : "steps"} left. Reach 100% to earn the Complete profile badge.`}
           </p>
         </div>
@@ -300,194 +296,5 @@ function SocialForm({ userId }: { userId: string }) {
         </div>
       </form>
     </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Identity verification
-// ---------------------------------------------------------------------------
-
-const METHOD_LABEL: Record<Verification["method"], string> = {
-  "student-id": "Student ID card",
-  nid: "National ID (NID) card",
-};
-const METHOD_SHORT: Record<Verification["method"], string> = { "student-id": "student ID card", nid: "NID card" };
-const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf"];
-const MAX_BYTES = 5 * 1024 * 1024;
-
-function VerificationSection({ userId }: { userId: string }) {
-  const v = getVerification(userId);
-  const [resubmitting, setResubmitting] = useState(false);
-  const showForm = !v || (v.status === "rejected" && resubmitting);
-
-  return (
-    <section id="verification" aria-labelledby="verification-h" className={`${card} scroll-mt-24`}>
-      <h2 id="verification-h" className={h2}>
-        Identity verification
-      </h2>
-      <p className="mt-1 max-w-[60ch] text-[14.5px] leading-relaxed text-ink-soft">
-        Businesses pay into escrow before work starts, so they need to know they are dealing with a real person.
-        Verify once with your student ID or NID. It takes a few minutes and it is required for a complete profile.{" "}
-        <Link href="/about#verification" className="font-medium text-paddy underline-offset-4 hover:underline">
-          Why we ask
-        </Link>
-      </p>
-
-      {v && v.status === "pending" && (
-        <div className="mt-6 rounded-xl bg-[#fbecc4] p-5 text-[#8a6410]">
-          <p className="flex items-center gap-2 text-[15px] font-semibold">
-            <Clock className="h-4 w-4" aria-hidden />
-            Waiting for review
-          </p>
-          <p className="mt-1.5 text-[14.5px] leading-relaxed">
-            You sent your {METHOD_SHORT[v.method]} ({v.fileName}) on{" "}
-            {dateFmt(v.submittedAt)}. A reviewer checks it by hand and you will get a notification when it is done.
-          </p>
-          <div className="mt-4 border-t border-[#8a6410]/20 pt-4">
-            <p className="text-[13.5px]">Demo only. In the live product a reviewer does this, not you.</p>
-            <button
-              type="button"
-              onClick={() => approveVerification(userId)}
-              className="press mt-2 inline-flex h-10 items-center rounded-full bg-white px-4 text-[14px] font-semibold text-ink ring-1 ring-inset ring-ink/15 hover:ring-ink/30 cursor-pointer"
-            >
-              Prototype: approve as reviewer
-            </button>
-          </div>
-        </div>
-      )}
-
-      {v && v.status === "verified" && (
-        <div className="mt-6 flex items-start gap-3 rounded-xl bg-paddy-wash p-5 text-paddy-deep">
-          <BadgeCheck className="h-6 w-6 shrink-0 text-paddy" aria-hidden />
-          <div>
-            <p className="text-[15px] font-semibold">Identity verified</p>
-            <p className="mt-1 text-[14.5px] leading-relaxed">
-              Checked with your {METHOD_SHORT[v.method]}
-              {v.reviewedAt ? ` on ${dateFmt(v.reviewedAt)}` : ""}. Your public page now shows the Verified badge.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {v && v.status === "rejected" && !resubmitting && (
-        <div className="mt-6 rounded-xl bg-shapla-wash p-5">
-          <p className="flex items-center gap-2 text-[15px] font-semibold text-shapla">
-            <ShieldAlert className="h-4 w-4" aria-hidden />
-            The reviewer could not accept this document
-          </p>
-          <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-soft">
-            Usually the photo is blurred, cut off, or the name doesn&apos;t match your account. Take a new photo in good
-            light with all four corners visible, then send it again.
-          </p>
-          <button type="button" onClick={() => setResubmitting(true)} className={`${primaryBtn} mt-4`}>
-            Send a new document
-          </button>
-        </div>
-      )}
-
-      {showForm && <VerificationForm userId={userId} onDone={() => setResubmitting(false)} />}
-    </section>
-  );
-}
-
-function VerificationForm({ userId, onDone }: { userId: string; onDone: () => void }) {
-  const [method, setMethod] = useState<Verification["method"]>("student-id");
-  const [file, setFile] = useState<File | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const onFile = (f: File | null) => {
-    setFile(null);
-    setError(null);
-    if (!f) return;
-    if (!ACCEPTED.includes(f.type)) {
-      setError("Choose a photo (JPG, PNG, WebP or HEIC) or a PDF");
-      return;
-    }
-    if (f.size > MAX_BYTES) {
-      setError(`This file is ${(f.size / 1024 / 1024).toFixed(1)} MB. The limit is 5 MB.`);
-      return;
-    }
-    setFile(f);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!file) {
-      setError(error ?? "Choose a photo or PDF of your card");
-      document.getElementById("verif-file")?.focus();
-      return;
-    }
-    submitVerification(userId, method, file.name);
-    onDone();
-  };
-
-  return (
-    <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-6">
-      <fieldset>
-        <legend className={labelCls}>Document</legend>
-        <div className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {(Object.keys(METHOD_LABEL) as Verification["method"][]).map((m) => (
-            <label
-              key={m}
-              className={`flex cursor-pointer items-start gap-3 rounded-xl p-4 ring-1 ring-inset ${
-                method === m ? "bg-paddy-wash ring-2 ring-paddy" : "bg-white ring-ink/15 hover:ring-ink/30"
-              }`}
-            >
-              <input
-                type="radio"
-                name="verif-method"
-                value={m}
-                checked={method === m}
-                onChange={() => setMethod(m)}
-                className="mt-1 h-4 w-4 accent-[var(--color-paddy)]"
-              />
-              <span>
-                <span className="block text-[15px] font-semibold">{METHOD_LABEL[m]}</span>
-                <span className="mt-0.5 block text-[13.5px] text-ink-soft">
-                  {m === "student-id"
-                    ? "From a school, college or university in Bangladesh"
-                    : "The front of your Bangladeshi national ID card"}
-                </span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <div>
-        <label htmlFor="verif-file" className={labelCls}>
-          Photo or scan of the card
-        </label>
-        <input
-          id="verif-file"
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
-          onChange={(e) => onFile(e.target.files?.[0] ?? null)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={`verif-file-help${error ? " verif-file-err" : ""}`}
-          className="block w-full rounded-xl bg-white p-2 text-[14.5px] text-ink-soft ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy aria-[invalid=true]:ring-shapla file:mr-3 file:h-9 file:cursor-pointer file:rounded-full file:border-0 file:bg-field file:px-4 file:text-[14px] file:font-semibold file:text-ink"
-        />
-        <p id="verif-file-help" className="mt-1.5 text-[13.5px] text-ink-muted">
-          JPG, PNG, WebP, HEIC or PDF, up to 5 MB. Your name and photo must be readable. We never ask you to type your NID
-          number.
-        </p>
-        {error && (
-          <p id="verif-file-err" role="alert" className="mt-1.5 text-[13.5px] text-shapla">
-            {error}
-          </p>
-        )}
-      </div>
-
-      <p className="rounded-xl bg-field p-4 text-[14px] leading-relaxed text-ink-soft">
-        In this prototype only the file name is saved. In production the document is encrypted, seen only by a reviewer,
-        and deleted 30 days after review.
-      </p>
-
-      <div>
-        <button type="submit" className={primaryBtn}>
-          Send for review
-        </button>
-      </div>
-    </form>
   );
 }

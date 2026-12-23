@@ -65,7 +65,7 @@ function Result() {
     <div className="glass-strong rounded-[28px] p-8 sm:p-10">
       <div className="relative z-[2]">
         <p className="inline-flex items-center gap-2 rounded-full bg-paddy px-4 py-1.5 text-[14px] font-semibold text-white">
-          <BadgeCheck className="h-4 w-4" aria-hidden /> Valid certificate
+          <BadgeCheck className="h-4 w-4" aria-hidden /> {c.id.startsWith("cert-demo-") ? "Sample certificate" : "Valid certificate"}
         </p>
         <p className="mt-6 text-[15px] text-ink-muted">Issued by DokkhoNagorik to</p>
         <h1 className="mt-1 font-display type-semicondensed text-[clamp(34px,5vw,54px)] leading-[1.02] font-semibold">{c.name}</h1>

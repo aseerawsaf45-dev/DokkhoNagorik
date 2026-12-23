@@ -153,7 +153,7 @@ export default function FindProjectsPage() {
           </h1>
           <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
             Open projects from local businesses, in taka. The client funds each milestone into escrow before work
-            starts. In the prototype, payments are simulated.
+            starts. Example projects and amounts.
           </p>
         </div>
 
@@ -298,7 +298,7 @@ export default function FindProjectsPage() {
 
               <p className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[13.5px] text-ink-muted">
                 <span className="inline-flex items-center gap-1">
-                  <BadgeCheck className="h-4 w-4 text-paddy" aria-hidden /> Escrow funded (simulated)
+                  <BadgeCheck className="h-4 w-4 text-paddy" aria-hidden /> Escrow funded (example)
                 </span>
                 <span>
                   {proj.businessName} · {proj.businessIndustry}

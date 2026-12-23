@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isSample } from "@/lib/sample";
 import { useApp } from "@/context/AppContext";
 import { LogoMark } from "./LogoMark";
 import { ThemeToggle } from "./ThemeToggle";
@@ -65,6 +66,8 @@ const roleLabel: Record<SidebarProps["role"], string> = {
   admin: "Admin",
 };
 
+const SAMPLE_ONLY = new Set(["/learner/become-earner", "/learner/featured", "/showcase", "/challenges"]);
+
 const learnerNav: NavSection[] = [
   {
     items: [
@@ -85,7 +88,6 @@ const learnerNav: NavSection[] = [
       { label: "Practice projects", href: "/learner/practice", icon: FolderGit2 },
       { label: "Portfolio", href: "/learner/portfolio", icon: Briefcase },
       { label: "My CV", href: "/learner/cv", icon: FileText },
-      { label: "Skill check", href: "/learner/assessment", icon: Award },
       { label: "Become an earner", href: "/learner/become-earner", icon: TrendingUp, highlight: true },
     ],
   },
@@ -215,10 +217,13 @@ function SidebarWithPath({ role }: SidebarProps) {
 }
 
 function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
-  const { unreadCount } = useApp();
+  const { currentUser, unreadCount } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const sections = navByRole[role];
+  // Sections that only have sample data stay out of a real account's menu.
+  const sections = isSample(currentUser)
+    ? navByRole[role]
+    : navByRole[role].map((s) => ({ ...s, items: s.items.filter((it) => !SAMPLE_ONLY.has(it.href)) }));
 
   return (
     <>

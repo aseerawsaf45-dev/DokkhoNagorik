@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "DokkhoNagorik: learn a skill, prove it, and get paid for escrow-funded work in Bangladesh";
+export const alt = "DokkhoNagorik: learn a skill, prove it and build your career";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

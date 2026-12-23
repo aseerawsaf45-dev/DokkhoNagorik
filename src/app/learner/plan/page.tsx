@@ -175,36 +175,7 @@ export default function LearnerPlanPage() {
         device={tagged(profile.goals, "Device")}
       />
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Opportunities */}
-        <section aria-labelledby="opps-title" className={`${card} flex flex-col p-6`}>
-          <h2 id="opps-title" className={h2}>
-            Opportunities
-          </h2>
-          <p className="mt-1 text-[14px] text-ink-muted">Open projects that match your track</p>
-          {plan.opportunities.length > 0 ? (
-            <ul className="mt-4 flex flex-col divide-y divide-ink/10">
-              {plan.opportunities.map((o) => (
-                <li key={o.id} className="py-3 first:pt-0">
-                  <p className="text-[15px] font-medium text-ink">{o.title}</p>
-                  <p className="mt-0.5 text-[13.5px] text-ink-soft">
-                    {o.client}, <span className="tabular-nums">৳{o.budget.toLocaleString("en-IN")}</span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
-              No open projects match your track right now. New ones are posted every week; finish a practice brief so
-              you&apos;re ready when they are.
-            </p>
-          )}
-          <Link href="/earner/find-projects" className={`${link} mt-auto pt-4`}>
-            Browse all projects
-            <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-          </Link>
-        </section>
-
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Roadmap */}
         <section aria-labelledby="roadmap-title" className={`${card} flex flex-col p-6`}>
           <h2 id="roadmap-title" className={h2}>

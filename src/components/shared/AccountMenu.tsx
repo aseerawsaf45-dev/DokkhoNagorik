@@ -102,7 +102,7 @@ export function AccountMenu({ variant = "avatar" }: { variant?: "avatar" | "side
             <span className="block truncate text-[14px] font-medium text-ink">{currentUser.name}</span>
             <span className="block truncate text-[12.5px] text-ink-muted">
               {roleLabel}
-              {isDemo ? " · demo" : ""}
+              {isDemo ? " · sample" : ""}
             </span>
           </span>
           <ChevronsUpDown className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
@@ -121,14 +121,15 @@ export function AccountMenu({ variant = "avatar" }: { variant?: "avatar" | "side
             <div className="min-w-0">
               <p className="truncate text-[15px] font-semibold">{currentUser.name}</p>
               <p className="truncate text-[13px] text-ink-muted">
-                {isDemo ? "Demo account, sample data" : `dokkhonagorik/u/${handle}`}
+                {isDemo ? "Sample account" : `dokkhonagorik/u/${handle}`}
               </p>
             </div>
           </div>
 
+          {isDemo && (
           <div className="border-t border-ink/10 pt-2">
             <p className="px-3 pb-1 text-[12px] font-medium uppercase tracking-[0.06em] text-ink-muted">
-              {isDemo ? "Try another demo role" : "Switch role"}
+              Other sample accounts
             </p>
             {SWITCHABLE.map((role) => {
               const info = ROLE_INFO[role];
@@ -157,6 +158,7 @@ export function AccountMenu({ variant = "avatar" }: { variant?: "avatar" | "side
               );
             })}
           </div>
+          )}
 
           <div className="mt-2 border-t border-ink/10 pt-2">
             <button type="button" onClick={() => go(homeFor(currentUser))} className={itemClass}>

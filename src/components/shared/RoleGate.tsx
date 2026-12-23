@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { ROLE_INFO, roleReady } from "@/lib/account";
+import { NotOpenYet } from "./SampleOnly";
 import type { Role } from "@/types";
 
 /**
@@ -28,10 +29,12 @@ export function RoleGate({
 
   const signedOut = ready && !currentUser;
   const wrongRole = Boolean(currentUser && currentUser.role !== role);
+  // Paid work and hiring only have sample data so far: real accounts can't enter them.
+  const notOpen = Boolean(currentUser?.cloud) && (role === "earner" || role === "business");
   const adminDenied = role === "admin" && wrongRole && Boolean(currentUser?.cloud);
   // A demo learner on a setup form (say, becoming an earner) stays on their own account.
-  const needsSwitch = wrongRole && !adminDenied && (Boolean(currentUser?.cloud) || !setup);
-  const needsSetup = Boolean(!setup && currentUser?.cloud && role !== "admin" && !roleReady(currentUser, role));
+  const needsSwitch = wrongRole && !adminDenied && !notOpen && (Boolean(currentUser?.cloud) || !setup);
+  const needsSetup = Boolean(!notOpen && !setup && currentUser?.cloud && role !== "admin" && !roleReady(currentUser, role));
 
   useEffect(() => {
     if (signedOut) {
@@ -56,6 +59,7 @@ export function RoleGate({
       </main>
     );
   }
+  if (notOpen) return <NotOpenYet />;
   if (!ready || !currentUser || needsSetup || needsSwitch) {
     return <div className="min-h-screen bg-field" aria-busy="true" aria-label="Loading your dashboard" />;
   }

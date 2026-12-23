@@ -4,6 +4,7 @@
 // activity streaks and badges, ranking, featured work with comments, social links, ID verification,
 // profile completion and the personalised plan. Demo data lives in localStorage like mockStore.
 
+import { isSample } from "@/lib/sample";
 import { useSyncExternalStore } from "react";
 import { fieldOf } from "./field";
 import { CAREERS as CAREER_LIST, payLine } from "./careers";
@@ -442,7 +443,7 @@ export function getBadges(userId: string): Badge[] {
     { id: "quiz-4", label: "Quiz regular", description: "Took 4 weekly quizzes", earned: quizzes.length >= 4 },
     { id: "perfect", label: "Perfect score", description: "Scored 10 out of 10 on any quiz or exam", earned: attempts.some((a) => a.rating === 10) },
     { id: "certified", label: "Certified", description: "Averaged 7 or more across a month's two exams", earned: certs.length > 0 },
-    { id: "complete", label: "Complete profile", description: "Reached 100% profile completion, including ID verification", earned: completion.percent === 100 },
+    { id: "complete", label: "Complete profile", description: "Reached 100% profile completion", earned: completion.percent === 100 },
     { id: "beast", label: "Beast", description: "Reached level 7", earned: level >= 7 },
   ];
   return list.map((b) => (demo.has(b.id) ? { ...b, earned: true } : b));
@@ -578,7 +579,9 @@ export function getLeaderboard(user: { id: string; name: string }, track?: Track
         streak: streakFrom(r.activity).current,
       };
     });
-  return [...PEERS.map((p) => ({ ...p, field: p.track ? TRACK_LABEL[p.track] : "" })), ...others, you]
+  // Invented peers fill the list for sample accounts only.
+  const peers = isSample(mockStore.getCurrentUser()) ? PEERS : [];
+  return [...peers.map((p) => ({ ...p, field: p.track ? TRACK_LABEL[p.track] : "" })), ...others, you]
     .filter((r) => !track || r.track === track)
     .sort((a, b) => b.points - a.points);
 }
@@ -716,22 +719,6 @@ export function getVerification(userId: string): Verification | null {
  * Demo flow: only the file name is stored, never the image. A real deployment must upload the
  * document to secure storage, have a person review it, and delete it after review.
  */
-export function submitVerification(userId: string, method: Verification["method"], fileName: string) {
-  const s = read();
-  write({
-    ...s,
-    verification: { ...s.verification, [userId]: { method, status: "pending", fileName, submittedAt: new Date().toISOString() } },
-  });
-}
-
-/** Demo only: simulates a reviewer approving the document (the admin verification queue would do this). */
-export function approveVerification(userId: string) {
-  const s = read();
-  const v = s.verification[userId];
-  if (!v) return;
-  write({ ...s, verification: { ...s.verification, [userId]: { ...v, status: "verified", reviewedAt: new Date().toISOString() } } });
-}
-
 export type CompletionItem = { id: string; label: string; done: boolean; href: string };
 
 export function getProfileCompletion(userId: string): { percent: number; items: CompletionItem[] } {
@@ -740,14 +727,12 @@ export function getProfileCompletion(userId: string): { percent: number; items: 
   const learner = mockStore.getLearnerProfile(userId);
   const social = getSocial(userId);
   const portfolio = mockStore.getPortfolioProjects(userId);
-  const verification = getVerification(userId);
   const items: CompletionItem[] = [
     { id: "photo", label: "Add a profile photo", done: !!user?.avatar, href: "/learner/settings" },
     { id: "goals", label: "Tell us your interests and goals", done: !!learner && learner.interests.length > 0, href: "/onboarding/learner" },
     { id: "skills", label: "List at least three skills", done: (learner?.skills.length ?? 0) >= 3, href: "/learner/settings" },
     { id: "social", label: "Link two profiles (LinkedIn, GitHub, Behance…)", done: Object.keys(social).length >= 2, href: "/learner/settings" },
     { id: "portfolio", label: "Publish one case study", done: portfolio.some((p) => p.isPublished), href: "/learner/portfolio" },
-    { id: "verified", label: "Verify your identity (student ID or NID)", done: verification?.status === "verified", href: "/learner/settings#verification" },
   ];
   const percent = Math.round((items.filter((i) => i.done).length / items.length) * 100);
   return { percent, items };

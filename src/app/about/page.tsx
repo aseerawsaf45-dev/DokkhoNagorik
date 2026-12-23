@@ -11,17 +11,17 @@ const pillars = [
   {
     icon: Target,
     title: "A clear direction",
-    body: "Each roadmap is built around the work small businesses here actually post, so study time goes into skills someone will pay for.",
+    body: "Choose a whole career or one skill. Each has its lessons in order, with the hours it takes and where demand is moving.",
   },
   {
     icon: Award,
-    title: "Proof, not certificates",
-    body: "Practice briefs become reviewed case studies: the problem, your approach and the finished files a client can open.",
+    title: "Proof of what you can do",
+    body: "Every stage ends with a project. Your portfolio, certificates and CV collect the results on one page you can send to anyone.",
   },
   {
     icon: Users,
-    title: "Safe for both sides",
-    body: "Businesses fund each project into escrow before work starts and release it milestone by milestone, so nobody works or pays on trust alone.",
+    title: "Help in your language",
+    body: "The AI coach plans with you, and any lesson can be explained in simple Bangla or English and read aloud.",
   },
 ];
 
@@ -46,7 +46,7 @@ export default function AboutPage() {
               style={{ "--i": 1 } as React.CSSProperties}
               className="mt-6 text-[18px] leading-relaxed text-ink-soft max-w-[60ch] text-pretty"
             >
-              Learn with direction, prove what you can do, and get paid for it by businesses in Bangladesh.
+              Learn digital skills with a clear direction, and show what you can do.
             </p>
           </div>
 
@@ -57,15 +57,11 @@ export default function AboutPage() {
               </h2>
               <p>
                 A lot of people in Bangladesh spend hundreds of hours on video courses and still can&apos;t
-                find their first paid job. At the same time, small businesses need design, web and marketing
-                help, but they have been let down by freelancers who disappear or agencies they can&apos;t
-                afford.
+                find their first paid job.
               </p>
               <p>
-                DokkhoNagorik connects the two with a <strong className="font-semibold text-ink">skill-to-income path</strong>.
-                Instead of handing out certificates, we take learners through briefs modelled on real client
-                work, turn the results into case studies a business can check, and match them with local
-                projects paid through milestone escrow.
+                DokkhoNagorik puts the whole path in one place: which career fits you, what to learn first, free lessons
+                for each step, projects to practise on, and a portfolio and CV built from what you finish.
               </p>
               <div className="pt-2 flex flex-wrap gap-3">
                 <Link
@@ -103,68 +99,6 @@ export default function AboutPage() {
             </ul>
           </div>
 
-          <section
-            id="verification"
-            aria-labelledby="verification-h"
-            className="mt-24 lg:mt-32 grid grid-cols-1 lg:grid-cols-12 gap-12"
-          >
-            <div className="lg:col-span-5 max-w-[60ch]">
-              <h2
-                id="verification-h"
-                className="font-display type-semicondensed text-[clamp(28px,3.2vw,40px)] leading-[1.05] font-semibold text-balance"
-              >
-                Why we ask for your ID
-              </h2>
-              <p lang="bn" className="mt-5 font-display text-[22px] leading-snug text-ink">
-                একটু ঝামেলা হবে, কিন্তু security লাগবে।
-              </p>
-              <p className="mt-2 text-[17px] leading-relaxed text-ink-soft">
-                It is a little extra work, and we would rather say so. But a business pays into escrow before any work
-                starts, so it needs to know it is dealing with a real person. Checking IDs also stops one person from
-                running several accounts to fake reviews or take projects they can&apos;t deliver.
-              </p>
-              <p className="mt-4 text-[17px] leading-relaxed text-ink-soft">
-                You verify once, from{" "}
-                <Link href="/learner/settings#verification" className="font-semibold text-paddy underline-offset-4 hover:underline">
-                  your settings
-                </Link>
-                . It is the last step to a complete profile.
-              </p>
-            </div>
-
-            <div className="lg:col-span-7 glass-strong rounded-[28px] p-6 sm:p-8">
-              <dl className="relative z-[2] divide-y divide-ink/10">
-                {[
-                  {
-                    q: "What we accept",
-                    a: "A student ID card from a school, college or university in Bangladesh, or your national ID (NID) card. A clear photo or a PDF scan, up to 5 MB. We never ask you to type your NID number.",
-                  },
-                  {
-                    q: "Who sees it",
-                    a: "One reviewer on our team, to check that the name and photo match your account. Businesses and other learners never see the document. They only see a Verified badge on your profile.",
-                  },
-                  {
-                    q: "How we keep it",
-                    a: "The document is stored encrypted and deleted 30 days after review. After that we keep only the result: verified or not, the date, and whether it was a student ID or an NID.",
-                  },
-                  {
-                    q: "How long it takes",
-                    a: "In this prototype you can approve it yourself from Settings to see the result straight away. In the live service a reviewer does it and you get a notification when it is done. If the photo is blurred or cut off, you can send a new one.",
-                  },
-                  {
-                    q: "In this prototype",
-                    a: "Nothing is uploaded. Only the file name is saved in your browser, so you can try the flow without sharing a real document.",
-                  },
-                ].map((item) => (
-                  <div key={item.q} className="py-5 first:pt-0 last:pb-0">
-                    <dt className="font-display type-semicondensed text-[20px] leading-tight font-semibold">{item.q}</dt>
-                    <dd className="mt-2 text-[16px] leading-relaxed text-ink-soft">{item.a}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </section>
-
           <section aria-labelledby="founders-h" className="mt-24 lg:mt-32">
             <h2
               id="founders-h"
@@ -178,9 +112,7 @@ export default function AboutPage() {
               <Link href="/founders" className="font-semibold text-paddy underline underline-offset-4">
                 Meet them
               </Link>
-              . It is a working prototype for the Little Hope AI competition: the roadmaps, accounts, CVs and
-              certificates all work, some learner profiles and business projects are samples, and payments are
-              simulated.
+              .
             </p>
             <ul className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
               {founders.map((p, n) => (

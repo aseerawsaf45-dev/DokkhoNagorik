@@ -12,8 +12,10 @@ export const WANTS = [
   { value: "projects", label: "Practice projects", hint: "Briefs to build real work for your portfolio" },
   { value: "challenges", label: "Challenges and showcase", hint: "Monthly challenges, votes and feedback from other learners" },
   { value: "english", label: "English for work", hint: "Speaking and writing for clients and interviews" },
-  { value: "paid", label: "Paid work when I'm ready", hint: "Projects from small businesses you can apply for" },
+  { value: "paid", label: "Freelancing", hint: "Learn to find clients, price your work and get paid" },
 ] as const;
+/** Shown in the survey: challenges need other learners' entries, so they wait until that part opens. */
+export const SURVEY_WANTS = WANTS.filter((w) => w.value !== "challenges");
 export type Want = (typeof WANTS)[number]["value"];
 
 export const DEVICES = [

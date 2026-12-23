@@ -30,7 +30,7 @@ export default function FeaturedWorkPage() {
       <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
         Each week a reviewer picks learner projects worth studying and explains why. Read the comment, then add your own.
       </p>
-      <p className="mt-2 text-[13.5px] text-ink-muted">The featured learners on this page are demo examples.</p>
+      <p className="mt-2 text-[13.5px] text-ink-muted">The learners and reviewers on this page are examples.</p>
 
       {!isClient || !currentUser ? (
         <div className="mt-8 flex flex-col gap-6" aria-busy="true" aria-label="Loading featured work">

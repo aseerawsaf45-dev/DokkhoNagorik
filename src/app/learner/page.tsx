@@ -9,7 +9,6 @@ import { fieldOf } from "@/lib/field";
 import {
   getActivityDays,
   getBadges,
-  getLeaderboard,
   getProfileCompletion,
   getSchedule,
   getStreak,
@@ -124,10 +123,6 @@ export default function LearnerOverviewPage() {
     schedule.find((a) => a.status === "open") ??
     schedule.filter((a) => a.status === "upcoming").sort((a, b) => a.opensAt.localeCompare(b.opensAt))[0];
 
-  const board = getLeaderboard(currentUser);
-  const position = board.findIndex((r) => r.isYou) + 1;
-  const you = board[position - 1];
-
   const completion = getProfileCompletion(currentUser.id);
   const nextItem = completion.items.find((i) => !i.done);
 
@@ -223,13 +218,9 @@ export default function LearnerOverviewPage() {
           cta="Assessments"
         />
         <SmallCard
-          label="Your rank"
-          value={
-            <span className="tabular-nums">
-              {position} of {board.length}
-            </span>
-          }
-          context={you ? `${you.points.toLocaleString("en-IN")} points across all tracks` : "Earn points by learning"}
+          label="Your points"
+          value={<span className="tabular-nums">{level.points.toLocaleString("en-IN")}</span>}
+          context="From finished topics, active days, quizzes and exams"
           href="/learner/ranking"
           cta="Ranking"
         />
@@ -423,17 +414,17 @@ export default function LearnerOverviewPage() {
         <div className="flex flex-col gap-6">
           <section className={`${card} p-5`}>
             <h2 className="font-display type-semicondensed text-[18px] font-semibold leading-tight">
-              Next step: apply as an earner
+              Next step: show your work
             </h2>
             <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-              You have {portfolioCount} published {portfolioCount === 1 ? "case study" : "case studies"}. An earner
-              profile lets you apply for escrow-funded projects from businesses.
+              You have {portfolioCount} published {portfolioCount === 1 ? "case study" : "case studies"}. A case study
+              shows an employer or client the problem, what you did and the result.
             </p>
             <Link
-              href="/learner/become-earner"
+              href="/learner/portfolio"
               className="press mt-4 inline-flex h-11 w-full items-center justify-center rounded-full bg-paddy text-[14.5px] font-semibold text-white hover:bg-paddy-deep"
             >
-              Check readiness
+              Open your portfolio
             </Link>
           </section>
 

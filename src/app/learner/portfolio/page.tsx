@@ -174,7 +174,7 @@ export default function PortfolioBuilderPage() {
             Portfolio
           </h1>
           <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-soft">
-            Businesses judge your applications by these case studies. Lead with the problem, what you did and the
+            Employers and clients judge you by these case studies. Lead with the problem, what you did and the
             outcome.
           </p>
         </div>
@@ -336,7 +336,7 @@ export default function PortfolioBuilderPage() {
               {editingProject ? "Edit case study" : "New case study"}
             </h2>
             <p className="mt-1 text-[14.5px] text-ink-soft">
-              Be specific about the problem and the outcome so businesses can judge your work.
+              Be specific about the problem and the outcome so an employer or client can judge your work.
             </p>
 
             <form onSubmit={handleSave} className="mt-5 flex flex-col gap-4">

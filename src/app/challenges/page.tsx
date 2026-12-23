@@ -69,7 +69,7 @@ export default function ChallengesPage() {
           </ol>
         )}
         <p className="mt-8 text-[13.5px] text-ink-muted">
-          Prizes are examples while we are in the prototype stage.
+          Prizes, entries and votes shown here are examples.
         </p>
       </main>
       <PublicFooter />

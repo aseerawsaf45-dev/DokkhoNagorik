@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "DokkhoNagorik",
     short_name: "DokkhoNagorik",
-    description: "Skill checks, roadmaps and escrow-funded projects for designers and developers in Bangladesh.",
+    description: "Careers, skills, lessons and a CV that shows what you can do, built for Bangladesh.",
     start_url: "/",
     display: "standalone",
     background_color: "#EEF2EC",

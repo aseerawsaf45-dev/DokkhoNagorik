@@ -25,7 +25,7 @@ export default function NotificationsPage() {
                   Notifications
                 </h1>
                 <p className="mt-3 text-[17px] leading-relaxed text-ink-soft max-w-[56ch]">
-                  Updates on your roadmap, project applications and escrow payouts.
+                  Updates on your learning, quizzes and certificates.
                 </p>
               </div>
 

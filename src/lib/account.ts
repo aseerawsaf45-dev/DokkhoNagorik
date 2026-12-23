@@ -26,7 +26,8 @@ export function homeFor(user: User): string {
   const info = ROLE_INFO[user.role];
   // Demo accounts come with their profiles already made.
   if (!user.cloud) return info.dashboard;
-  return roleReady(user, user.role) ? info.dashboard : info.setup;
+  // Paid work and hiring aren't open yet, so every real account starts on the learning side.
+  return roleReady(user, "learner") ? ROLE_INFO.learner.dashboard : ROLE_INFO.learner.setup;
 }
 
 /** The dashboard a path belongs to, if any. */

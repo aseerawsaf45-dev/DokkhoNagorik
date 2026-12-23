@@ -31,9 +31,6 @@ export default function NotFound() {
           <Link href="/roadmaps" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-semibold ring-1 ring-inset ring-ink/15 hover:ring-paddy">
             Skills
           </Link>
-          <Link href="/showcase" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-semibold ring-1 ring-inset ring-ink/15 hover:ring-paddy">
-            Showcase
-          </Link>
         </div>
       </main>
       <PublicFooter />

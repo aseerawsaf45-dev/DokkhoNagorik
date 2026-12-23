@@ -7,6 +7,7 @@ import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { countTopics, studyHours, type PublicRoadmap } from "@/lib/roadmaps";
 import { opportunitiesFor } from "@/lib/opportunities";
+import { isSample } from "@/lib/sample";
 import { getChallenges, challengeStatus } from "@/lib/showcase";
 
 const subscribeNoop = () => () => {};
@@ -83,7 +84,8 @@ export default function OpportunitiesPage() {
   const want = (w: (typeof o.wants)[number]) => o.wants.includes(w);
   const practice = mockStore.getPracticeProjects().slice(0, 4);
   const openBriefs = mockStore.getMarketplaceProjects().filter((p) => p.status === "open").length;
-  const challenges = now ? getChallenges(now).filter((c) => challengeStatus(c, now) !== "ended").slice(0, 3) : [];
+  const sample = isSample(currentUser);
+  const challenges = now && sample ? getChallenges(now).filter((c) => challengeStatus(c, now) !== "ended").slice(0, 3) : [];
   const resources = o.resources.slice(0, 12);
   const total =
     (o.main ? 1 : 0) + o.skills.length + o.moreRoles.length + resources.length + o.projects.length + practice.length + challenges.length;
@@ -97,8 +99,8 @@ export default function OpportunitiesPage() {
         Your learning opportunities
       </h1>
       <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-ink-soft">
-        {total} ways to learn that fit what you told us: your main roadmap, extra skills, free courses, projects to build and
-        challenges to enter. All free.{" "}
+        {total} ways to learn that fit what you told us: your main roadmap, extra skills, free courses and projects to
+        build. All free.{" "}
         <Link href="/onboarding/learner" className="font-medium text-paddy underline-offset-4 hover:underline">
           Change your answers
         </Link>
@@ -214,7 +216,7 @@ export default function OpportunitiesPage() {
             </span>
           </Link>
         )}
-        {want("challenges") && (
+        {sample && want("challenges") && (
           <Link href="/challenges" className="rounded-[18px] bg-white p-5 ring-1 ring-ink/10 hover:ring-paddy/40">
             <Trophy className="h-5 w-5 text-paddy" aria-hidden />
             <span className="mt-3 block text-[16px] font-semibold">Challenges and showcase</span>
@@ -225,7 +227,7 @@ export default function OpportunitiesPage() {
             </span>
           </Link>
         )}
-        {want("paid") && (
+        {sample && want("paid") && (
           <Link href="/learner/become-earner" className="rounded-[18px] bg-white p-5 ring-1 ring-ink/10 hover:ring-paddy/40">
             <Briefcase className="h-5 w-5 text-paddy" aria-hidden />
             <span className="mt-3 block text-[16px] font-semibold">Paid projects when you&apos;re ready</span>

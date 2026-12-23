@@ -7,7 +7,7 @@ import { PublicFooter } from "@/components/shared/PublicFooter";
 export const metadata: Metadata = {
   title: "Terms of Service | DokkhoNagorik",
   description:
-    "The terms that cover learner roadmaps, earner work and milestone escrow for businesses on DokkhoNagorik.",
+    "The terms for learning on DokkhoNagorik.",
 };
 
 const shell = "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12";
@@ -25,7 +25,7 @@ export default function TermsOfServicePage() {
             <h1 className="mt-3 font-display type-condensed text-[clamp(44px,6vw,80px)] leading-[0.95] font-semibold tracking-[-0.01em]">
               Terms of service
             </h1>
-            <p className="mt-4 text-[15px] text-ink-muted">Last updated 1 December 2026</p>
+            <p className="mt-4 text-[15px] text-ink-muted">Last updated 23 December 2026</p>
           </div>
 
           <div className="mt-12 max-w-[820px] glass-strong rounded-[28px] p-6 sm:p-10">
@@ -40,28 +40,26 @@ export default function TermsOfServicePage() {
               </section>
 
               <section className="space-y-3">
-                <h2 className={h2}>2. Learner and earner responsibilities</h2>
+                <h2 className={h2}>2. Your work</h2>
                 <p>
-                  Learners and earners must submit their own work for skill checks, practice briefs and
-                  paid client deliverables. Misrepresenting your identity, plagiarism and automated abuse
+                  Submit your own work for quizzes, exams, projects and your portfolio. Misrepresenting your identity, plagiarism and automated abuse
                   of assessments are not allowed.
                 </p>
               </section>
 
               <section className="space-y-3">
-                <h2 className={h2}>3. Businesses and milestone escrow</h2>
+                <h2 className={h2}>3. What we don’t promise</h2>
                 <p>
-                  Businesses that post paid projects agree to set clear acceptance criteria and to fund
-                  each milestone before work on it begins. When a milestone is approved, its funds are paid
-                  to the verified earner&apos;s chosen payout method. In the current prototype, escrow and
-                  payouts are simulated and no real money moves.
+                  Learning here is free. Pay and demand figures come from the sources shown beside them and can
+                  change. We don&apos;t promise a job, clients or income, and AI answers can be wrong, so check
+                  anything important. We don&apos;t handle payments between people.
                 </p>
               </section>
 
               <section className="space-y-3">
-                <h2 className={h2}>4. Contact and disputes</h2>
+                <h2 className={h2}>4. Contact</h2>
                 <p>
-                  For support or to raise a milestone dispute, {CONTACT_EMAIL ? (
+                  For support, {CONTACT_EMAIL ? (
                     <>
                       email{" "}
                       <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-paddy underline-offset-4 hover:underline">

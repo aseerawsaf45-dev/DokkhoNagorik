@@ -30,18 +30,11 @@ const NOTICES: Record<string, string> = {
 const inputClass =
   "h-12 w-full rounded-xl bg-white px-4 text-[15px] text-ink ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-paddy";
 
-const demoAccounts = [
-  { email: "learner@dokkhonagorik.demo", label: "Learner", person: "Tanvir Ahmed" },
-  { email: "earner@dokkhonagorik.demo", label: "Earner", person: "Sabbir Hossain" },
-  { email: "business@dokkhonagorik.demo", label: "Business", person: "Karnaphuli Courier" },
-  { email: "admin@dokkhonagorik.demo", label: "Admin", person: "Moderation team" },
-];
-
 export default function LoginPage() {
   const router = useRouter();
   const { setCurrentUser } = useApp();
-  const [email, setEmail] = useState(cloudEnabled ? "" : "learner@dokkhonagorik.demo");
-  const [password, setPassword] = useState(cloudEnabled ? "" : "demo1234");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -65,8 +58,8 @@ export default function LoginPage() {
       else
         setError(
           cloudEnabled
-            ? "No sample account uses this email. Pick one of the sample accounts below."
-            : "Real accounts aren't switched on for this server yet. Pick one of the sample accounts below."
+            ? "No sample account uses this email."
+            : "Sign-in isn't available right now. You can still look around with a sample account."
         );
       return;
     }
@@ -98,12 +91,6 @@ export default function LoginPage() {
     }
   };
 
-  const setDemoAccount = (roleEmail: string) => {
-    setEmail(roleEmail);
-    setPassword("demo1234");
-    setError("");
-  };
-
   return (
     <div className="relative min-h-screen flex flex-col text-ink">
       <PublicNavbar />
@@ -112,9 +99,7 @@ export default function LoginPage() {
           <div className="relative z-[2]">
             <h1 className="font-display type-semicondensed text-[36px] leading-[1.05] font-semibold">Sign in</h1>
             <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-              {cloudEnabled
-                ? "Sign in with your email and password, or try one of the sample accounts below."
-                : "Pick a sample account below to look around."}
+              Pick up where you left off.
             </p>
 
             {notice && (
@@ -182,36 +167,14 @@ export default function LoginPage() {
               )}
             </form>
 
-            <fieldset className="mt-8 border-t border-ink/10 pt-6">
-              <legend className="sr-only">Sample accounts</legend>
-              <p className="text-[14px] text-ink-muted mb-3">
-                Sample accounts{cloudEnabled ? " (saved in this browser only)" : ""}, password demo1234
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {demoAccounts.map((acc) => {
-                  const selected = email === acc.email;
-                  return (
-                    <button
-                      key={acc.email}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setDemoAccount(acc.email)}
-                      className={`rounded-xl px-3.5 py-3 text-left ring-1 ring-inset transition-colors ${
-                        selected ? "bg-paddy-wash ring-paddy/40" : "bg-white/60 ring-ink/10 hover:bg-white"
-                      }`}
-                    >
-                      <span className="block text-[14px] font-semibold text-ink">{acc.label}</span>
-                      <span className="block text-[13px] text-ink-muted mt-0.5">{acc.person}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-
             <p className="mt-8 text-[14px] text-ink-soft">
               New here?{" "}
               <Link href="/register" className="font-semibold text-paddy hover:underline">
-                Create an account
+                Create a free account
+              </Link>{" "}
+              or{" "}
+              <Link href="/demo" className="font-semibold text-paddy hover:underline">
+                look around with a sample account
               </Link>
             </p>
           </div>
