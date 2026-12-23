@@ -267,7 +267,8 @@ export type WritingFeedback = {
   good: string;
   points: { text: string; met: boolean; note: string }[];
   fixes: { wrong: string; better: string; why: string }[];
-  improved: string;
+  /** Arrives after the corrections, from its own request. */
+  improved?: string;
   next: string;
   lang: "en" | "bn";
 };

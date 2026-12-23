@@ -108,6 +108,7 @@ function Desk({ userId, id }: { userId: string; id: string }) {
   const [lang, setLang] = useState<"bn" | "en">(w.feedback?.lang ?? "bn");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [rewriting, setRewriting] = useState(false);
   const result = useRef<HTMLElement>(null);
   const alive = useRef(true);
   const latest = useRef(w);
@@ -132,20 +133,24 @@ function Desk({ userId, id }: { userId: string; id: string }) {
 
   const check = async () => {
     const text = w.text.trim();
-    if (busy) return;
+    if (busy || rewriting) return;
     if (text.length < MIN_TEXT) {
       setError("Write a few sentences first.");
       return;
     }
     setBusy(true);
     setError("");
-    try {
-      const res = await fetch("/api/writing", {
+    const post = (rewrite: boolean) =>
+      fetch("/api/writing", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ task: id, text, lang, about: w.about }),
-      });
-      const d = (await res.json()) as { status: string; message?: string; feedback?: WritingFeedback };
+        body: JSON.stringify({ task: id, text, lang, about: w.about, rewrite }),
+      }).then((r) => r.json() as Promise<{ status: string; message?: string; feedback?: WritingFeedback; improved?: string }>);
+    setRewriting(true);
+    const better = post(true).then((d) => (d.status === "ok" ? d.improved : undefined), () => undefined);
+    void better.then(() => alive.current && setRewriting(false));
+    try {
+      const d = await post(false);
       if (!alive.current) return;
       if (d.status !== "ok" || !d.feedback) {
         setError(d.message ?? "The AI couldn't check this right now. Try again.");
@@ -154,6 +159,10 @@ function Desk({ userId, id }: { userId: string; id: string }) {
       const now = latest.current; // the learner may have kept typing
       save({ ...now, checked: text, feedback: d.feedback, tries: now.tries + 1, ready: now.ready || d.feedback.verdict === "ready" });
       setTimeout(() => result.current?.focus(), 50);
+      void better.then((improved) => {
+        const cur = latest.current;
+        if (improved && alive.current && cur.feedback && cur.checked === text) save({ ...cur, feedback: { ...cur.feedback, improved } });
+      });
     } catch {
       if (alive.current) setError("Couldn't connect. Your text is saved. Check your internet and try again.");
     } finally {
@@ -240,7 +249,7 @@ function Desk({ userId, id }: { userId: string; id: string }) {
                   </button>
                 ))}
               </div>
-              <button type="submit" disabled={busy} className={primary}>
+              <button type="submit" disabled={busy || rewriting} className={primary}>
                 {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                 {busy ? "Checking…" : w.feedback ? "Check again" : "Check my writing"}
               </button>
@@ -252,7 +261,7 @@ function Desk({ userId, id }: { userId: string; id: string }) {
             )}
           </form>
 
-          {w.feedback && <Result ref={result} f={w.feedback} changed={w.checked !== w.text.trim()} />}
+          {w.feedback && <Result ref={result} f={w.feedback} changed={w.checked !== w.text.trim()} rewriting={rewriting} />}
           {w.ready && next && (
             <Link href={`/learner/writing?task=${next.id}`} className={primary}>
               Next: {next.title} <ArrowRight className="h-4 w-4" aria-hidden />
@@ -293,7 +302,7 @@ function Desk({ userId, id }: { userId: string; id: string }) {
   );
 }
 
-function Result({ f, changed, ref }: { f: WritingFeedback; changed: boolean; ref: React.Ref<HTMLElement> }) {
+function Result({ f, changed, rewriting, ref }: { f: WritingFeedback; changed: boolean; rewriting: boolean; ref: React.Ref<HTMLElement> }) {
   const [copied, setCopied] = useState(false);
   const v = VERDICT_TEXT[f.verdict];
   const missing = f.points.filter((p) => !p.met);
@@ -363,6 +372,17 @@ function Result({ f, changed, ref }: { f: WritingFeedback; changed: boolean; ref
         </div>
       )}
 
+      {!f.improved && (
+        <p aria-live="polite" className="flex items-center gap-2 text-[14.5px] text-ink-muted">
+          {rewriting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Writing a better version of your message…
+            </>
+          ) : (
+            "A better version couldn't be written this time. Your corrections are above."
+          )}
+        </p>
+      )}
       {f.improved && <details>
         <summary className="cursor-pointer text-[15px] font-semibold">See your message written better</summary>
         <p className="mt-2 text-[13.5px] text-ink-muted">Try fixing yours first. Fill in anything in [brackets] yourself, and check that you agree with every promise in it.</p>
@@ -370,7 +390,7 @@ function Result({ f, changed, ref }: { f: WritingFeedback; changed: boolean; ref
         <button
           type="button"
           onClick={() => {
-            void navigator.clipboard?.writeText(f.improved).then(() => setCopied(true), () => {});
+            void navigator.clipboard?.writeText(f.improved ?? "").then(() => setCopied(true), () => {});
           }}
           className={`${quiet} mt-3`}
         >

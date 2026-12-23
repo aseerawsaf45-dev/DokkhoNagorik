@@ -22,8 +22,8 @@ CEO/CTO/COO posts and responsibility lists were proposed by Claude at Rohan's re
 ## Where things are
 
 - Repo: `D:\Claude\DokkhoNagorik`, remote github.com/aseerawsaf45-dev/DokkhoNagorik
-- Work branch: `feature/skills-first-front-page` — **local only. Do not push until the founders say so.**
-- Live site (older version, from main): dokkhonagorik.vercel.app (Vercel)
+- Work branch: `feature/skills-first-front-page` — on GitHub as PR #2. Ask the founders before each push or merge.
+- Live site: https://dokkho-nagorik.kirohan96.workers.dev (Cloudflare). Older version, from main: dokkhonagorik.vercel.app (Vercel)
 - Stack: Next.js 16.4 (App Router, Turbopack, `cacheComponents: true`), React 19, TypeScript, Tailwind v4
 - Run: `npm install`, `npm run dev` (the Claude preview config calls it `dokkho-web` on port 3010;
   production check `dokkho-prod` = `npm run start -p 3011` after `npx next build`)
@@ -35,7 +35,7 @@ CEO/CTO/COO posts and responsibility lists were proposed by Claude at Rohan's re
 |---|---|
 | Front page, learner journey, profile, earner side, polish | Done (rounds of the original 5-step plan) |
 | Round 1 – honesty | Done: real counts, demo-account activity, no invented stories/reviews/claims, simulated payments labelled |
-| Round 2 – AI | Code done: AI assistant + AI career adviser (Gemini). **Off until `GEMINI_API_KEY` is set** |
+| Round 2 – AI | Live since 2026-12-20 (Gemini on the organisers' Vertex project, budget to 10 January): assistant, career adviser, coach, career plan, quizzes, lesson explanations, writing checks |
 | Launch polish | Done: founders page hides unfilled fields, contact email hidden until set, privacy/terms honest |
 | Round 3 – real accounts | Working. Publishable key in `.env.local`. Founder signed up (handle `kirohan`), confirmed saved in `public_profiles` |
 | Upwork-style project feed | Done on `/earner/find-projects` |
@@ -65,7 +65,7 @@ Commits on the branch (newest first): see `git log --oneline`. Key ones: `1c6612
     `/u/<handle>/cv` on other devices (`useRemoteProfile`). Never contains email or ID documents.
 - Profile links: `handleFor(user)` in `src/lib/handle.ts` (real accounts: chosen handle; demo: email name).
 - AI: `src/lib/gemini.ts`, `/api/assistant` (streaming chat), `/api/career-advice` (JSON advice).
-  Default model alias `gemini-flash-latest`. Assistant facts in `src/lib/assistantPrompt.ts` must only
+  Default model `gemini-3-flash-preview`. Assistant facts in `src/lib/assistantPrompt.ts` must only
   describe features that really exist.
 
 ## Supabase (set up 2026-12-10)
@@ -113,7 +113,6 @@ Restart the dev server after changing it.
 
 - Founder details: full names, role text, background, Aura word, Fire line, optional photos; founding
   story (3–4 sentences); team name; real contact email; whether dokkhonagorik.io is theirs.
-- Gemini API key in `.env.local`.
 - Decision: push the branch / merge to main; hosting (Vercel now; Cloudflare considered 2026-12-10).
 
 ## Next
@@ -189,3 +188,4 @@ Restart the dev server after changing it.
 - 2026-12-23 Site audit. Live site was failing about 1 page load in 3 with 4 visitors at once (Cloudflare 1102, CPU limit): pages were rebuilt on every visit. Fixed in open-next.config.ts with the static-assets page store plus cache interception; that store is read-only, so never use `revalidate`. All 452 topics checked: every stage now has a project (31 added), 5 weak or dead lesson links replaced. Sites that block scripts (Canva, Cambridge in Colour, bKash, Fiverr, TypingClub, Cloudflare, Contact Form 7) return 403 to link checks; only the Canva ones were confirmed in a browser. Homepage, footer and 404 now point to Careers and Skills. Known: about 30 lint errors in old business/earner/admin pages (setState in effect, `any`), no visible effect.
 - 2026-12-23 Real-product pass (Rohan: "like a real working MVP, nothing like a competition prototype"). Everything that only works with sample data is now shown to sample accounts only: /showcase, /challenges, /for-businesses, featured, become-earner (`SampleOnly` layouts), and the earner and business areas for real accounts (`RoleGate` notOpen). Rule in `src/lib/sample.ts`. To open a section for everyone once it really works, delete its `SampleOnly` layout, take it out of SAMPLE_ONLY in DashboardSidebar, and for earner/business remove `notOpen` in RoleGate plus the learner-only lines in `account.ts` and `register`. Sample accounts live at /demo (linked from sign-in and the footer). Removed: invented talents and trending on the homepage, invented peers in real rankings, fake skill check (/learner/assessment redirects), ID upload nobody reviewed, hire button on real profiles, prototype wording. About, How it works, Terms, Privacy and assistant facts rewritten. Live load after the 1102 fix: 280 of 280 page loads OK, up to 10 at once. Not tested: earner/business gate with a genuine sign-in.
 - 2026-12-23 Writing practice (/learner/writing). Rohan's decision: formal written English comes before spoken English, because clients are won by email, proposals and messages; spoken practice comes later. 15 tasks in 4 stages plus "check my own message" (`src/lib/writing.ts`), AI check in `/api/writing`: corrections must quote the learner's real words, the verdict is computed in code, and a second AI pass turns anything the learner didn't say into a [blank] in the rewrite (it had invented deposits and exclusions). If that pass fails or adds numbers, no rewrite is shown. Work is saved privately with the account (AiSlice.writing). English for work roadmap reordered: writing before listening and speaking, with new topics ew-proposals, ew-clients, ew-letters; topics link to their tasks.
+- 2026-12-23 Writing check split in two requests sent together (`/api/writing`, `rewrite: true` for the better version), so corrections show without waiting for the rewrite. On the production build: corrections 3.6 s, better version about 1 s later (corrections took 3 to 20 s when 10 requests ran at once). Rewrite fix: when the learner's price or date differed from the task, the AI swapped it ("Sunday" became "Wednesday") or blanked it. `lostFacts` now rejects a rewrite that drops the learner's numbers, weekdays or months (not March or May, which are also ordinary words), retries once, then shows corrections only. Invented numbers become blanks. Five samples (English, Bangla feedback, mixed, own message, trick message) pass; the retry path itself did not come up in testing. Committed locally; not pushed or deployed.
