@@ -40,6 +40,7 @@ import {
   Sparkles,
   MessageCircle,
   PenLine,
+  Mic,
   type LucideIcon,
 } from "lucide-react";
 
@@ -87,6 +88,7 @@ const learnerNav: NavSection[] = [
     items: [
       { label: "Practice projects", href: "/learner/practice", icon: FolderGit2 },
       { label: "Writing practice", href: "/learner/writing", icon: PenLine },
+      { label: "Talk to clients", href: "/learner/speaking", icon: Mic },
       { label: "Portfolio", href: "/learner/portfolio", icon: Briefcase },
       { label: "My CV", href: "/learner/cv", icon: FileText },
       { label: "Become an earner", href: "/learner/become-earner", icon: TrendingUp, highlight: true },

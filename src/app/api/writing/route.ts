@@ -1,5 +1,6 @@
 import { ApiError, ThinkingLevel, Type } from "@google/genai";
 import { GEMINI_MODEL, geminiClient, makeRateLimiter } from "@/lib/gemini";
+import { latin, lostFacts } from "@/lib/facts";
 import { getWritingTask, MAX_TEXT, MIN_TEXT, OWN, OWN_POINTS, type Verdict, type WritingFeedback } from "@/lib/writing";
 
 // Checks a learner's professional English message. The task and its points come from our own list;
@@ -105,7 +106,6 @@ const json = (status: number, body: unknown) => Response.json(body, { status, he
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const flat = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
 
-const latin = (s: string) => s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/(\d),(?=\d)/g, "$1");
 /** Blanks out numbers (prices, dates, percentages) that neither the learner nor the task gave. */
 const maskNewNumbers = (message: string, source: string) => {
   const known = new Set(latin(source).match(/\d+/g) ?? []);
@@ -122,20 +122,6 @@ const maskNewNumbers = (message: string, source: string) => {
       return list + rest;
     })
     .join("\n");
-};
-
-const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-/** Numbers, weekdays and months in a text, with "two" and "2" counted as the same. */
-const facts = (s: string) => {
-  const t = latin(s.replace(/^\s*[\d০-৯]+[.)]\s/gm, ""));
-  const words = t.match(/\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february|april|june|july|august|september|october|november|december)\b/gi) ?? [];
-  return new Set([...(t.match(/\d+/g) ?? []), ...words.map((x) => x.toLowerCase())]);
-};
-/** The learner's own prices, dates and days that a rewrite dropped or changed. */
-const lostFacts = (message: string, learner: string) => {
-  const kept = facts(message.replace(/\[[^\]]*\]/g, ""));
-  const spelled = new Set(message.toLowerCase().match(/[a-z]+/g) ?? []);
-  return [...facts(learner)].filter((f) => !kept.has(f) && !spelled.has(NUMBER_WORDS[Number(f)] ?? ""));
 };
 
 export async function POST(req: Request) {

@@ -74,17 +74,20 @@ export function writeCoach(userId: string, s: CoachState) {
 }
 
 // ---- Private account save (cloud.ts) ----
-/** Writing practice (src/lib/writing.ts) is saved here too: same private rules. */
+/** Writing and speaking practice (src/lib/writing.ts, speaking.ts) are saved here too: same private rules. */
 const writingKey = (userId: string) => `dn-writing-${userId}`;
-export type AiSlice = { coach: string | null; plan: string | null; writing?: string | null };
-export const exportAi = (userId: string): AiSlice => ({ coach: localStorage.getItem(coachKey(userId)), plan: localStorage.getItem(planKey(userId)), writing: localStorage.getItem(writingKey(userId)) });
+const speakingKey = (userId: string) => `dn-speaking-${userId}`;
+export type AiSlice = { coach: string | null; plan: string | null; writing?: string | null; speaking?: string | null };
+export const exportAi = (userId: string): AiSlice => ({ coach: localStorage.getItem(coachKey(userId)), plan: localStorage.getItem(planKey(userId)), writing: localStorage.getItem(writingKey(userId)), speaking: localStorage.getItem(speakingKey(userId)) });
 export function importAi(userId: string, s: AiSlice | null | undefined) {
   if (s?.coach) localStorage.setItem(coachKey(userId), s.coach);
   if (s?.plan) localStorage.setItem(planKey(userId), s.plan);
   if (s?.writing) localStorage.setItem(writingKey(userId), s.writing);
+  if (s?.speaking) localStorage.setItem(speakingKey(userId), s.speaking);
 }
 export function removeAi(userId: string) {
   localStorage.removeItem(coachKey(userId));
   localStorage.removeItem(planKey(userId));
   localStorage.removeItem(writingKey(userId));
+  localStorage.removeItem(speakingKey(userId));
 }

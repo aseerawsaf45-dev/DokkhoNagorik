@@ -11,6 +11,7 @@ const columns = [
       ["Career coach", "/learner/coach"],
       ["Practice projects", "/learner/practice"],
       ["Writing practice", "/learner/writing"],
+      ["Talk to clients", "/learner/speaking"],
     ],
   },
   {

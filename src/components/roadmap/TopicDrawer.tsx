@@ -14,6 +14,7 @@ import {
 } from "@/lib/roadmaps";
 import Link from "next/link";
 import { topicSpeech } from "@/lib/speech";
+import { speakingTasksFor } from "@/lib/speaking";
 import { writingTasksFor } from "@/lib/writing";
 import { ListenButton } from "./ListenButton";
 import { ExplainTopic } from "./ExplainTopic";
@@ -196,6 +197,7 @@ function Resources({ items }: { items: RoadmapResource[] }) {
 export function TopicDrawer({ topic, roadmapSlug, section, status, onSetStatus, onSaveNote, onClose, onPrev, onNext }: TopicProps) {
   const level = topicLevel(topic);
   const writing = writingTasksFor(topic.id);
+  const speaking = speakingTasksFor(topic.id);
   return (
     <DrawerShell eyebrow={section.title} onClose={onClose} onPrev={onPrev} onNext={onNext}>
       <h2 id="topic-title" className="font-display type-semicondensed text-[34px] leading-[1.05] font-semibold text-balance">
@@ -265,6 +267,23 @@ export function TopicDrawer({ topic, roadmapSlug, section, status, onSetStatus, 
             {writing.map((t) => (
               <li key={t.id}>
                 <Link href={`/learner/writing?task=${t.id}`} className="flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-paddy-wash px-4 py-2.5 text-[15px] font-medium text-paddy-deep hover:ring-1 hover:ring-paddy/40">
+                  {t.title}
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {speaking.length > 0 && (
+        <div className="mt-8">
+          <h3 className="text-[15px] font-semibold">Say it yourself</h3>
+          <p className="mt-1 text-[14px] text-ink-soft">Record a short answer to a client and AI shows you what to fix.</p>
+          <ul className="mt-3 space-y-2">
+            {speaking.map((t) => (
+              <li key={t.id}>
+                <Link href={`/learner/speaking?task=${t.id}`} className="flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-paddy-wash px-4 py-2.5 text-[15px] font-medium text-paddy-deep hover:ring-1 hover:ring-paddy/40">
                   {t.title}
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
                 </Link>
