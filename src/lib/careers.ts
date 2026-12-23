@@ -219,6 +219,18 @@ export const CAREERS: Career[] = [
     why: "Small businesses copy orders, messages and reports by hand. You connect their apps and add AI where it is safe.",
     pay: { sources: [] },
     interests: ["AI Tools", "Programming"] },
+  { id: "colourist", title: "Video colourist", bn: "ভিডিও কালারিস্ট", roadmap: "davinci-resolve", alsoLearn: ["video-editing"], category: "Video and animation", kind: "freelance",
+    why: "Music videos, adverts and films need shots that match and a look that fits the story. The main software has a free version.",
+    pay: { sources: [] },
+    interests: ["Video Editing"] },
+  { id: "ugc-creator", title: "UGC and AI ad creator", bn: "ইউজিসি ও এআই অ্যাড ক্রিয়েটর", roadmap: "ugc-ads", alsoLearn: ["capcut", "scripting-filming", "ai-video"], category: "Marketing and sales", kind: "freelance",
+    why: "Brands test many short, natural-looking ads. You can film them on a phone or make scenes with AI, and say so honestly.",
+    pay: { sources: [] },
+    interests: ["Digital Marketing", "AI Video and Images", "Video Editing"] },
+  { id: "ai-app-builder", title: "AI app builder (vibe coder)", bn: "এআই অ্যাপ বিল্ডার", roadmap: "vibe-coding", alsoLearn: ["web-basics", "git-github"], category: "Web and software", kind: "freelance",
+    why: "Small businesses need simple sites and tools. You build them with AI, then test and secure them properly.",
+    pay: { sources: [] },
+    interests: ["AI Tools", "Programming"] },
 ];
 
 export function getCareer(id: string | undefined): Career | undefined {
@@ -235,6 +247,14 @@ export function startedOn(profile: LearnerProfile | null): Date | null {
   const raw = profile?.goals.find((g) => g.startsWith("Started: "))?.slice(9);
   const d = raw ? new Date(`${raw}T00:00:00`) : null;
   return d && !isNaN(d.getTime()) ? d : null;
+}
+
+/** Profile that follows a roadmap without a listed career: one skill, or a roadmap made for them. */
+export function withRoadmap(profile: LearnerProfile, slug: string, title: string, today = new Date()): LearnerProfile {
+  const same = Boolean(!chosenCareerId(profile) && profile.goals.includes(`Field: ${slug}`) && startedOn(profile));
+  const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const goals = profile.goals.filter((g) => !g.startsWith("Career: ") && !g.startsWith("Field: ") && (same || !g.startsWith("Started: ")));
+  return { ...profile, targetDomain: title, goals: [`Field: ${slug}`, ...(same ? [] : [`Started: ${ymd}`]), ...goals] };
 }
 
 /** Profile with the career chosen: sets the track, records the choice and (for a new choice) the start date. */

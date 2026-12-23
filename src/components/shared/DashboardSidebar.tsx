@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isSample } from "@/lib/sample";
+import { roleReady } from "@/lib/account";
 import { useApp } from "@/context/AppContext";
 import { LogoMark } from "./LogoMark";
 import { ThemeToggle } from "./ThemeToggle";
@@ -89,6 +90,8 @@ const learnerNav: NavSection[] = [
       { label: "Real tasks", href: "/learner/practice", icon: FolderGit2 },
       { label: "Writing practice", href: "/learner/writing", icon: PenLine },
       { label: "Talk to clients", href: "/learner/speaking", icon: Mic },
+      { label: "Client messages", href: "/client-messages", icon: MessageCircle },
+      { label: "Set up as an earner", href: "/onboarding/earner", icon: TrendingUp },
       { label: "Portfolio", href: "/learner/portfolio", icon: Briefcase },
       { label: "My CV", href: "/learner/cv", icon: FileText },
       { label: "Become an earner", href: "/learner/become-earner", icon: TrendingUp, highlight: true },
@@ -119,6 +122,7 @@ const earnerNav: NavSection[] = [
       { label: "Overview", href: "/earner", icon: LayoutDashboard },
       { label: "Find projects", href: "/earner/find-projects", icon: Search },
       { label: "Recommended", href: "/earner/recommended", icon: Target },
+      { label: "Client messages", href: "/client-messages", icon: PenLine, highlight: true },
       { label: "Applications", href: "/earner/applications", icon: FileCheck2 },
       { label: "Active contracts", href: "/earner/active-projects", icon: FolderGit2 },
     ],
@@ -224,9 +228,12 @@ function SidebarInner({ role, pathname }: SidebarProps & { pathname: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Sections that only have sample data stay out of a real account's menu.
-  const sections = isSample(currentUser)
-    ? navByRole[role]
-    : navByRole[role].map((s) => ({ ...s, items: s.items.filter((it) => !SAMPLE_ONLY.has(it.href)) }));
+  // Client messages is for earners: real accounts see it once their earner profile is set up.
+  const sample = isSample(currentUser);
+  const earner = Boolean(currentUser && roleReady(currentUser, "earner"));
+  const hidden = (href: string) =>
+    role === "learner" && href === "/client-messages" ? sample || !earner : role === "learner" && href === "/onboarding/earner" ? sample || earner : !sample && SAMPLE_ONLY.has(href);
+  const sections = navByRole[role].map((s) => ({ ...s, items: s.items.filter((it) => !hidden(it.href)) }));
 
   return (
     <>

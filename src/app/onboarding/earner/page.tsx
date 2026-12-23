@@ -64,7 +64,7 @@ function EarnerForm() {
     refreshData();
     confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
     setTimeout(() => {
-      router.push("/earner");
+      router.push(currentUser.cloud ? "/client-messages" : "/earner");
     }, 1000);
   };
 
@@ -76,7 +76,9 @@ function EarnerForm() {
             Set up your earner profile
           </h1>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-            Businesses see this when you apply. Your rate is a starting point; each project has its own budget.
+            {currentUser?.cloud
+              ? "The AI uses this to write your client messages, so keep it true. It can also show on your public profile."
+              : "Businesses see this when you apply. Your rate is a starting point; each project has its own budget."}
           </p>
 
           <form onSubmit={handleFinish} className="mt-8 space-y-5">

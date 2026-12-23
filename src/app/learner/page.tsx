@@ -5,7 +5,7 @@ import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { fieldOf } from "@/lib/field";
+import { choseField, fieldOf } from "@/lib/field";
 import { JourneyCard } from "@/components/learner/JourneyCard";
 import {
   getActivityDays,
@@ -98,7 +98,7 @@ export default function LearnerOverviewPage() {
     );
   }
 
-  const roadmap = mockStore.getRoadmap(currentUser.id);
+  const roadmap = choseField(mockStore.getLearnerProfile(currentUser.id)) ? null : mockStore.getRoadmap(currentUser.id);
   const profile = mockStore.getLearnerProfile(currentUser.id);
   const portfolioCount = mockStore.getPortfolioProjects(currentUser.id).length;
   const resources = mockStore.getResources();

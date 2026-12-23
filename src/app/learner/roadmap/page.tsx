@@ -13,8 +13,9 @@ import { RoadmapLegend, RoadmapMap, RoadmapProgress } from "@/components/roadmap
 import { useRoadmapProgress } from "@/components/roadmap/useRoadmapProgress";
 import { PublicRoadmapView } from "@/components/roadmap/PublicRoadmapView";
 import { SoftwareLadder } from "@/components/roadmap/SoftwareLadder";
-import { fieldOf } from "@/lib/field";
+import { choseField, fieldOf } from "@/lib/field";
 import { getPublicRoadmap } from "@/lib/roadmaps";
+import { isCustom } from "@/lib/roadmaps/custom";
 
 export default function MyRoadmapPage() {
   const { currentUser, refreshData } = useApp();
@@ -23,7 +24,7 @@ export default function MyRoadmapPage() {
 
   // The store reads localStorage, so this runs only once a user is known (client side).
   const roadmap = useMemo(
-    () => (currentUser ? mockStore.getRoadmap(currentUser.id) : null),
+    () => (currentUser && !choseField(mockStore.getLearnerProfile(currentUser.id)) ? mockStore.getRoadmap(currentUser.id) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [currentUser, version]
   );
@@ -161,6 +162,11 @@ function FieldRoadmap({ userId }: { userId: string }) {
         {roadmap.title}
       </h1>
       <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-ink-soft">{roadmap.summary}</p>
+      {isCustom(roadmap.slug) && (
+        <p className="mt-3 max-w-2xl rounded-2xl bg-paddy-wash px-4 py-3 text-[14.5px] leading-relaxed">
+          AI made this roadmap for your goal. Links that start with &quot;Search YouTube&quot; open search results we haven&apos;t checked.
+        </p>
+      )}
       <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
         {!profile && (
           <Link href="/onboarding/learner" className="font-semibold text-paddy underline underline-offset-4">

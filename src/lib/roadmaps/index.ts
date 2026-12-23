@@ -5,13 +5,15 @@ import { uiUxRoadmap } from "./ui-ux";
 import { backendRoadmap } from "./backend";
 import { dataAiRoadmap } from "./data-ai";
 import { skillRoadmaps } from "./skills";
+import { findCustom } from "./custom";
 
 export * from "./types";
 
 export const publicRoadmaps: PublicRoadmap[] = [frontendRoadmap, uiUxRoadmap, backendRoadmap, dataAiRoadmap, ...skillRoadmaps];
 
 export function getPublicRoadmap(slug: string) {
-  return publicRoadmaps.find((r) => r.slug === slug) ?? null;
+  // A learner's own AI-made roadmap is found in their browser only; on the server this is null.
+  return publicRoadmaps.find((r) => r.slug === slug) ?? findCustom(slug);
 }
 
 /** Roadmaps that share an interest or shelf with this one, skills first for career roadmaps. */

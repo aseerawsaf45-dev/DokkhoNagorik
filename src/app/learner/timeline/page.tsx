@@ -7,7 +7,7 @@ import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
 import { logActivity } from "@/lib/engagement";
 import { fieldOf } from "@/lib/field";
-import { publicRoadmaps } from "@/lib/roadmaps";
+import { getPublicRoadmap } from "@/lib/roadmaps";
 import { buildTimeline, chosenCareerId, getCareer, startedOn } from "@/lib/careers";
 import { useRoadmapProgress } from "@/components/roadmap/useRoadmapProgress";
 import type { LearnerProfile } from "@/types";
@@ -46,7 +46,7 @@ export default function TimelinePage() {
 
 function Timeline({ userId, profile, now }: { userId: string; profile: LearnerProfile; now: number }) {
   const career = getCareer(chosenCareerId(profile));
-  const roadmap = publicRoadmaps.find((r) => r.slug === fieldOf(profile).slug)!;
+  const roadmap = getPublicRoadmap(fieldOf(profile).slug)!;
   const { statuses, setStatus } = useRoadmapProgress(roadmap.slug);
   const { stages, totalWeeks } = buildTimeline(roadmap.sections, profile.hoursPerWeek);
 

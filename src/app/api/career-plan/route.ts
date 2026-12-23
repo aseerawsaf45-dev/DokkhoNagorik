@@ -1,6 +1,7 @@
 import { ApiError, Type } from "@google/genai";
 import { GEMINI_MODEL, geminiClient, makeRateLimiter } from "@/lib/gemini";
 import { getPublicRoadmap } from "@/lib/roadmaps";
+import { cleanCustom } from "@/lib/roadmaps/custom";
 import { buildTimeline, getCareer } from "@/lib/careers";
 
 // AI career plan: the next 4 weeks of a learner's roadmap, day by day. The schedule itself (which
@@ -63,7 +64,7 @@ export async function POST(req: Request) {
   } catch {
     return json(400, { status: "error", message: "The request couldn't be read." });
   }
-  const roadmap = getPublicRoadmap(str(b.roadmap, 80));
+  const roadmap = getPublicRoadmap(str(b.roadmap, 80)) ?? cleanCustom(b?.custom);
   if (!roadmap) return json(404, { status: "error", message: "That roadmap wasn't found." });
   const career = getCareer(str(b.career, 80));
   const hoursPerWeek = typeof b.hoursPerWeek === "number" ? Math.max(1, Math.min(60, Math.round(b.hoursPerWeek))) : 10;

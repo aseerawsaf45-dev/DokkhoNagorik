@@ -12,16 +12,17 @@ const weeks = (a: number, b: number) => (a === b ? `Week ${a}` : `Weeks ${a}–$
 /** The plan the coach made. Weeks, stages, topics and pay come from our own data; the rest is AI. */
 export function CoachPlanView({ plan, applied, onUse }: { plan: CoachPlan; applied: boolean; onUse: () => void }) {
   const career = getCareer(plan.careerId);
-  if (!career) return null;
+  const title = career?.title ?? plan.goal?.title;
+  if (!title) return null;
   const alt = getCareer(plan.alternative?.careerId);
-  const pay = payLine(career.pay);
+  const pay = career ? payLine(career.pay) : null;
 
   return (
     <div className="space-y-4">
       <section aria-labelledby="cp-title" className={card}>
-        <p className="text-[14px] font-medium text-paddy">Your career plan</p>
+        <p className="text-[14px] font-medium text-paddy">{plan.goal?.custom ? "Made for your goal" : "Your career plan"}</p>
         <h2 id="cp-title" className="mt-1 font-display type-semicondensed text-[clamp(26px,3.4vw,36px)] leading-[1.08] font-semibold">
-          {career.title} <span lang="bn" className="block text-[0.6em] font-medium text-ink-soft sm:inline">{career.bn}</span>
+          {title} <span lang="bn" className="block text-[0.6em] font-medium text-ink-soft sm:inline">{career?.bn ?? plan.goal?.bn}</span>
         </h2>
         <p className="mt-3 text-[16px] leading-relaxed">{plan.why}</p>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{plan.summary}</p>
@@ -110,7 +111,9 @@ export function CoachPlanView({ plan, applied, onUse }: { plan: CoachPlan; appli
 
       <section aria-labelledby="cp-road" className={card}>
         <h3 id="cp-road" className={h3}>Your roadmap</h3>
-        <p className="mt-1 text-[14px] text-ink-muted">The real {career.title} roadmap at your pace, with notes for you.</p>
+        <p className="mt-1 text-[14px] text-ink-muted">{plan.goal?.custom
+            ? "We don't have a ready roadmap for this, so AI wrote one for you, using our checked lessons where they fit. Check important facts yourself."
+            : `The real ${title} roadmap at your pace, with notes for you.`}</p>
         <ol className="mt-3 divide-y divide-ink/10">
           {plan.stages.map((s, i) => (
             <li key={s.id} className="py-4">

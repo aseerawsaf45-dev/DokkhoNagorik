@@ -2,6 +2,9 @@
 // The chat is personal. It is saved under one key per person, goes only into the private part of a
 // real account (see cloud.ts), never into the public profile, and is removed on sign-out.
 
+import type { PublicRoadmap } from "@/lib/roadmaps/types";
+import { customKey } from "@/lib/roadmaps/custom";
+
 export const FACT_KEYS = ["about", "situation", "knowledge", "abilities", "strengths", "weaknesses", "time", "device", "limitations", "goal", "scope"] as const;
 export type FactKey = (typeof FACT_KEYS)[number];
 export type Facts = Partial<Record<FactKey, string>>;
@@ -30,7 +33,10 @@ export type ChatMessage = { role: "user" | "assistant"; content: string };
 
 export type CoachPlan = {
   made: string;
+  /** Empty when the plan follows `goal` instead of a listed career. */
   careerId: string;
+  /** One of our skills, or a roadmap made for this learner (then `custom` holds it). */
+  goal?: { slug: string; title: string; bn: string; custom?: PublicRoadmap };
   why: string;
   alternative: { careerId: string; why: string } | null;
   hoursPerWeek: number;
@@ -77,15 +83,18 @@ export function writeCoach(userId: string, s: CoachState) {
 /** Writing, speaking and task results (src/lib/writing.ts, speaking.ts, journey.ts) are saved here too: same private rules. */
 const writingKey = (userId: string) => `dn-writing-${userId}`;
 const speakingKey = (userId: string) => `dn-speaking-${userId}`;
+const messagesKey = (userId: string) => `dn-client-messages-${userId}`;
 const journeyKey = (userId: string) => `dn-journey-${userId}`;
-export type AiSlice = { coach: string | null; plan: string | null; writing?: string | null; speaking?: string | null; journey?: string | null };
-export const exportAi = (userId: string): AiSlice => ({ coach: localStorage.getItem(coachKey(userId)), plan: localStorage.getItem(planKey(userId)), writing: localStorage.getItem(writingKey(userId)), speaking: localStorage.getItem(speakingKey(userId)), journey: localStorage.getItem(journeyKey(userId)) });
+export type AiSlice = { coach: string | null; plan: string | null; writing?: string | null; speaking?: string | null; journey?: string | null; custom?: string | null; messages?: string | null };
+export const exportAi = (userId: string): AiSlice => ({ coach: localStorage.getItem(coachKey(userId)), plan: localStorage.getItem(planKey(userId)), writing: localStorage.getItem(writingKey(userId)), speaking: localStorage.getItem(speakingKey(userId)), journey: localStorage.getItem(journeyKey(userId)), custom: localStorage.getItem(customKey(userId)), messages: localStorage.getItem(messagesKey(userId)) });
 export function importAi(userId: string, s: AiSlice | null | undefined) {
   if (s?.coach) localStorage.setItem(coachKey(userId), s.coach);
   if (s?.plan) localStorage.setItem(planKey(userId), s.plan);
   if (s?.writing) localStorage.setItem(writingKey(userId), s.writing);
   if (s?.speaking) localStorage.setItem(speakingKey(userId), s.speaking);
   if (s?.journey) localStorage.setItem(journeyKey(userId), s.journey);
+  if (s?.custom) localStorage.setItem(customKey(userId), s.custom);
+  if (s?.messages) localStorage.setItem(messagesKey(userId), s.messages);
 }
 export function removeAi(userId: string) {
   localStorage.removeItem(coachKey(userId));
@@ -93,4 +102,6 @@ export function removeAi(userId: string) {
   localStorage.removeItem(writingKey(userId));
   localStorage.removeItem(speakingKey(userId));
   localStorage.removeItem(journeyKey(userId));
+  localStorage.removeItem(customKey(userId));
+  localStorage.removeItem(messagesKey(userId));
 }

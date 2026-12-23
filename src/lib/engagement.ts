@@ -753,7 +753,7 @@ export type Plan = {
 
 export function getPlan(profile: LearnerProfile | null): Plan {
   const field = fieldOf(profile);
-  const roadmap = publicRoadmaps.find((r) => r.slug === field.slug)!;
+  const roadmap = getPublicRoadmap(field.slug)!;
   const careers = CAREER_LIST.filter((c) => c.roadmap === field.slug)
     .slice(0, 3)
     .map((c) => ({ title: c.title, why: c.why, typicalPay: payLine(c.pay) ?? "No reliable public figure yet" }));

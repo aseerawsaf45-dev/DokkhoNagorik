@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Sparkles, X } from "lucide-react";
 import { getPublicRoadmap } from "@/lib/roadmaps";
+import { customPart } from "@/lib/roadmaps/custom";
 import { logActivity } from "@/lib/engagement";
 import { saveQuiz, stageKey } from "@/lib/journey";
 
@@ -38,7 +39,7 @@ export function AiQuiz({ userId, roadmapSlug }: { userId: string; roadmapSlug: s
       const res = await fetch("/api/ai-quiz", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roadmap: roadmapSlug, section, lang }),
+        body: JSON.stringify({ ...customPart(roadmapSlug), roadmap: roadmapSlug, section, lang }),
       });
       const data = await res.json();
       if (data.status === "ok") {

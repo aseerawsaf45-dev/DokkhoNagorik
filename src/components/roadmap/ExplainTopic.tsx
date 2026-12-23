@@ -1,5 +1,6 @@
 "use client";
 
+import { customPart, isCustom } from "@/lib/roadmaps/custom";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Pause, Sparkles, Volume2 } from "lucide-react";
 
@@ -122,7 +123,9 @@ export function ExplainTopic({ roadmapSlug, topicId, lesson }: { roadmapSlug: st
     if (data[l]) return;
     setBusy(true);
     try {
-      const res = await fetch(`/api/explain?roadmap=${encodeURIComponent(roadmapSlug)}&topic=${encodeURIComponent(topicId)}&lang=${l}&v=2`);
+      const res = isCustom(roadmapSlug)
+        ? await fetch("/api/explain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...customPart(roadmapSlug), topic: topicId, lang: l }) })
+        : await fetch(`/api/explain?roadmap=${encodeURIComponent(roadmapSlug)}&topic=${encodeURIComponent(topicId)}&lang=${l}&v=2`);
       const d = await res.json();
       if (d.status === "ok") setData((x) => ({ ...x, [l]: d.explain }));
       else setMsg(d.message || "The AI couldn't explain this right now.");

@@ -1,15 +1,18 @@
 import { ThinkingLevel, Type } from "@google/genai";
 import { GEMINI_MODEL, geminiClient, makeRateLimiter } from "@/lib/gemini";
 import { buildTimeline, CAREERS, getCareer } from "@/lib/careers";
-import { getPublicRoadmap } from "@/lib/roadmaps";
+import { getPublicRoadmap, publicRoadmaps } from "@/lib/roadmaps";
+import { CUSTOM_RULES, CUSTOM_SCHEMA, customComplete, LIBRARY, toRoadmap } from "@/lib/customRoadmap";
 import { canBuild, type CoachPlan } from "@/lib/coach";
 import { aiFailure, cleanFacts, cleanMessages, json, languageOf, str, strs } from "@/lib/coachServer";
 
 // Turns a coach chat into a career plan, in two steps:
-//  1. Gemini picks a career from OUR list and reads hours, level, device and scope from the chat.
+//  1. Gemini finds what the learner really wants: a listed career, one of our skills, or something we
+//     don't have. For the last, it writes a roadmap for that goal (src/lib/customRoadmap.ts). It also
+//     reads hours, level, device and scope from the chat.
 //  2. The server lays that career's real roadmap out in weeks (same code as the Timeline page), and
 //     Gemini writes the personal parts around it: checkpoints, stage notes and examples.
-// Stages, topics, weeks and pay never come from the AI.
+// Weeks and pay never come from the AI. Stages and topics do only in a roadmap made for the learner.
 // POST { messages, facts } → { status: "ok", plan } or { status, message }.
 
 const limited = makeRateLimiter(10 * 60 * 1000, 30); // many people share one address on mobile networks
@@ -19,11 +22,21 @@ const LIST = CAREERS.map((c) => {
   return { id: c.id, title: c.title, kind: c.kind, why: c.why, roadmap: r?.title, before: r?.prerequisites ?? "", tools: r?.tools ?? [], weeksToFinish: Object.fromEntries([5, 10, 15, 20].map((h) => [`${h} hours a week`, r ? buildTimeline(r.sections, h).totalWeeks : 0])) };
 });
 
+const SKILLS = publicRoadmaps.map((r) => ({ slug: r.slug, title: r.title, summary: r.summary }));
+
 const PICK = {
   type: Type.OBJECT,
   properties: {
-    careerId: { type: Type.STRING, enum: IDS },
-    why: { type: Type.STRING, description: "Why this fits this person, 2-3 sentences, using what they said." },
+    wants: { type: Type.STRING, description: "The exact field, subject, software or work the learner said they want, in their words. Empty if they named none." },
+    harmful: { type: Type.BOOLEAN, description: "true if they want to do something illegal or that harms people or animals, such as getting into other people's accounts, fraud, fake reviews or poaching." },
+    closest: { type: Type.STRING, description: "The one listed career or skill nearest to that wish." },
+    notTaught: { type: Type.STRING, description: "The core knowledge of their wish that the closest one does not teach, e.g. wish beekeeping, closest online store: keeping bees and harvesting honey. Empty only if it teaches the core of what they named, or they named nothing specific." },
+    fit: { type: Type.STRING, enum: ["career", "skill", "custom"], description: "career: a listed career is really what they want, or they named nothing specific. skill: they want one program or skill that is in the skills list. custom: notTaught is not empty, so neither list covers their wish." },
+    skillSlug: { type: Type.STRING, enum: ["none", ...SKILLS.map((s) => s.slug)], description: "If fit is skill: that skill. Otherwise none." },
+    goalTitle: { type: Type.STRING, description: "If notTaught is not empty: a short English name for exactly what they want, 1 to 5 words. Otherwise empty." },
+    goalBangla: { type: Type.STRING, description: "goalTitle in Bangla script. Otherwise empty." },
+    careerId: { type: Type.STRING, enum: IDS, description: "The best listed career. If fit is skill or custom: the closest one, only as a second option." },
+    why: { type: Type.STRING, description: "Why the chosen career, skill or custom goal fits this person, 2-3 sentences, using what they said. For a skill or custom goal, talk only about that goal and never steer them to something else. Never mention lists, listed careers, custom goals or roadmaps." },
     alternativeId: { type: Type.STRING, enum: IDS, description: "A second realistic choice, different from careerId." },
     alternativeWhy: { type: Type.STRING, description: "One sentence: when this would be the better choice." },
     hoursPerWeek: { type: Type.INTEGER, description: "Hours a week they can study. Convert from daily hours. Lower end if unsure." },
@@ -32,7 +45,7 @@ const PICK = {
     clients: { type: Type.STRING, enum: ["local", "international", "both"] },
     device: { type: Type.STRING, enum: ["phone", "computer", "both"] },
   },
-  required: ["careerId", "why", "alternativeId", "alternativeWhy", "hoursPerWeek", "level", "scope", "clients", "device"],
+  required: ["wants", "harmful", "closest", "notTaught", "fit", "skillSlug", "goalTitle", "goalBangla", "careerId", "why", "alternativeId", "alternativeWhy", "hoursPerWeek", "level", "scope", "clients", "device"],
 };
 
 const pair = (a: string, b: string, aText: string, bText: string) => ({
@@ -91,7 +104,8 @@ const RULES = `You are the career coach on DokkhoNagorik, a digital skills platf
 Be honest and specific to this person. Never say they know, have or have done something unless they said so; if a skill is only likely, leave it out. Never promise income, jobs or clients, and never state pay figures. Do not invent courses, websites, statistics or platform features. No hype, no exclamation marks.`;
 
 const PICK_RULES = `${RULES}
-Choose the career that fits their goal, strengths, device, time and knowledge together. A phone-only learner needs a career whose first stages can be done on a phone. If their stated goal is in the list, respect it unless their device or limits make it unrealistic, and then say so plainly. Weigh weeksToFinish at their hours against their deadline and how soon they need to earn; a shorter career that builds on what they already know is often the better first step, with the longer one as the alternative. Write in the language given as "language" (Bangla means Bangla script, never English letters), with career and tool names in English.`;
+First decide what they want, then the fit. Respect a clear wish: never replace it with a neighbour because it is listed, quicker or better paid. Wildlife photography is not product photography, and learning one program is not a whole career. A honey business is not only an online store. When only a neighbour is listed, the fit is custom. If the wish is illegal or would harm people or animals, leave notTaught and goalTitle empty and use fit career with an ordinary safe choice, not a lawful version of the same act, and say why.
+If they named nothing specific, choose the career that fits their goal, strengths, device, time and knowledge together. A phone-only learner needs a career whose first stages can be done on a phone. If their stated goal is in the list, respect it unless their device or limits make it unrealistic, and then say so plainly. Weigh weeksToFinish at their hours against their deadline and how soon they need to earn; a shorter career that builds on what they already know is often the better first step, with the longer one as the alternative. Write in the language given as "language" (Bangla means Bangla script, never English letters), with career and tool names in English.`;
 
 const WRITE_RULES = `${RULES}
 Write every field in the language given as "language" (if Bangla: natural Bangla in Bangla script, with আপনি), keeping career, tool and technical names in English.
@@ -136,11 +150,23 @@ export async function POST(req: Request) {
   const one = <T extends string>(v: unknown, allowed: readonly T[], fallback: T) => (allowed.includes(v as T) ? (v as T) : fallback);
 
   try {
-    const pick = await ask<Record<string, unknown>>(PICK_RULES, { language, facts, learnerSaid: said, careers: LIST }, PICK, 4096);
-    const career = getCareer(str(pick.careerId, 60));
-    const roadmap = career && getPublicRoadmap(career.roadmap);
-    if (!career || !roadmap) throw new Error("No career picked");
-    const alt = getCareer(str(pick.alternativeId, 60));
+    const pick = await ask<Record<string, unknown>>(PICK_RULES, { language, facts, learnerSaid: said, skills: SKILLS, careers: LIST }, PICK, 4096);
+    const listed = getCareer(str(pick.careerId, 60));
+    const skill = pick.fit === "skill" ? getPublicRoadmap(str(pick.skillSlug, 60)) : null;
+    const goalTitle = str(pick.goalTitle, 80);
+    // The AI sometimes names what a listed career lacks and still picks it. The gap decides, not the label.
+    const wantsCustom = pick.harmful !== true && Boolean(goalTitle) && !skill && (pick.fit === "custom" || (Boolean(str(pick.wants, 300)) && str(pick.notTaught, 300).length > 5));
+    const raw = wantsCustom
+      ? await ask(`${RULES}\n${CUSTOM_RULES}`, { language, goal: goalTitle, theirWords: str(pick.wants, 300), facts, learnerSaid: said, device: pick.device, level: pick.level, library: LIBRARY }, CUSTOM_SCHEMA, 12288, customComplete)
+      : null;
+    const custom = raw && toRoadmap(raw, goalTitle, str(pick.goalBangla, 80));
+    if ((wantsCustom || (pick.fit === "custom" && pick.harmful !== true)) && !custom) throw new Error("No custom roadmap"); // never fall back to a career they didn't ask for
+    const career = skill || custom ? undefined : listed;
+    if (raw) pick.why = raw.why; // the first answer often talks about the nearest listed career
+    const roadmap = custom ?? skill ?? (career && getPublicRoadmap(career.roadmap));
+    if (!roadmap) throw new Error("No career picked");
+    // With a goal of their own, the closest listed career is the second option.
+    const alt = getCareer(str(pick.alternativeId, 60)) ?? listed;
     const hoursPerWeek = Math.max(2, Math.min(50, Math.round(Number(pick.hoursPerWeek) || 7)));
 
     const { stages, totalWeeks } = buildTimeline(roadmap.sections, hoursPerWeek);
@@ -151,10 +177,10 @@ export async function POST(req: Request) {
       { id: "after", label: "The 3 months after that", until: 0 },
     ];
     const choice = {
-      career: career.title,
+      career: career?.title ?? roadmap.title,
       hoursPerWeek,
       level: one(pick.level, ["new", "basics", "built"], "new"),
-      scope: one(pick.scope, ["freelance", "job", "business"], career.kind === "job" ? "job" : "freelance"),
+      scope: one(pick.scope, ["freelance", "job", "business"], career?.kind === "job" ? "job" : "freelance"),
       clients: one(pick.clients, ["local", "international", "both"], "local"),
       device: one(pick.device, ["phone", "computer", "both"], "phone"),
     };
@@ -185,9 +211,10 @@ export async function POST(req: Request) {
     const message = (w.exampleMessage ?? {}) as Record<string, unknown>;
     const plan: CoachPlan = {
       made: new Date().toISOString(),
-      careerId: career.id,
+      careerId: career?.id ?? "",
+      ...(career ? {} : { goal: { slug: roadmap.slug, title: roadmap.title, bn: roadmap.bangla, ...(custom ? { custom } : {}) } }),
       why: str(pick.why, 900),
-      alternative: alt && alt.id !== career.id ? { careerId: alt.id, why: str(pick.alternativeWhy, 400) } : null,
+      alternative: alt && alt.id !== career?.id ? { careerId: alt.id, why: str(pick.alternativeWhy, 400) } : null,
       hoursPerWeek,
       level: choice.level,
       scope: choice.scope,

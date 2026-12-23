@@ -9,6 +9,7 @@ import { logActivity } from "@/lib/engagement";
 import { fieldOf } from "@/lib/field";
 import { MAX_IMAGE, MAX_IMAGES, MAX_WORK, MIN_WORK, readJourney, saveTask, stageKey, stageProofs, type SavedTask, type TaskFeedback } from "@/lib/journey";
 import { mockStore } from "@/lib/mockStore";
+import { customPart, isCustom } from "@/lib/roadmaps/custom";
 import { getPublicRoadmap, type PublicRoadmap, type RoadmapSection } from "@/lib/roadmaps";
 
 const subscribeNoop = () => () => {};
@@ -160,7 +161,7 @@ function TaskDesk({ userId, roadmap, section }: { userId: string; roadmap: Publi
       const res = await fetch("/api/task-review", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roadmap: roadmap.slug, section: section.id, text, images: pictures.map(({ mime, data }) => ({ mime, data })), lang }),
+        body: JSON.stringify({ ...customPart(roadmap.slug), roadmap: roadmap.slug, section: section.id, text, images: pictures.map(({ mime, data }) => ({ mime, data })), lang }),
       });
       const d = (await res.json()) as { status: string; message?: string; feedback?: TaskFeedback };
       if (!alive.current) return;
@@ -205,7 +206,7 @@ function TaskDesk({ userId, roadmap, section }: { userId: string; roadmap: Publi
               ))}
             </ul>
             <p className="mt-3 text-[13.5px] text-ink-muted">Usually takes {project.duration}.</p>
-            <Link href={`/roadmaps/${roadmap.slug}`} className="mt-2 inline-flex min-h-10 items-center text-[14px] font-medium text-paddy hover:underline">
+            <Link href={isCustom(roadmap.slug) ? "/learner/roadmap" : `/roadmaps/${roadmap.slug}`} className="mt-2 inline-flex min-h-10 items-center text-[14px] font-medium text-paddy hover:underline">
               Lessons for this stage
             </Link>
           </section>

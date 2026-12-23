@@ -1,6 +1,7 @@
 import { ApiError, Type } from "@google/genai";
 import { GEMINI_MODEL, geminiClient, makeRateLimiter } from "@/lib/gemini";
 import { getPublicRoadmap } from "@/lib/roadmaps";
+import { cleanCustom } from "@/lib/roadmaps/custom";
 
 // AI practice quiz for one stage of one of OUR roadmaps. Two passes keep wrong answer keys out:
 //  1. Gemini writes multiple-choice questions grounded only in that stage's topics (summary, key
@@ -66,13 +67,13 @@ type Q = { question: string; options: string[]; answer: number; explanation: str
 
 export async function POST(req: Request) {
   if (limited(req)) return json(429, { status: "busy", message: "You've made several quizzes in a short time. Try again in a few minutes." });
-  let body: { roadmap?: unknown; section?: unknown; lang?: unknown };
+  let body: { custom?: unknown; roadmap?: unknown; section?: unknown; lang?: unknown };
   try {
     body = await req.json();
   } catch {
     return json(400, { status: "error", message: "The request couldn't be read." });
   }
-  const roadmap = getPublicRoadmap(str(body.roadmap, 80));
+  const roadmap = getPublicRoadmap(str(body.roadmap, 80)) ?? cleanCustom(body?.custom);
   const section = roadmap?.sections.find((s) => s.id === str(body.section, 80));
   if (!roadmap || !section) return json(404, { status: "error", message: "That roadmap stage wasn't found." });
   const lang = body.lang === "bn" ? "bn" : "en";

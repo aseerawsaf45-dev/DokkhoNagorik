@@ -8,6 +8,7 @@ import { MarketplaceProject, PortfolioProject } from "@/types";
 import { calculateMatchScore } from "@/lib/matchingEngine";
 import { BadgeCheck, CheckCircle2, Heart, MapPin, Search } from "lucide-react";
 import confetti from "canvas-confetti";
+import { askForMessage, earnerFacts } from "@/lib/clientMessages";
 
 const taka = (n: number) => `৳${n.toLocaleString("en-IN")}`;
 
@@ -50,6 +51,8 @@ export default function FindProjectsPage() {
   const [selectedPortfolioId, setSelectedPortfolioId] = useState("");
   const [earnerPortfolios, setEarnerPortfolios] = useState<PortfolioProject[]>([]);
   const [applySuccess, setApplySuccess] = useState(false);
+  const [drafting, setDrafting] = useState(false);
+  const [draftNote, setDraftNote] = useState("");
   const [feed, setFeed] = useState<Feed>("best");
   const [saved, setSaved] = useState<string[]>([]);
   const [applied, setApplied] = useState<string[]>([]);
@@ -98,6 +101,7 @@ export default function FindProjectsPage() {
 
   const handleSubmitApplication = (e: React.FormEvent) => {
     e.preventDefault();
+    if (/\[[^\]]+\]/.test(coverMessage)) return setDraftNote("Fill in or delete the [blanks] first.");
     if (!activeApplyProject || !currentUser) return;
 
     mockStore.submitApplication({
@@ -143,6 +147,27 @@ export default function FindProjectsPage() {
     { id: "saved", label: `Saved${saved.length ? ` (${saved.length})` : ""}` },
   ];
 
+
+  const draftCover = async () => {
+    const p = activeApplyProject;
+    if (!p || !currentUser || drafting) return;
+    setDrafting(true);
+    setDraftNote("");
+    try {
+      const help = await askForMessage({
+        kind: "proposal",
+        incoming: `${p.title}\n${p.description}\nSkills needed: ${p.requiredSkills.join(", ")}\nClient: ${p.businessName}`,
+        note: coverMessage,
+        facts: earnerFacts(currentUser.id, currentUser.name),
+      });
+      if (help.message) setCoverMessage(help.message);
+      setDraftNote(help.message.includes("[") ? "Fill in the [blanks] and make it yours before you send it." : "Read it and make it yours before you send it.");
+    } catch (e) {
+      setDraftNote((e as Error).message);
+    } finally {
+      setDrafting(false);
+    }
+  };
 
   return (
     <div className="text-ink space-y-8">
@@ -392,11 +417,21 @@ export default function FindProjectsPage() {
                       value={coverMessage}
                       onChange={(e) => setCoverMessage(e.target.value)}
                       className={inputClass}
+                      disabled={drafting}
                       placeholder="Introduce yourself, say how your past work fits this project, and how you'd approach it"
                     />
                     <p className="mt-1.5 text-[13px] text-ink-muted tabular-nums">
-                      {coverMessage.trim().length < 50 ? `At least 50 characters (${coverMessage.trim().length} so far)` : "Looks good"}
+                      {coverMessage.trim().length < 50 ? `At least 50 characters (${coverMessage.trim().length} so far)` : /\[[^\]]+\]/.test(coverMessage) ? "Fill in the [blanks] before you send it" : "Looks good"}
                     </p>
+                    <button
+                      type="button"
+                      onClick={() => void draftCover()}
+                      disabled={drafting}
+                      className="press mt-2 inline-flex h-11 items-center rounded-full px-4 text-[14px] font-semibold text-paddy ring-1 ring-inset ring-paddy/40 hover:ring-paddy disabled:opacity-60 cursor-pointer"
+                    >
+                      {drafting ? "Writing…" : coverMessage.trim() ? "Improve with AI" : "Draft with AI"}
+                    </button>
+                    <p aria-live="polite" className="mt-1.5 text-[13px] text-ink-muted">{draftNote}</p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -1,5 +1,6 @@
 "use client";
 
+import { choseField } from "@/lib/field";
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, Briefcase, ClipboardCheck, FolderGit2, Flame, Map } from "lucide-react";
@@ -68,7 +69,7 @@ export default function LearnerPlanPage() {
   const hours = roadmap ? studyHours(roadmap.sections) : 0;
   const weeks = weeksAt(hours, Math.max(1, profile.hoursPerWeek));
   const streak = getStreak(currentUser.id);
-  const learnerRoadmap = mockStore.getRoadmap(currentUser.id);
+  const learnerRoadmap = choseField(mockStore.getLearnerProfile(currentUser.id)) ? null : mockStore.getRoadmap(currentUser.id);
   const totalTopics = learnerRoadmap?.phases.reduce((n, p) => n + p.tasks.length, 0) ?? 0;
   const doneTopics = learnerRoadmap?.phases.reduce((n, p) => n + p.tasks.filter((t) => t.completed).length, 0) ?? 0;
 
@@ -192,7 +193,7 @@ export default function LearnerPlanPage() {
               Your roadmap and progress
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
             </Link>
-            <Link href={`/roadmaps/${plan.roadmapSlug}`} className={link}>
+            <Link href={plan.roadmapSlug.startsWith("my-") ? "/learner/roadmap" : `/roadmaps/${plan.roadmapSlug}`} className={link}>
               Public {plan.fieldTitle} roadmap
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
             </Link>

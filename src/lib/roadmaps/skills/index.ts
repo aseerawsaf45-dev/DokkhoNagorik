@@ -30,6 +30,7 @@ import { projectManagementRoadmap } from "./project-management";
 import { softwareTestingRoadmap } from "./software-testing";
 import { aiAutomationRoadmap } from "./ai-automation";
 import { runningAgencyRoadmap } from "./running-agency";
+import { softwareRoadmaps } from "./software";
 
 export const skillRoadmaps: PublicRoadmap[] = [
   videoEditingRoadmap,
@@ -62,4 +63,5 @@ export const skillRoadmaps: PublicRoadmap[] = [
   autocadDraftingRoadmap,
   freelancingRoadmap,
   runningAgencyRoadmap,
+  ...softwareRoadmaps,
 ];

@@ -1,6 +1,7 @@
 import { ApiError, ThinkingLevel, Type, type Part } from "@google/genai";
 import { GEMINI_MODEL, geminiClient, makeRateLimiter } from "@/lib/gemini";
 import { getPublicRoadmap } from "@/lib/roadmaps";
+import { cleanCustom } from "@/lib/roadmaps/custom";
 import { MAX_IMAGE, MAX_IMAGES, MAX_WORK, MIN_WORK, type TaskFeedback } from "@/lib/journey";
 
 // Reviews a learner's work on a stage's task. The brief and deliverables come from our own roadmap.
@@ -56,7 +57,7 @@ export async function POST(req: Request) {
   } catch {
     return json(400, { status: "error", message: "The request couldn't be read." });
   }
-  const roadmap = getPublicRoadmap(str(body?.roadmap, 80));
+  const roadmap = getPublicRoadmap(str(body?.roadmap, 80)) ?? cleanCustom(body?.custom);
   const section = roadmap?.sections.find((s) => s.id === str(body.section, 80));
   const project = section?.project;
   if (!roadmap || !section || !project) return json(404, { status: "error", message: "That task wasn't found." });

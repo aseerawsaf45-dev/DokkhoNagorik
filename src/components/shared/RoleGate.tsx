@@ -29,11 +29,13 @@ export function RoleGate({
 
   const signedOut = ready && !currentUser;
   const wrongRole = Boolean(currentUser && currentUser.role !== role);
+  // A real account can fill in its earner profile (it opens Client messages) and stays on the learning side.
+  const earnerSetup = setup && role === "earner";
   // Paid work and hiring only have sample data so far: real accounts can't enter them.
-  const notOpen = Boolean(currentUser?.cloud) && (role === "earner" || role === "business");
+  const notOpen = Boolean(currentUser?.cloud) && (role === "earner" || role === "business") && !earnerSetup;
   const adminDenied = role === "admin" && wrongRole && Boolean(currentUser?.cloud);
   // A demo learner on a setup form (say, becoming an earner) stays on their own account.
-  const needsSwitch = wrongRole && !adminDenied && !notOpen && (Boolean(currentUser?.cloud) || !setup);
+  const needsSwitch = wrongRole && !adminDenied && !notOpen && !earnerSetup && (Boolean(currentUser?.cloud) || !setup);
   const needsSetup = Boolean(!notOpen && !setup && currentUser?.cloud && role !== "admin" && !roleReady(currentUser, role));
 
   useEffect(() => {

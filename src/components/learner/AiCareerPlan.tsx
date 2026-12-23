@@ -1,5 +1,6 @@
 "use client";
 
+import { customPart } from "@/lib/roadmaps/custom";
 import { useEffect, useState } from "react";
 import { CalendarDays, Sparkles } from "lucide-react";
 
@@ -54,6 +55,7 @@ export function AiCareerPlan(props: {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...customPart(props.roadmap),
           roadmap: props.roadmap,
           career: props.career,
           hoursPerWeek: props.hoursPerWeek,

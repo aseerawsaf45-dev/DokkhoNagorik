@@ -10,6 +10,9 @@ export type Field = { slug: string; title: string; track: TrackKey | null };
 
 const QUIZ_TRACKS: readonly string[] = ["frontend", "ui-ux", "backend", "data-ai"];
 
+/** True once a career, skill or custom roadmap was chosen: it then replaces a sample account's built-in roadmap. */
+export const choseField = (profile: LearnerProfile | null | undefined) => Boolean(profile?.goals.some((g) => g.startsWith("Field: ") || g.startsWith("Career: ")));
+
 /** Saved as a goal "Field: <roadmap slug>". Older profiles only have a track name in targetDomain. */
 export function fieldOf(profile: LearnerProfile | null | undefined): Field {
   const career = getCareer(chosenCareerId(profile ?? null));
@@ -19,5 +22,7 @@ export function fieldOf(profile: LearnerProfile | null | undefined): Field {
     (saved && getPublicRoadmap(saved) ? saved : undefined) ??
     trackFor(profile?.targetDomain);
   const roadmap = getPublicRoadmap(slug) ?? getPublicRoadmap("frontend")!;
-  return { slug: roadmap.slug, title: roadmap.title, track: QUIZ_TRACKS.includes(roadmap.slug) ? (roadmap.slug as TrackKey) : null };
+  // Someone else's custom roadmap isn't in this browser, but its name is in their profile.
+  const title = saved?.startsWith("my-") && saved !== roadmap.slug && !career ? profile?.targetDomain || roadmap.title : roadmap.title;
+  return { slug: roadmap.slug, title, track: QUIZ_TRACKS.includes(roadmap.slug) ? (roadmap.slug as TrackKey) : null };
 }

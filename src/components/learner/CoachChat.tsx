@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Check, Loader2, Send, Sparkles } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { mockStore } from "@/lib/mockStore";
-import { getCareer, withCareer } from "@/lib/careers";
+import { getCareer, withCareer, withRoadmap } from "@/lib/careers";
+import { saveCustom } from "@/lib/roadmaps/custom";
 import { getPublicRoadmap } from "@/lib/roadmaps";
 import { canBuild, EMPTY_COACH, FACT_KEYS, FACT_LABEL, neededFacts, readCoach, writeCoach, type ChatMessage, type CoachPlan, type CoachState } from "@/lib/coach";
 import { CoachPlanView } from "@/components/learner/CoachPlanView";
@@ -22,16 +23,16 @@ const STARTERS = [
 /** The learner's profile with the coach's plan in it, so roadmap, timeline and plan pages follow it. */
 function profileWithPlan(old: LearnerProfile | null, userId: string, plan: CoachPlan): LearnerProfile | null {
   const career = getCareer(plan.careerId);
-  if (!career) return null;
+  if (!career && !plan.goal) return null;
   const kept = (old?.goals ?? []).filter((g) => !/^(Scope|Clients|Level|Device): /.test(g) && !Object.values(GOAL_LINE).includes(g as never));
   const base: LearnerProfile = {
     ...(old ?? { interests: [], skills: [], learningFormat: "Project-based & Hands-on", budgetPreference: "free" as const, targetDomain: "" }),
     userId,
-    interests: old?.interests.length ? old.interests : (getPublicRoadmap(career.roadmap)?.interests ?? []).slice(0, 1),
+    interests: old?.interests.length ? old.interests : (getPublicRoadmap(career?.roadmap ?? plan.goal!.slug)?.interests ?? []).slice(0, 1),
     hoursPerWeek: plan.hoursPerWeek,
     goals: [GOAL_LINE[plan.scope], `Scope: ${plan.scope}`, `Clients: ${plan.clients}`, `Level: ${plan.level}`, `Device: ${plan.device}`, ...kept],
   };
-  return withCareer(base, career);
+  return career ? withCareer(base, career) : withRoadmap(base, plan.goal!.slug, plan.goal!.title);
 }
 
 /** Visitors (userId GUEST) can chat freely; the plan itself needs an account. */
@@ -138,6 +139,7 @@ export function CoachChat({ userId }: { userId: string }) {
 
   const use = () => {
     if (!s.plan) return;
+    if (s.plan.goal?.custom) saveCustom(userId, s.plan.goal.custom);
     const profile = profileWithPlan(mockStore.getLearnerProfile(userId), userId, s.plan);
     if (!profile) return;
     mockStore.saveLearnerProfile(profile);
@@ -187,6 +189,14 @@ export function CoachChat({ userId }: { userId: string }) {
 
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section aria-label="Chat with the career coach" className="flex flex-col rounded-[20px] bg-white ring-1 ring-ink/10">
+          {s.messages.length > 0 && (
+            <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-4 py-2 sm:px-5">
+              <p className="text-[13.5px] text-ink-soft">The coach remembers this chat.</p>
+              <button type="button" onClick={restart} disabled={!!busy} className="press min-h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[13.5px] font-semibold ring-1 ring-inset ring-ink/20 hover:ring-ink/40 disabled:opacity-60">
+                Start a new chat
+              </button>
+            </div>
+          )}
           <div ref={log} role="log" aria-live="polite" tabIndex={0} aria-label="Conversation" className="h-[42vh] sm:h-[min(56vh,520px)] space-y-3 overflow-y-auto p-4 focus-visible:outline-2 focus-visible:outline-paddy sm:p-5">
             <Bubble role="assistant">
               আসসালামু আলাইকুম। আপনার জন্য একটা ক্যারিয়ার প্ল্যান বানাতে চাই, তাই আগে আপনাকে একটু জানি। আপনি এখন কী করছেন: পড়াশোনা, চাকরি, নাকি অন্য কিছু?
@@ -319,11 +329,6 @@ export function CoachChat({ userId }: { userId: string }) {
               ? "Something wrong here? Tell the coach and it will correct it."
               : "Answer the needed topics to unlock your plan."}
           </p>
-          {s.messages.length > 0 && !busy && (
-            <button type="button" onClick={restart} className="mt-2 min-h-10 text-[13.5px] font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
-              Delete chat and start over
-            </button>
-          )}
         </aside>
       </div>
 
