@@ -13,7 +13,7 @@ import { isSigned, longHash } from "@/lib/voiceProof";
 
 const VOICE = process.env.ELEVENLABS_VOICE_ID?.trim() || "JBFqnCBsd6RMkjVDRZzb";
 const MODEL = process.env.ELEVENLABS_MODEL?.trim() || "eleven_flash_v2_5";
-const rateLimited = makeRateLimiter(10 * 60 * 1000, 40); // per IP, per server instance
+const rateLimited = makeRateLimiter(10 * 60 * 1000, 80); // per IP, per server instance
 
 function plain(status: number, message: string) {
   return new Response(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });

@@ -8,7 +8,7 @@ import { getSpeakingTask, MAX_AUDIO, MAX_SECONDS, MIN_SECONDS, type SpeakingFeed
 // the task. The recording is passed to Gemini and never stored here.
 // POST { task, audio (base64), mime, seconds, lang: "en" | "bn" } → { status: "ok", feedback } or { status, message }.
 
-const limited = makeRateLimiter(10 * 60 * 1000, 20);
+const limited = makeRateLimiter(10 * 60 * 1000, 50);
 const MIMES = ["audio/webm", "audio/mp4", "audio/ogg", "audio/wav", "audio/mpeg", "audio/aac"];
 
 const HEAR_SCHEMA = {
@@ -111,7 +111,7 @@ export async function POST(req: Request) {
   if (limited(req)) return json(429, { status: "busy", message: "You've checked a lot of recordings in a short time. Try again in a few minutes." });
   const lang = body.lang === "bn" ? "bn" : "en";
 
-  const ai = geminiClient();
+  const ai = geminiClient(12_000);
   if (!ai) return json(200, { status: "off", message: "Speaking checks aren't switched on for this server yet." });
 
   const ask = async (instruction: string, parts: Part[], schema: object, temperature = 0.1, maxOutputTokens = 4096) => {

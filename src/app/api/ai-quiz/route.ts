@@ -10,7 +10,7 @@ import { cleanCustom } from "@/lib/roadmaps/custom";
 // Practice only: no points toward exams or certificates.
 // POST { roadmap, section, lang: "en" | "bn" } → { status: "ok", questions } or { status, message }.
 
-const limited = makeRateLimiter(10 * 60 * 1000, 8);
+const limited = makeRateLimiter(10 * 60 * 1000, 24);
 const WANT = 5;
 
 const GEN_SCHEMA = {
@@ -78,7 +78,7 @@ export async function POST(req: Request) {
   if (!roadmap || !section) return json(404, { status: "error", message: "That roadmap stage wasn't found." });
   const lang = body.lang === "bn" ? "bn" : "en";
 
-  const ai = geminiClient();
+  const ai = geminiClient(20_000);
   if (!ai) return json(200, { status: "off", message: "AI quizzes aren't switched on for this server yet." });
 
   const material = {

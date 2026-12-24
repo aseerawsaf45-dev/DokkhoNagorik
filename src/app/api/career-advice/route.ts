@@ -5,7 +5,7 @@ import { GEMINI_MODEL, geminiClient, makeRateLimiter } from "@/lib/gemini";
 // lib/careers.ts; the AI explains the top matches for this learner and suggests first steps.
 // Responds { status: "ok", advice } or { status: "off" | "busy" | "error", message }.
 
-const limited = makeRateLimiter(10 * 60 * 1000, 12);
+const limited = makeRateLimiter(10 * 60 * 1000, 30);
 
 type MatchIn = { id: string; title: string; field: string; kind: string; why: string; reasons: string[]; weeks: number };
 type Body = {
@@ -76,7 +76,7 @@ export async function POST(req: Request) {
   }));
   if (!matches.length || matches.some((m) => !m.id)) return json(400, { status: "error", message: "No career matches were sent." });
 
-  const ai = geminiClient();
+  const ai = geminiClient(15_000);
   if (!ai) return json(200, { status: "off", message: "AI advice isn't switched on for this server yet." });
 
   const learner = {

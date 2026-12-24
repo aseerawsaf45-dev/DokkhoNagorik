@@ -10,7 +10,7 @@ import { buildTimeline, getCareer } from "@/lib/careers";
 // fitted to the learner's hours, device, level and goal, with a weekly proof and one tip.
 // POST { roadmap, career?, hoursPerWeek, fromWeek, level?, scope?, device? } → { status: "ok", plan }.
 
-const limited = makeRateLimiter(10 * 60 * 1000, 8);
+const limited = makeRateLimiter(10 * 60 * 1000, 24);
 const WEEKS = 4;
 
 const SCHEMA = {
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
   }
   if (!schedule.length) return json(400, { status: "error", message: "There are no weeks left to plan on this roadmap." });
 
-  const ai = geminiClient();
+  const ai = geminiClient(25_000);
   if (!ai) return json(200, { status: "off", message: "AI plans aren't switched on for this server yet." });
 
   const learner = {

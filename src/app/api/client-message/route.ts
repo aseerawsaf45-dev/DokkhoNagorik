@@ -11,7 +11,7 @@ import { CHANGES, MAX_INCOMING, MAX_NOTE, MESSAGE_KINDS } from "@/lib/clientMess
 // { explain: message } explains a finished message in Bangla.
 // POST { kind, incoming, note, facts, lang } or with { draft, change } → { status: "ok", help }.
 
-const limited = makeRateLimiter(10 * 60 * 1000, 30);
+const limited = makeRateLimiter(10 * 60 * 1000, 60);
 const S = (description: string) => ({ type: Type.STRING, description });
 
 const SCHEMA = {
@@ -110,22 +110,13 @@ export async function POST(req: Request) {
   };
   const mine = JSON.stringify([about, note, change ? draft : ""]);
 
-  const askOnce = async (instruction: string, payload: unknown, schema: object, temperature: number) => {
+  const ask = async (instruction: string, payload: unknown, schema: object, temperature: number) => {
     const res = await ai.models.generateContent({
       model: GEMINI_MODEL,
       contents: [{ role: "user", parts: [{ text: JSON.stringify(payload) }] }],
-      config: { systemInstruction: instruction, responseMimeType: "application/json", responseSchema: schema, maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL }, temperature, abortSignal: AbortSignal.any([req.signal, AbortSignal.timeout(12_000)]) },
+      config: { systemInstruction: instruction, responseMimeType: "application/json", responseSchema: schema, maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL }, temperature, abortSignal: req.signal },
     });
     return JSON.parse(res.text ?? "");
-  };
-  // A call normally takes 2 to 4 seconds. One that stalls or is cut off is asked again once.
-  const ask = async (...args: Parameters<typeof askOnce>) => {
-    try {
-      return await askOnce(...args);
-    } catch (e) {
-      if (req.signal.aborted || e instanceof ApiError) throw e;
-      return askOnce(...args);
-    }
   };
 
   // Things the person did say, which the second pass sometimes lists anyway: their own numbers and draft.

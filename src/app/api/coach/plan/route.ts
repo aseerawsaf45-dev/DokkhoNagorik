@@ -129,7 +129,7 @@ export async function POST(req: Request) {
 
   const language = languageOf(said.join(" "));
 
-  const ai = geminiClient();
+  const ai = geminiClient(30_000);
   if (!ai) return json(200, { status: "off", message: "The AI coach isn't switched on for this server yet." });
 
   const ask = async <T,>(system: string, input: unknown, schema: object, maxOutputTokens: number, complete: (v: T) => boolean = () => true): Promise<T> => {

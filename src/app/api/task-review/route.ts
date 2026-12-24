@@ -9,7 +9,7 @@ import { MAX_IMAGE, MAX_IMAGES, MAX_WORK, MIN_WORK, type TaskFeedback } from "@/
 // Whether the task is passed is worked out here, not by the AI. Work and pictures aren't stored here.
 // POST { roadmap, section, text, images: [{ mime, data }], lang } → { status: "ok", feedback } or { status, message }.
 
-const limited = makeRateLimiter(10 * 60 * 1000, 12);
+const limited = makeRateLimiter(10 * 60 * 1000, 36);
 const MIMES = ["image/jpeg", "image/png", "image/webp"];
 
 const SCHEMA = {
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
   if (limited(req)) return json(429, { status: "busy", message: "You've sent a lot of work in a short time. Try again in a few minutes." });
   const lang = body.lang === "bn" ? "bn" : "en";
 
-  const ai = geminiClient();
+  const ai = geminiClient(15_000);
   if (!ai) return json(200, { status: "off", message: "Task reviews aren't switched on for this server yet." });
 
   const brief = {

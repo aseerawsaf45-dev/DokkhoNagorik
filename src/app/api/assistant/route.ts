@@ -8,7 +8,7 @@ import { GEMINI_MODEL, geminiClient, makeRateLimiter } from "@/lib/gemini";
 
 const MAX_TURNS = 24; // messages kept from the end of the conversation
 const MAX_CHARS = 6000; // per message
-const rateLimited = makeRateLimiter(10 * 60 * 1000, 30); // per IP, per server instance
+const rateLimited = makeRateLimiter(10 * 60 * 1000, 80); // per IP, per server instance
 
 const NOT_SET_UP = "The assistant isn't set up on this server yet: add GEMINI_API_KEY to .env.local and restart the server.";
 

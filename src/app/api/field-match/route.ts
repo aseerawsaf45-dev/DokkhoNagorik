@@ -8,7 +8,7 @@ import { publicRoadmaps } from "@/lib/roadmaps";
 // level, scope and weekly hours only when the learner actually said something about them.
 // Responds { status: "ok", result } or { status: "off" | "busy" | "error", message }.
 
-const limited = makeRateLimiter(10 * 60 * 1000, 10);
+const limited = makeRateLimiter(10 * 60 * 1000, 30);
 const SLUGS = publicRoadmaps.map((r) => r.slug);
 const CATALOGUE = publicRoadmaps.map((r) => ({ slug: r.slug, title: r.title, group: r.group ?? "", audience: r.audience, summary: r.summary }));
 

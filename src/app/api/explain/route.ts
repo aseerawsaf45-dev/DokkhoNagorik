@@ -11,7 +11,7 @@ import { signSpeech } from "@/lib/voiceProof";
 // A learner's own AI-made roadmap is sent with POST { custom, topic, lang } and never cached.
 // GET ?roadmap=&topic=&lang=en|bn → { status: "ok", explain } or { status, message }.
 
-const limited = makeRateLimiter(10 * 60 * 1000, 20);
+const limited = makeRateLimiter(10 * 60 * 1000, 60);
 
 const SCHEMA = {
   type: Type.OBJECT,
@@ -61,7 +61,7 @@ async function explainTopic(req: Request, roadmap: PublicRoadmap | null, topicId
   if (hit) return new Response(hit.body, { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
   if (limited(req)) return json(429, { status: "busy", message: "Too many requests. Try again in a few minutes." });
-  const ai = geminiClient();
+  const ai = geminiClient(15_000);
   if (!ai) return json(200, { status: "off", message: "AI explanations aren't switched on for this server yet." });
 
   try {
@@ -79,6 +79,8 @@ async function explainTopic(req: Request, roadmap: PublicRoadmap | null, topicId
       tryIt: str(p.tryIt, 500),
     };
     if (!explain.simple) throw new Error("Empty explanation");
+    // Explanations are kept for a week, so Bangla in English letters must never get in.
+    if (lang === "bn" && (explain.simple.match(/[\u0980-\u09ff]/g)?.length ?? 0) < explain.simple.length * 0.4) throw new Error("Explanation isn't in Bangla script");
     if (shared) rememberExplain(cacheKey, explain);
     // The edge keeps it for a week; browsers always ask the server, so what a learner sees is the
     // same copy the Listen route checks selections against.
